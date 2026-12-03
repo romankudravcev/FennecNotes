@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key>
+	<string>FennecNotes</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.productivity</string>
+	<key>NSAudioCaptureUsageDescription</key>
+	<string>FennecNotes nimmt den Ton von Teams und Slack auf, um Meetings lokal zu transkribieren.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>FennecNotes liest den laufenden Termin, um Meetings zu benennen und Teilnehmende einzutragen.</string>
+	<key>NSDesktopFolderUsageDescription</key>
+	<string>FennecNotes speichert die Bibliothek in dem Ordner, den du auswählst.</string>
+	<key>NSDocumentsFolderUsageDescription</key>
+	<string>FennecNotes speichert die Bibliothek in dem Ordner, den du auswählst.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>FennecNotes nimmt deine Stimme auf, um Meetings lokal zu transkribieren.</string>
+</dict>
+</plist>

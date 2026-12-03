@@ -1,0 +1,94 @@
+import SwiftUI
+
+@main
+struct FennecNotesApp: App {
+    @StateObject private var app: AppState
+
+    init() {
+        Typography.registerFonts()
+        _app = StateObject(wrappedValue: AppState())
+    }
+
+    var body: some Scene {
+        WindowGroup("FennecNotes", id: "main") {
+            ThemedRoot(app: app) {
+                MainView()
+            }
+            .frame(minWidth: 480, minHeight: 420)
+        }
+        .windowStyle(.hiddenTitleBar)
+        // The window moves only by the empty parts of the top bars (see WindowDragArea),
+        // so dragging tabs, notes and text never drags the window along.
+        .windowBackgroundDragBehavior(.disabled)
+        .defaultSize(width: 1240, height: 780)
+        .commands {
+            CommandGroup(after: .newItem) {
+                Button("Neue Notiz") { app.newNote() }
+                    .keyboardShortcut("n", modifiers: [.command])
+                Button("Aufnahme starten") {
+                    // Same source as picked at the record button.
+                    switch UserDefaults.standard.string(forKey: "recordSource") {
+                    case "teams": app.recording.start(.app(.teams))
+                    case "slack": app.recording.start(.app(.slack))
+                    default: app.recording.start(.micOnly)
+                    }
+                }
+                    .keyboardShortcut("r", modifiers: [.command, .shift])
+                Button("Aufnahme stoppen") { app.recording.stop() }
+                    .keyboardShortcut(".", modifiers: [.command])
+            }
+            CommandGroup(after: .sidebar) {
+                Button("Seitenleiste ein-/ausblenden") {
+                    app.sidebarToggleRequests += 1
+                }
+                .keyboardShortcut("s", modifiers: [.control, .command])
+            }
+        }
+
+        Settings {
+            ThemedRoot(app: app) {
+                SettingsView()
+            }
+        }
+
+        // The phase 0 test window stays available for debugging audio and detection.
+        Window("Diagnose", id: "diagnose") {
+            DiagnoseWindow()
+        }
+    }
+}
+
+/// Injects the shared objects and the current theme into a scene.
+struct ThemedRoot<Content: View>: View {
+    @ObservedObject var app: AppState
+    @ObservedObject private var themes: ThemeStore
+    let content: Content
+
+    init(app: AppState, @ViewBuilder content: () -> Content) {
+        self.app = app
+        self._themes = ObservedObject(wrappedValue: app.themes)
+        self.content = content()
+    }
+
+    var body: some View {
+        content
+            .environmentObject(app)
+            .environmentObject(app.library)
+            .environmentObject(app.themes)
+            .environmentObject(app.recording)
+            .environmentObject(app.player)
+            .environmentObject(app.overlay)
+            .environmentObject(app.calendar)
+            .environment(\.theme, themes.current)
+            .preferredColorScheme(themes.current.colorScheme)
+            .tint(themes.current.accentText)
+            .font(.inter(14))
+    }
+}
+
+private struct DiagnoseWindow: View {
+    @StateObject private var model = SpikeModel()
+    var body: some View {
+        SpikeView(detector: model.detector).environmentObject(model)
+    }
+}

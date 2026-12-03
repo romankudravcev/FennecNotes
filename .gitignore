@@ -1,0 +1,23 @@
+# macOS
+.DS_Store
+
+# Xcode project is generated from project.yml (run `xcodegen`)
+*.xcodeproj
+xcuserdata/
+*.xcuserstate
+build/
+DerivedData/
+
+# Swift Package Manager
+.swiftpm/
+.build/
+
+# Editor bundle sources: dependencies are installed with npm
+EditorSource/node_modules/
+
+# Files Claude handed over (zips, drafts)
+Claude outputs/
+
+# Test recordings
+*.m4a
+*.wav

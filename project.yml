@@ -1,0 +1,62 @@
+name: FennecNotes
+
+options:
+  bundleIdPrefix: com.roman
+  deploymentTarget:
+    macOS: "26.0"
+  createIntermediateGroups: true
+
+packages:
+  FluidAudio:
+    url: https://github.com/FluidInference/FluidAudio.git
+    from: 0.18.5
+
+targets:
+  FennecNotes:
+    type: application
+    platform: macOS
+    sources:
+      - path: FennecNotes
+        excludes:
+          - "**/*.plist"
+          - "**/*.entitlements"
+          - "Resources/**"
+      - path: FennecNotes/Resources
+        buildPhase: resources
+    dependencies:
+      - package: FluidAudio
+    info:
+      path: FennecNotes/Info.plist
+      properties:
+        CFBundleDisplayName: FennecNotes
+        NSDesktopFolderUsageDescription: FennecNotes speichert die Bibliothek in dem Ordner, den du auswählst.
+        NSDocumentsFolderUsageDescription: FennecNotes speichert die Bibliothek in dem Ordner, den du auswählst.
+        LSApplicationCategoryType: public.app-category.productivity
+        NSCalendarsFullAccessUsageDescription: FennecNotes liest den laufenden Termin, um Meetings zu benennen und Teilnehmende einzutragen.
+        NSMicrophoneUsageDescription: FennecNotes nimmt deine Stimme auf, um Meetings lokal zu transkribieren.
+        NSAudioCaptureUsageDescription: FennecNotes nimmt den Ton von Teams und Slack auf, um Meetings lokal zu transkribieren.
+        # No encryption beyond what macOS provides: skips the export questions on every upload.
+        ITSAppUsesNonExemptEncryption: false
+    entitlements:
+      path: FennecNotes/FennecNotes.entitlements
+      properties:
+        # App Sandbox, required for the Mac App Store.
+        com.apple.security.app-sandbox: true
+        com.apple.security.device.audio-input: true
+        com.apple.security.personal-information.calendars: true
+        # Downloading the speech models on first use.
+        com.apple.security.network.client: true
+        # The library folder the user picks (iCloud Drive, Google Drive, Nextcloud …), kept across launches.
+        com.apple.security.files.user-selected.read-write: true
+        com.apple.security.files.bookmarks.app-scope: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.roman.fennecnotes
+        MARKETING_VERSION: 1.0.0
+        CURRENT_PROJECT_VERSION: 1
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_VERSION: "5.0"
+        ENABLE_HARDENED_RUNTIME: YES
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: F2ZBFKD39L
+        ARCHS: arm64

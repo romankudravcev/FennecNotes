@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FennecNotes – Datenschutz &amp; Support</title>
+<meta name="description" content="FennecNotes schreibt Meetings lokal auf dem Mac mit. Datenschutzerklärung und Support.">
+<style>
+  :root { --bg: #f4f5f2; --text: #141517; --muted: #5b5f66; --accent: #c6f432; --line: #e2e4de; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #141517; --text: #eef0ea; --muted: #a2a7ae; --line: #2a2c30; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 56px 24px 80px; }
+  header { display: flex; align-items: center; gap: 14px; margin-bottom: 40px; }
+  .logo { width: 48px; height: 48px; border-radius: 12px; background: var(--accent); display: grid; place-items: center; }
+  .logo svg { width: 30px; height: 30px; }
+  h1 { font-size: 28px; margin: 0; letter-spacing: -0.01em; }
+  header p { margin: 2px 0 0; color: var(--muted); }
+  nav { display: flex; gap: 16px; margin-bottom: 32px; }
+  nav a { color: var(--text); font-weight: 600; text-decoration: none; border-bottom: 2px solid var(--accent); }
+  h2 { font-size: 22px; margin: 48px 0 8px; padding-top: 16px; border-top: 1px solid var(--line); }
+  h3 { font-size: 17px; margin: 28px 0 4px; }
+  p, li { color: var(--text); }
+  .muted { color: var(--muted); }
+  ul { padding-left: 20px; }
+  a { color: inherit; }
+  footer { margin-top: 56px; color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="logo" aria-hidden="true">
+      <!-- The FennecNotes mark: two ears over a small waveform. -->
+      <svg viewBox="0 0 64 64" fill="#141517">
+        <rect x="13" y="5" width="11" height="30" rx="5.5" transform="rotate(-16 18.5 20)"/>
+        <rect x="40" y="5" width="11" height="30" rx="5.5" transform="rotate(16 45.5 20)"/>
+        <rect x="18" y="44" width="7" height="12" rx="3.5"/>
+        <rect x="28.5" y="39" width="7" height="22" rx="3.5"/>
+        <rect x="39" y="44" width="7" height="12" rx="3.5"/>
+      </svg>
+    </div>
+    <div>
+      <h1>FennecNotes</h1>
+      <p>Meeting-Notizen, ganz lokal – für den Mac.</p>
+    </div>
+  </header>
+
+  <nav>
+    <a href="#support">Support</a>
+    <a href="#datenschutz">Datenschutz</a>
+  </nav>
+
+  <section id="support">
+    <h2>Support</h2>
+    <p>Fragen, Fehler oder Wünsche? Schreib mir eine E-Mail an
+      <a href="mailto:roman.kudravcev@icloud.com">roman.kudravcev@icloud.com</a>. Ich antworte meist innerhalb von ein paar Tagen.</p>
+    <h3>Häufige Fragen</h3>
+    <p><strong>Warum gibt es keine Zusammenfassung?</strong><br>
+      Zusammenfassungen nutzen Apple Intelligence. Schalte es in den Systemeinstellungen unter „Apple Intelligence &amp; Siri“ ein.</p>
+    <p><strong>Der Ton von Teams oder Slack fehlt.</strong><br>
+      Erlaube FennecNotes in den Systemeinstellungen unter „Datenschutz &amp; Sicherheit“ die Audioaufnahme und starte die App neu.</p>
+    <p><strong>Wie synchronisiere ich meine Notizen?</strong><br>
+      In FennecNotes unter Einstellungen › Speicherort &amp; Sync einen Ordner in iCloud Drive, Google Drive oder einem anderen synchronisierten Ordner wählen.</p>
+  </section>
+
+  <section id="datenschutz">
+    <h2>Datenschutzerklärung</h2>
+    <p class="muted">Stand: 3. Dezember 2026</p>
+
+    <h3>Verantwortlich</h3>
+    <p>Roman Kudravcev<br>E-Mail: <a href="mailto:roman.kudravcev@icloud.com">roman.kudravcev@icloud.com</a></p>
+
+    <h3>Kurz gesagt</h3>
+    <p>FennecNotes erhebt, speichert und überträgt keine personenbezogenen Daten an mich oder an Dritte.
+      Alles, was die App verarbeitet, bleibt auf deinem Mac oder in dem Ordner, den du selbst auswählst.</p>
+
+    <h3>Was die App auf deinem Mac verarbeitet</h3>
+    <ul>
+      <li><strong>Audio:</strong> Mikrofon und – wenn du es aufnimmst – den Ton von Microsoft Teams oder Slack. Die Aufnahmen werden auf deinem Mac transkribiert und je nach Einstellung sofort, nach 7 oder 30 Tagen oder gar nicht gelöscht.</li>
+      <li><strong>Transkripte, Zusammenfassungen und Notizen:</strong> als Dateien in deiner Bibliothek.</li>
+      <li><strong>Stimmprofile:</strong> Gibst du einer Person im Transkript einen Namen, speichert die App einen Stimm-Fingerabdruck (eine Zahlenreihe, keine Aufnahme), um die Person später wiederzuerkennen. Du kannst ihn in den Einstellungen jederzeit löschen.</li>
+      <li><strong>Kalender</strong> (nur wenn du es erlaubst): Titel und Teilnehmende des gerade laufenden Termins, um das Meeting zu benennen.</li>
+      <li><strong>Zusammenfassungen</strong> erstellt das Sprachmodell von Apple Intelligence direkt auf deinem Mac.</li>
+    </ul>
+
+    <h3>Synchronisation</h3>
+    <p>Legst du die Bibliothek in iCloud Drive, Google Drive oder einen anderen synchronisierten Ordner, überträgt der jeweilige Dienst die Dateien nach seinen eigenen Datenschutzbestimmungen. FennecNotes selbst sendet nichts.</p>
+
+    <h3>Internetverbindung</h3>
+    <p>Beim ersten Start lädt die App Sprachmodelle von Hugging Face (huggingface.co) herunter. Dabei werden keine Inhalte aus der App gesendet; Hugging Face sieht wie bei jedem Download deine IP-Adresse.</p>
+
+    <h3>Keine Analyse, keine Werbung</h3>
+    <p>FennecNotes enthält kein Tracking, keine Analyse-Werkzeuge und keine Werbung. Diese Webseite setzt keine Cookies; sie wird von GitHub Pages ausgeliefert, das beim Aufruf technisch deine IP-Adresse verarbeitet.</p>
+
+    <h3>Aufnahmen anderer Personen</h3>
+    <p>Du bist dafür verantwortlich, die anderen Teilnehmenden über eine Aufnahme zu informieren und, wo nötig, ihre Zustimmung einzuholen.</p>
+
+    <h3>Deine Rechte</h3>
+    <p>Da ich keine Daten von dir erhalte, liegen alle Daten bei dir. Du kannst sie jederzeit in der App oder im Finder löschen. Bei Fragen erreichst du mich unter <a href="mailto:[E-MAIL]">[E-MAIL]</a>.</p>
+  </section>
+
+  <footer>© 2026 Roman Kudravcev · FennecNotes ist kostenlos.</footer>
+</main>
+</body>
+</html>
