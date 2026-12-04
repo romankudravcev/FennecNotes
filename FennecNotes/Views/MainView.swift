@@ -375,12 +375,12 @@ private struct NoteWorkspace: View {
             MeetingDetailView(document: document, editor: editor)
         }
         .onChange(of: app.previewToggleRequests) { _, _ in
-            withAnimation(.smooth(duration: 0.25)) { editor.preview.toggle() }
+            editor.preview.toggle()
         }
     }
 }
 
-/// Above the open note: the title (editable), the preview switch and three quiet icon actions.
+/// Above the open note: the title (editable) and quiet icon actions (preview, summary, export, facts).
 /// The facts (folder, template, source, time, length, people, language) sit behind the ⓘ button.
 private struct DocumentHeader: View {
     @ObservedObject var document: MeetingDocument
@@ -425,14 +425,9 @@ private struct DocumentHeader: View {
                 if !focused { rename(); editingTitle = false }
             }
 
-            Toggle(isOn: Binding(get: { editor.preview },
-                                 set: { on in withAnimation(.smooth(duration: 0.25)) { editor.preview = on } })) {
-                Text("Vorschau")
-            }
-            .toggleStyle(PreviewToggleStyle(showsLabel: !compact))
-            .help(editor.preview ? "Zurück zum Bearbeiten (⌥⌘P)" : "Vorschau (⌥⌘P)")
-            .padding(.trailing, 6)
-
+            IconAction(symbol: editor.preview ? "eye.fill" : "eye",
+                       help: editor.preview ? "Zurück zum Bearbeiten (⌥⌘P)" : "Vorschau (⌥⌘P)",
+                       active: editor.preview) { editor.preview.toggle() }
             if !document.segments.isEmpty {
                 IconAction(symbol: "sparkles", help: "Zusammenfassung neu erstellen") {
                     recording.regenerateSummary(for: document)
@@ -466,83 +461,16 @@ private struct DocumentHeader: View {
     }
 }
 
-/// The preview switch in the title bar: an eye and a small switch in one pill.
-/// Off it stays quiet; on it takes the accent, so you always see you're reading, not editing.
-private struct PreviewToggleStyle: ToggleStyle {
-    var showsLabel: Bool
-
-    func makeBody(configuration: Configuration) -> some View {
-        PreviewToggleBody(configuration: configuration, showsLabel: showsLabel)
-    }
-}
-
-private struct PreviewToggleBody: View {
-    let configuration: ToggleStyleConfiguration
-    let showsLabel: Bool
-    @Environment(\.theme) private var theme
-    @State private var hovering = false
-
-    private var on: Bool { configuration.isOn }
-
-    var body: some View {
-        Button { configuration.isOn.toggle() } label: {
-            HStack(spacing: 7) {
-                Image(systemName: on ? "eye.fill" : "eye")
-                    .font(.system(size: 12, weight: .medium))
-                    .contentTransition(.symbolEffect(.replace))
-                    .frame(width: 16)
-                if showsLabel {
-                    configuration.label
-                        .font(.inter(12, on ? .semibold : .medium))
-                        .lineLimit(1)
-                        .fixedSize()
-                }
-                MiniSwitch(on: on)
-            }
-            .foregroundStyle(on ? theme.color("accent-text-strong") : (hovering ? theme.text : theme.textMuted))
-            .padding(.leading, 10).padding(.trailing, 5)
-            .frame(height: 28)
-            .background(on ? theme.surfaceAccent : (hovering ? theme.bgSubtle : .clear),
-                        in: Capsule())
-            .overlay(Capsule().strokeBorder(on ? theme.color("border-accent") : theme.border))
-            .contentShape(Capsule())
-        }
-        .buttonStyle(PressableStyle())
-        .onHover { hovering = $0 }
-        .animation(.smooth(duration: 0.2), value: hovering)
-        .animation(.spring(response: 0.3, dampingFraction: 0.75), value: on)
-        .accessibilityLabel(Text("Vorschau"))
-        .accessibilityValue(Text(on ? "An" : "Aus"))
-        .accessibilityAddTraits(.isToggle)
-    }
-}
-
-/// Tiny switch track with a knob that slides across.
-private struct MiniSwitch: View {
-    var on: Bool
-    @Environment(\.theme) private var theme
-
-    var body: some View {
-        Capsule()
-            .fill(on ? theme.accent : theme.borderStrong)
-            .frame(width: 26, height: 16)
-            .overlay(alignment: on ? .trailing : .leading) {
-                Circle()
-                    .fill(on ? theme.onAccent : theme.surface)
-                    .shadow(color: .black.opacity(0.18), radius: 1, y: 0.5)
-                    .padding(2)
-            }
-    }
-}
-
 /// A borderless icon button that shows a soft background on hover.
 private struct IconAction: View {
     let symbol: String
     let help: String
+    /// Shown in the accent color, e.g. the eye while the preview is on.
+    var active = false
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) { IconActionLabel(symbol: symbol) }
+        Button(action: action) { IconActionLabel(symbol: symbol, active: active) }
             .buttonStyle(.plain)
             .help(help)
     }
@@ -550,6 +478,7 @@ private struct IconAction: View {
 
 private struct IconActionLabel: View {
     let symbol: String
+    var active = false
     @Environment(\.theme) private var theme
     @Environment(\.isEnabled) private var isEnabled
     @State private var hovering = false
@@ -557,9 +486,10 @@ private struct IconActionLabel: View {
     var body: some View {
         Image(systemName: symbol)
             .font(.system(size: 14, weight: .regular))
-            .foregroundStyle(hovering ? theme.text : theme.textMuted)
+            .foregroundStyle(active ? theme.color("accent-text-strong") : (hovering ? theme.text : theme.textMuted))
             .frame(width: 32, height: 32)
-            .background(hovering ? theme.bgSubtle : .clear, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .background(active ? theme.surfaceAccent : (hovering ? theme.bgSubtle : .clear),
+                        in: RoundedRectangle(cornerRadius: 8, style: .continuous))
             .contentShape(Rectangle())
             .opacity(isEnabled ? 1 : 0.4)
             .onHover { hovering = $0 }

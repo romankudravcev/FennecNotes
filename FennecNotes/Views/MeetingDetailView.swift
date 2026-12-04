@@ -228,10 +228,7 @@ private struct NotesPane: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             // In preview the toolbar folds away: nothing to format while reading.
-            if !editor.preview {
-                toolbar
-                    .transition(.move(edge: .top).combined(with: .opacity))
-            }
+            if !editor.preview { toolbar }
 
             MarkdownEditor(text: document.notes, theme: theme, controller: editor,
                            assetFolder: document.ref.url,
