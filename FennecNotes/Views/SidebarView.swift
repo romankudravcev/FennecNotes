@@ -13,6 +13,9 @@ struct SidebarView: View {
     @State private var renaming: FolderNode?
     @State private var renamingNote: MeetingRef?
     @State private var nameInput = ""
+    /// Where a drag would land right now: a folder's path, or `rootDropID` for the top level.
+    @State private var dropTarget: String?
+    private static let rootDropID = "<root>"
     /// Open folders, as paths relative to the library, so it survives restarts and library moves.
     @AppStorage("expandedFolders") private var expandedRaw = ""
 
@@ -30,12 +33,16 @@ struct SidebarView: View {
                             case .folder(let node, let depth):
                                 TreeFolderRow(name: node.name, count: node.totalCount, depth: depth,
                                               expanded: isExpanded(node.url),
-                                              target: app.sidebarSelection == .folder(node.url)) {
+                                              target: app.sidebarSelection == .folder(node.url),
+                                              dropHighlight: dropTarget == dropID(node.url)) {
                                     toggle(node.url)
                                     app.sidebarSelection = .folder(node.url)
                                 }
+                                .draggable(node.url)
                                 .contextMenu { folderMenu(node) }
-                                .dropDestination(for: URL.self) { urls, _ in moveMeetings(urls, to: node.url) }
+                                .dropDestination(for: URL.self) { urls, _ in
+                                    drop(urls, into: node.url)
+                                } isTargeted: { trackDrop($0, dropID(node.url)) }
                             case .note(let meeting, let depth):
                                 TreeNoteRow(meeting: meeting, depth: depth,
                                             selected: app.selectedMeetingID == meeting.url) {
@@ -44,6 +51,10 @@ struct SidebarView: View {
                                     app.sidebarSelection = folderSelection(meeting.folderURL)
                                 }
                                 .draggable(meeting.url)
+                                // Dropping on a note puts things next to it, in the same folder.
+                                .dropDestination(for: URL.self) { urls, _ in
+                                    drop(urls, into: folderOrRoot(meeting.folderURL))
+                                } isTargeted: { trackDrop($0, dropID(folderOrRoot(meeting.folderURL))) }
                                 .contextMenu {
                                     MeetingMenuItems(meeting: meeting) { nameInput = meeting.info.title; renamingNote = meeting }
                                 }
@@ -61,8 +72,11 @@ struct SidebarView: View {
                 .padding(.horizontal, 12)
                 .padding(.bottom, 12)
             }
-            // Dropping a note on the empty space below the tree moves it to the top level.
-            .dropDestination(for: URL.self) { urls, _ in moveMeetings(urls, to: nil) }
+            .background(dropTarget == Self.rootDropID ? theme.accent.opacity(0.06) : .clear)
+            // Dropping on the empty space below the tree moves notes and folders to the top level.
+            .dropDestination(for: URL.self) { urls, _ in
+                drop(urls, into: nil)
+            } isTargeted: { trackDrop($0, Self.rootDropID) }
 
             bottomLinks
         }
@@ -84,7 +98,9 @@ struct SidebarView: View {
         .alert("Ordner umbenennen", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
             TextField("Name", text: $nameInput)
             Button("Umbenennen") {
-                if let node = renaming { library.renameFolder(node.url, to: nameInput) }
+                if let node = renaming, let url = library.renameFolder(node.url, to: nameInput) {
+                    folderMoved(from: node.url, to: url)
+                }
                 renaming = nil
             }
             Button("Abbrechen", role: .cancel) { renaming = nil }
@@ -100,17 +116,24 @@ struct SidebarView: View {
     }
 
     /// "Notizen" with buttons for a new note, a new folder and closing all folders.
+    /// Also the drop target for the top level, which is always visible, unlike empty space below a long tree.
     private var treeHeader: some View {
         HStack(spacing: 2) {
-            Text("Notizen").groupLabel(theme.textMuted)
+            Text("Notizen").groupLabel(dropTarget == Self.rootDropID ? theme.accentText : theme.textMuted)
             Spacer()
             headerButton("square.and.pencil", help: "Neue Notiz im ausgewählten Ordner (⌘N)") { app.newNote() }
-            headerButton("folder.badge.plus", help: "Neuer Ordner") { startNewFolder(in: app.sidebarSelection?.folderURL) }
+            // Always top level: subfolders come from the folder's context menu, so a new folder
+            // never ends up inside whatever folder happened to be clicked last.
+            headerButton("folder.badge.plus", help: "Neuer Ordner (Unterordner per Rechtsklick auf einen Ordner)") { startNewFolder(in: nil) }
             headerButton("chevron.up.chevron.down", help: "Alle Ordner zuklappen") { expandedRaw = "" }
         }
         .padding(.leading, 8).padding(.bottom, 4)
+        .background(dropTarget == Self.rootDropID ? theme.accent.opacity(0.12) : .clear, in: RoundedRectangle(cornerRadius: 6))
         .contentShape(Rectangle())
         .onTapGesture { app.sidebarSelection = .all }
+        .dropDestination(for: URL.self) { urls, _ in
+            drop(urls, into: nil)
+        } isTargeted: { trackDrop($0, Self.rootDropID) }
     }
 
     private func headerButton(_ symbol: String, help: String, action: @escaping () -> Void) -> some View {
@@ -250,11 +273,61 @@ struct SidebarView: View {
         newFolderParent = .some(parent)
     }
 
-    private func moveMeetings(_ urls: [URL], to folder: URL?) -> Bool {
-        let refs = library.meetings.filter { m in urls.contains { $0.standardizedFileURL == m.url.standardizedFileURL } }
-        refs.forEach { library.move($0, to: folder) }
-        if let folder, !refs.isEmpty { setExpanded(folder, true) }
-        return !refs.isEmpty
+    // MARK: Drag and drop
+
+    /// nil for the library root, so drops on top-level notes land at the top level.
+    private func folderOrRoot(_ folder: URL) -> URL? {
+        folder.standardizedFileURL == library.root.standardizedFileURL ? nil : folder
+    }
+
+    private func dropID(_ folder: URL?) -> String {
+        folder.map { $0.standardizedFileURL.path } ?? Self.rootDropID
+    }
+
+    private func trackDrop(_ targeted: Bool, _ id: String) {
+        if targeted { dropTarget = id } else if dropTarget == id { dropTarget = nil }
+    }
+
+    /// Moves dragged notes and folders into `folder` (nil: top level). Anything that is not
+    /// part of this library, or would move a folder into itself, is left alone.
+    private func drop(_ urls: [URL], into folder: URL?) -> Bool {
+        dropTarget = nil
+        let folders = Set(allFolders(library.tree).map { $0.standardizedFileURL })
+        var movedAny = false
+        for url in urls.map(\.standardizedFileURL) {
+            if let meeting = library.meetings.first(where: { $0.url.standardizedFileURL == url }) {
+                movedAny = library.move(meeting, to: folder) || movedAny
+            } else if folders.contains(url), let newURL = library.moveFolder(url, into: folder) {
+                folderMoved(from: url, to: newURL)
+                movedAny = true
+            }
+        }
+        if let folder, movedAny { setExpanded(folder, true) }
+        return movedAny
+    }
+
+    private func allFolders(_ nodes: [FolderNode]) -> [URL] {
+        nodes.flatMap { [$0.url] + allFolders($0.children) }
+    }
+
+    /// Keeps open/closed state and the selected folder when a folder is moved or renamed.
+    private func folderMoved(from old: URL, to new: URL) {
+        let oldKey = library.relativePath(old), newKey = library.relativePath(new)
+        let remapped = expanded.map { key -> String in
+            if key == oldKey { return newKey }
+            if key.hasPrefix(oldKey + "/") { return newKey + String(key.dropFirst(oldKey.count)) }
+            return key
+        }
+        expandedRaw = Set(remapped).sorted().joined(separator: "\n")
+
+        if let selected = app.sidebarSelection?.folderURL?.standardizedFileURL {
+            let oldPath = old.standardizedFileURL.path
+            if selected.path == oldPath {
+                app.sidebarSelection = .folder(new)
+            } else if selected.path.hasPrefix(oldPath + "/") {
+                app.sidebarSelection = .folder(new.appending(path: String(selected.path.dropFirst(oldPath.count + 1)), directoryHint: .isDirectory))
+            }
+        }
     }
 }
 
@@ -266,6 +339,8 @@ private struct TreeFolderRow: View {
     let expanded: Bool
     /// New notes and recordings land here.
     let target: Bool
+    /// Something is being dragged over this folder.
+    let dropHighlight: Bool
     let action: () -> Void
 
     @Environment(\.theme) private var theme
@@ -296,7 +371,11 @@ private struct TreeFolderRow: View {
             .padding(.trailing, 8)
             .frame(height: 28)
             .contentShape(Rectangle())
-            .background(hovering ? theme.bgSubtle : .clear, in: RoundedRectangle(cornerRadius: 6))
+            .background(dropHighlight ? theme.accent.opacity(0.15) : hovering ? theme.bgSubtle : .clear,
+                        in: RoundedRectangle(cornerRadius: 6))
+            .overlay {
+                if dropHighlight { RoundedRectangle(cornerRadius: 6).stroke(theme.accent.opacity(0.6)) }
+            }
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }

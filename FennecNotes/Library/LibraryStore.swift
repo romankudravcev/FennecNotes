@@ -166,9 +166,32 @@ final class LibraryStore: ObservableObject {
         }
     }
 
-    func renameFolder(_ url: URL, to name: String) {
-        let target = FileIO.uniqueURL(url.deletingLastPathComponent().appending(path: FileIO.safeName(name), directoryHint: .isDirectory))
-        perform { try FileIO.move(url, to: target) }
+    @discardableResult
+    func renameFolder(_ url: URL, to name: String) -> URL? {
+        let safe = FileIO.safeName(name)
+        guard !safe.isEmpty, safe != url.lastPathComponent else { return nil }
+        let target = FileIO.uniqueURL(url.deletingLastPathComponent().appending(path: safe, directoryHint: .isDirectory))
+        var moved = false
+        perform { try FileIO.move(url, to: target); moved = true }
+        return moved ? target : nil
+    }
+
+    /// Moves a folder (with everything in it) into another folder, or to the top level for `nil`.
+    /// Returns the new location, or nil if nothing moved (same place, or into itself).
+    @discardableResult
+    func moveFolder(_ url: URL, into parent: URL?) -> URL? {
+        let source = url.standardizedFileURL
+        let destination = (parent ?? root).standardizedFileURL
+        // Compared as paths: URL equality depends on a trailing slash.
+        guard source.path != root.standardizedFileURL.path,
+              destination.path != source.deletingLastPathComponent().standardizedFileURL.path,
+              destination.path != source.path,
+              !destination.path.hasPrefix(source.path + "/")
+        else { return nil }
+        let target = FileIO.uniqueURL(destination.appending(path: source.lastPathComponent, directoryHint: .isDirectory))
+        var moved = false
+        perform { try FileIO.move(source, to: target); moved = true }
+        return moved ? target : nil
     }
 
     /// Moves to the Trash (recoverable), never deletes outright.
@@ -176,9 +199,14 @@ final class LibraryStore: ObservableObject {
         perform { try FileManager.default.trashItem(at: url, resultingItemURL: nil) }
     }
 
-    func move(_ meeting: MeetingRef, to folder: URL?) {
+    @discardableResult
+    func move(_ meeting: MeetingRef, to folder: URL?) -> Bool {
+        // Already there: moving would only rename it to "… 2".
+        guard (folder ?? root).standardizedFileURL.path != meeting.folderURL.standardizedFileURL.path else { return false }
         let target = FileIO.uniqueURL((folder ?? root).appending(path: meeting.url.lastPathComponent, directoryHint: .isDirectory))
-        perform { try FileIO.move(meeting.url, to: target) }
+        var moved = false
+        perform { try FileIO.move(meeting.url, to: target); moved = true }
+        return moved
     }
 
     private func perform(_ body: () throws -> Void) {
