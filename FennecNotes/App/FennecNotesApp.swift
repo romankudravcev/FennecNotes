@@ -43,14 +43,7 @@ struct FennecNotesApp: App {
                 }
                 .keyboardShortcut("s", modifiers: [.control, .command])
             }
-            // Impressum and privacy policy must be reachable from inside the app as well
-            // (§ 5 DDG: "leicht erkennbar, unmittelbar erreichbar"): Hilfe › Impressum.
-            CommandGroup(replacing: .help) {
-                Link("FennecNotes-Support", destination: LegalLinks.support)
-                Divider()
-                Link("Impressum", destination: LegalLinks.imprint)
-                Link("Datenschutzerklärung", destination: LegalLinks.privacy)
-            }
+            HelpCommands()
         }
 
         Settings {
@@ -62,6 +55,27 @@ struct FennecNotesApp: App {
         // The phase 0 test window stays available for debugging audio and detection.
         Window("Diagnose", id: "diagnose") {
             DiagnoseWindow()
+        }
+
+        Window("Lizenzen", id: "licenses") {
+            LicensesView()
+        }
+        .defaultSize(width: 720, height: 640)
+    }
+}
+
+/// Hilfe menu. Impressum and privacy policy must be reachable from inside the app as well
+/// (§ 5 DDG: "leicht erkennbar, unmittelbar erreichbar"); the licenses are third-party notices.
+struct HelpCommands: Commands {
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some Commands {
+        CommandGroup(replacing: .help) {
+            Link("FennecNotes-Support", destination: LegalLinks.support)
+            Divider()
+            Link("Impressum", destination: LegalLinks.imprint)
+            Link("Datenschutzerklärung", destination: LegalLinks.privacy)
+            Button("Lizenzen") { openWindow(id: "licenses") }
         }
     }
 }
