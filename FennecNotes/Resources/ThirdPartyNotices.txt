@@ -31,6 +31,7 @@ pyannote speaker-diarization-community-1 (Sprechererkennung, mit WeSpeaker-Stimm
   Original: https://huggingface.co/pyannote/speaker-diarization-community-1
             https://github.com/pyannote/pyannote-audio
             https://github.com/wenet-e2e/wespeaker
+  Core ML:  https://huggingface.co/FluidInference/speaker-diarization-coreml
 
 
 2. FluidAudio

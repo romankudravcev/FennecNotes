@@ -1,5 +1,5 @@
 import AVFoundation
-import FluidAudio
+import FluidAudioKit
 import Foundation
 
 /// Loads the Parakeet models once and shares them between live and post-meeting transcription.

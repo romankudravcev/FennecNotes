@@ -7,9 +7,9 @@ options:
   createIntermediateGroups: true
 
 packages:
-  FluidAudio:
-    url: https://github.com/FluidInference/FluidAudio.git
-    from: 0.18.5
+  # FluidAudio 0.18.5 without text-to-speech, see Packages/FluidAudioKit/Package.swift.
+  FluidAudioKit:
+    path: Packages/FluidAudioKit
 
 targets:
   FennecNotes:
@@ -24,7 +24,7 @@ targets:
       - path: FennecNotes/Resources
         buildPhase: resources
     dependencies:
-      - package: FluidAudio
+      - package: FluidAudioKit
     info:
       path: FennecNotes/Info.plist
       properties:

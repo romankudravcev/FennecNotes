@@ -1,4 +1,4 @@
-import FluidAudio
+import FluidAudioKit
 import Foundation
 
 enum TrackSource: String, Codable { case mic, system }

@@ -1,4 +1,4 @@
-import FluidAudio
+import FluidAudioKit
 import Foundation
 
 /// A remembered voice: the average speaker embedding of everything said under this name.

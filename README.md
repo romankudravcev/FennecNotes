@@ -76,6 +76,7 @@ FennecNotes/
   Views/          Oberfläche
   Resources/      tokens.json, Editor/editor.html + editor.js (gebündelt)
 EditorSource/     Quellcode des Editors
+Packages/FluidAudioKit/  FluidAudio 0.18.5 ohne Sprachausgabe (Trait „TTS“ aus, wegen GPL-Daten)
 ```
 
 Editor neu bauen (nach Änderungen an `EditorSource/editor.js`):

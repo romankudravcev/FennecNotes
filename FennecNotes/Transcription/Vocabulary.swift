@@ -1,4 +1,4 @@
-import FluidAudio
+import FluidAudioKit
 import Foundation
 
 /// The user's own words (names, products, jargon) that speech recognition should spell right.
