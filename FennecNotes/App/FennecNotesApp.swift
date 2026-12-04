@@ -43,6 +43,14 @@ struct FennecNotesApp: App {
                 }
                 .keyboardShortcut("s", modifiers: [.control, .command])
             }
+            // Impressum and privacy policy must be reachable from inside the app as well
+            // (§ 5 DDG: "leicht erkennbar, unmittelbar erreichbar"): Hilfe › Impressum.
+            CommandGroup(replacing: .help) {
+                Link("FennecNotes-Support", destination: LegalLinks.support)
+                Divider()
+                Link("Impressum", destination: LegalLinks.imprint)
+                Link("Datenschutzerklärung", destination: LegalLinks.privacy)
+            }
         }
 
         Settings {
@@ -56,6 +64,14 @@ struct FennecNotesApp: App {
             DiagnoseWindow()
         }
     }
+}
+
+/// The website in docs/, served by GitHub Pages.
+enum LegalLinks {
+    static let site = "https://romankudravcev.github.io/FennecNotes/"
+    static let support = URL(string: site + "#support")!
+    static let imprint = URL(string: site + "#impressum")!
+    static let privacy = URL(string: site + "#datenschutz")!
 }
 
 /// Injects the shared objects and the current theme into a scene.
