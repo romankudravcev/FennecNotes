@@ -8,6 +8,8 @@ struct Theme: Identifiable, Equatable {
     var name: String
     var hex: [String: String]
     var isCustom = false
+    /// True for the variant used on the gradient frame (see `onFrame`).
+    var isOnFrame = false
 
     var isDark: Bool { luminance(hex["bg-app"] ?? "#ffffff") < 0.3 }
     var colorScheme: ColorScheme { isDark ? .dark : .light }
@@ -41,6 +43,36 @@ struct Theme: Identifiable, Equatable {
 
     /// Speaker colors in a fixed order: "me" first, then the others.
     var speakerColors: [Color] { ["speaker-me", "speaker-2", "speaker-3", "speaker-4"].map(color) }
+
+    // MARK: Gradient frame
+
+    /// Base and three corner colors of the gradient behind the sidebar and tab bar.
+    /// Built-in themes set them in tokens.json; anything else derives them from its colors.
+    var frameHex: (base: String, top: String, bottom: String, trailing: String) {
+        let accent = hex["accent"] ?? "#c6f432"
+        let base = hex["frame-base"] ?? (isDark ? mix(hex["bg-app"] ?? "#141517", "#000000", 0.25)
+                                                : mix(hex["bg-sidebar"] ?? "#eeeeee", accent, 0.08))
+        return (base,
+                hex["frame-1"] ?? mix(base, accent, isDark ? 0.3 : 0.45),
+                hex["frame-2"] ?? mix(base, hex["speaker-3"] ?? accent, 0.25),
+                hex["frame-3"] ?? mix(base, hex["speaker-me"] ?? accent, 0.22))
+    }
+
+    /// The same theme for controls that sit on the gradient frame: panels become clear,
+    /// fields and buttons frosted, lines faint. Text colors stay as they are.
+    var onFrame: Theme {
+        var t = self
+        let glass = isDark ? withAlpha(hex["bg-app"] ?? "#141517", 0.72) : "#ffffffb8"
+        t.hex["bg-sidebar"] = "#00000000"
+        t.hex["bg-app"] = glass        // active tab
+        t.hex["surface"] = glass       // search field, record button, selected note
+        t.hex["bg-subtle"] = isDark ? "#ffffff12" : "#ffffff73"
+        t.hex["border"] = isDark ? "#ffffff14" : "#0000000f"
+        t.hex["border-strong"] = isDark ? "#ffffff1f" : "#00000017"
+        t.hex["divider"] = t.hex["border"]
+        t.isOnFrame = true
+        return t
+    }
 }
 
 /// A user-made theme as stored in the library (`_FennecNotes/themes/<id>.json`).
@@ -94,6 +126,9 @@ enum ThemeCatalog {
         hex["surface-accent-strong"] = mix(bg, accent, 0.20)
         hex["border-accent"] = mix(bg, accent, 0.40)
         hex["hud-accent-text"] = luminance(accent) > 0.25 ? accent : mix(accent, "#ffffff", 0.45)
+        // The gradient's main color follows the accent; the other two stay from the base theme.
+        let frameBase = base.frameHex.base
+        hex["frame-1"] = mix(frameBase, accent, base.isDark ? 0.3 : 0.45)
         return Theme(id: spec.id, name: spec.name, hex: hex, isCustom: true)
     }
 
@@ -113,6 +148,14 @@ final class ThemeStore: ObservableObject {
     @Published private(set) var custom: [CustomThemeSpec] = []
     @Published var selectedID: String = UserDefaults.standard.string(forKey: "themeID") ?? ThemeCatalog.defaultID {
         didSet { UserDefaults.standard.set(selectedID, forKey: "themeID") }
+    }
+    /// Soft gradient with grain behind the sidebar and tab bar; the note floats on it as a card.
+    @Published var frameEffect: Bool = UserDefaults.standard.object(forKey: "frameEffect") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(frameEffect, forKey: "frameEffect") }
+    }
+    /// Strength of the grain, 0 (none) to 1.
+    @Published var frameGrain: Double = UserDefaults.standard.object(forKey: "frameGrain") as? Double ?? 0.5 {
+        didSet { UserDefaults.standard.set(frameGrain, forKey: "frameGrain") }
     }
 
     private var customFolder: URL?
@@ -203,6 +246,13 @@ func luminance(_ hex: String) -> Double {
 func contrastRatio(_ a: String, _ b: String) -> Double {
     let l1 = luminance(a), l2 = luminance(b)
     return (max(l1, l2) + 0.05) / (min(l1, l2) + 0.05)
+}
+
+/// `#rrggbb` with an alpha channel added (`#rrggbbaa`).
+func withAlpha(_ hex: String, _ alpha: Double) -> String {
+    let c = parseHex(hex)
+    func ch(_ v: Double) -> Int { Int((v * 255).rounded()) }
+    return String(format: "#%02x%02x%02x%02x", ch(c.r), ch(c.g), ch(c.b), ch(min(max(alpha, 0), 1)))
 }
 
 /// Mixes two hex colors; `amount` = share of `b`.

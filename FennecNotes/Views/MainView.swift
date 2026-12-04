@@ -19,6 +19,7 @@ struct MainView: View {
     @EnvironmentObject private var app: AppState
     @EnvironmentObject private var library: LibraryStore
     @EnvironmentObject private var recording: RecordingController
+    @EnvironmentObject private var themes: ThemeStore
     @Environment(\.theme) private var theme
     /// In a narrow window the sidebar slides over the note instead of taking room next to it.
     @State private var overlayOpen = false
@@ -42,7 +43,7 @@ struct MainView: View {
                         sidebar(chrome)
                             .frame(width: Self.sidebarWidth)
                             .transition(.move(edge: .leading))
-                        Rectangle().fill(theme.border).frame(width: 1)
+                        if !framed { Rectangle().fill(theme.border).frame(width: 1) }
                     }
                     detail(chrome, width: detailWidth)
                 }
@@ -56,7 +57,7 @@ struct MainView: View {
                     sidebar(chrome)
                         .frame(width: min(Self.sidebarWidth + 20, proxy.size.width - 48))
                         .frame(maxHeight: .infinity)
-                        .background(theme.bgSidebar)
+                        .background { if framed { FrameBackground(theme: theme, grain: themes.frameGrain) } else { theme.bgSidebar } }
                         .overlay(alignment: .trailing) { Rectangle().fill(theme.border).frame(width: 1) }
                         .shadow(color: .black.opacity(0.18), radius: 18, x: 6)
                         .transition(.move(edge: .leading))
@@ -72,7 +73,7 @@ struct MainView: View {
         .onChange(of: app.sidebarToggleRequests) { _, _ in toggleSidebar() }
         // Picking a note in the overlay closes it.
         .onChange(of: app.selectedMeetingID) { _, _ in overlayOpen = false }
-        .background(theme.bgApp)
+        .background { if framed { FrameBackground(theme: theme, grain: themes.frameGrain) } else { theme.bgApp } }
         .background(TrafficLights(barHeight: WindowChrome.barHeight, leading: WindowChrome.lightsLeading))
         .ignoresSafeArea(.container, edges: .top)
         .alert("Hinweis", isPresented: Binding(get: { library.lastError != nil || recording.statusMessage != nil },
@@ -88,17 +89,24 @@ struct MainView: View {
         if windowWide { app.sidebarVisible.toggle() } else { overlayOpen.toggle() }
     }
 
+    /// Gradient frame on: sidebar and tab bar sit on the gradient, the note is a card on top.
+    private var framed: Bool { themes.frameEffect }
+    /// Colors for the controls on the frame (clear panels, frosted fields).
+    private var chromeTheme: Theme { framed ? theme.onFrame : theme }
+
     private func sidebar(_ chrome: SidebarChrome) -> some View {
         VStack(spacing: 0) {
             SidebarTopBar(chrome: chrome)
             SidebarView()
         }
-        .background(theme.bgSidebar)
+        .background(framed ? Color.clear : theme.bgSidebar)
+        .environment(\.theme, chromeTheme)
     }
 
     private func detail(_ chrome: SidebarChrome, width: CGFloat) -> some View {
         VStack(spacing: 0) {
             TabBar(chrome: chrome)
+                .environment(\.theme, chromeTheme)
             ZStack(alignment: .top) {
                 if let document = app.document {
                     VStack(spacing: 0) {
@@ -113,6 +121,7 @@ struct MainView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(theme.bgApp)
+            .modifier(NoteCard(enabled: framed, leadingGap: !chrome.inline))
         }
     }
 }
@@ -181,7 +190,33 @@ private struct TabBar: View {
         .clipped()
         .background(WindowDragArea())
         .background(theme.bgSidebar)
-        .overlay(alignment: .bottom) { Rectangle().fill(theme.border).frame(height: 1) }
+        .overlay(alignment: .bottom) {
+            // On the gradient frame the note card below makes its own edge.
+            if !theme.isOnFrame { Rectangle().fill(theme.border).frame(height: 1) }
+        }
+    }
+}
+
+/// The open note as a card floating on the gradient frame: rounded, with a faint edge and a
+/// soft shadow, and a small gap to the window edges.
+private struct NoteCard: ViewModifier {
+    var enabled: Bool
+    /// The sidebar is hidden or slides over the note: keep a gap on the left too.
+    var leadingGap: Bool
+    @Environment(\.theme) private var theme
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if enabled {
+            let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+            content
+                .clipShape(shape)
+                .overlay { shape.strokeBorder(theme.isDark ? Color.white.opacity(0.07) : Color.black.opacity(0.06)) }
+                .shadow(color: .black.opacity(theme.isDark ? 0.28 : 0.12), radius: 15, y: 10)
+                .padding(.trailing, 8).padding(.bottom, 8).padding(.leading, leadingGap ? 8 : 0)
+        } else {
+            content
+        }
     }
 }
 

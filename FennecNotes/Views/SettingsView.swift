@@ -248,6 +248,20 @@ private struct AppearanceSettings: View {
                     }
                 }
 
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("Hintergrund").font(.headline)
+                    Toggle("Farbverlauf mit Körnung", isOn: $themes.frameEffect)
+                    HStack(spacing: 10) {
+                        Text("Körnung")
+                        Slider(value: $themes.frameGrain, in: 0...1)
+                            .frame(maxWidth: 260)
+                    }
+                    .disabled(!themes.frameEffect)
+                    Text("Seitenleiste und Tabs liegen auf einem weichen Verlauf in den Farben des Themes, die Notiz schwebt als Karte darüber.")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                }
+
                 HStack {
                     Text("Eigene Themes").font(.headline)
                     Spacer()
