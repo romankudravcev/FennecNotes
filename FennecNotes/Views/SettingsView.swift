@@ -22,6 +22,7 @@ private struct RecordingSettings: View {
     @EnvironmentObject private var calendar: CalendarService
     @Environment(\.openWindow) private var openWindow
     @AppStorage("vocabularyIncludesPeople") private var vocabularyIncludesPeople = true
+    @AppStorage(ModelDownloadConsent.defaultsKey) private var modelDownloadConsent = false
     @State private var vocabulary = ""
     @State private var vocabularyLoaded = false
 
@@ -102,6 +103,13 @@ private struct RecordingSettings: View {
                 Text("Stimmen")
             } footer: {
                 Text("Es wird nur ein Stimm-Fingerabdruck gespeichert, keine Aufnahme. Er liegt in der Bibliothek und wird mit ihr synchronisiert.")
+            }
+            Section {
+                Toggle("Download der Sprachmodelle von Hugging Face erlauben", isOn: $modelDownloadConsent)
+            } header: {
+                Text("Sprachmodelle")
+            } footer: {
+                Text("Die Modelle für Transkription und Sprechererkennung werden einmalig von Hugging Face (USA) geladen; Hugging Face erhält dabei deine IP-Adresse. Ausschalten widerruft die Einwilligung; FennecNotes fragt dann vor der nächsten Transkription erneut.")
             }
             Section {
                 Button("Diagnose-Fenster öffnen") { openWindow(id: "diagnose") }

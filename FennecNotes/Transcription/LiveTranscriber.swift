@@ -11,6 +11,7 @@ actor ModelStore {
     func asr() async throws -> AsrModels {
         if let asrModels { return asrModels }
         if let loading { return try await loading.value }
+        try await ModelDownloadConsent.shared.require()
         let task = Task { try await AsrModels.downloadAndLoad() }
         loading = task
         do {

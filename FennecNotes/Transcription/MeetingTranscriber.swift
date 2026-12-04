@@ -73,6 +73,7 @@ final class MeetingTranscriber {
         try await engine.prepare()
         if diarizer == nil {
             progress("Lade Sprechererkennung …")
+            try await ModelDownloadConsent.shared.require()
             let diarizer = OfflineDiarizerManager(config: .default)
             try await diarizer.prepareModels()
             self.diarizer = diarizer

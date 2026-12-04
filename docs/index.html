@@ -30,8 +30,6 @@
   a { color: inherit; }
   footer { margin-top: 56px; color: var(--muted); font-size: 14px; }
   footer a { color: inherit; }
-  /* Platzhalter, die vor der Veröffentlichung ersetzt werden müssen. */
-  .todo { background: #ffd54a; color: #141517; padding: 0 4px; border-radius: 3px; }
 </style>
 </head>
 <body>
@@ -79,13 +77,12 @@
 
     <h3>Anbieter</h3>
     <p>Roman Kudravcev<br>
-      <span class="todo">[Straße Hausnummer]</span><br>
-      <span class="todo">[PLZ Ort]</span><br>
+      Nibelungenstraße 50<br>
+      80639 München<br>
       Deutschland</p>
 
     <h3>Kontakt</h3>
-    <p>E-Mail: <a href="mailto:roman.kudravcev@icloud.com">roman.kudravcev@icloud.com</a><br>
-      Telefon: <span class="todo">[Telefonnummer]</span></p>
+    <p>E-Mail: <a href="mailto:roman.kudravcev@icloud.com">roman.kudravcev@icloud.com</a></p>
 
     <h3>Verbraucherstreitbeilegung</h3>
     <p>Ich bin nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
@@ -98,7 +95,7 @@
     <h3>1. Verantwortlicher</h3>
     <p>Verantwortlich im Sinne der Datenschutz-Grundverordnung (DSGVO) ist:<br>
       Roman Kudravcev<br>
-      <span class="todo">[Straße Hausnummer]</span>, <span class="todo">[PLZ Ort]</span>, Deutschland<br>
+      Nibelungenstraße 50, 80639 München, Deutschland<br>
       E-Mail: <a href="mailto:roman.kudravcev@icloud.com">roman.kudravcev@icloud.com</a></p>
     <p>Einen Datenschutzbeauftragten habe ich nicht benannt, weil keine Pflicht dazu besteht.</p>
 
@@ -106,7 +103,7 @@
     <p>Die App FennecNotes schickt mir keine Inhalte und keine Daten über dich. Aufnahmen, Transkripte, Notizen und Stimmprofile
       bleiben auf deinem Mac oder in dem Ordner, den du selbst auswählst. Personenbezogene Daten erhalte ich nur,
       wenn du mir eine E-Mail schreibst. Außerdem verarbeiten Dienstleister technisch bedingt deine IP-Adresse: GitHub beim Aufruf
-      dieser Webseite, Hugging Face beim Download der Sprachmodelle und Apple beim Laden der App aus dem App Store.
+      dieser Webseite, Hugging Face beim Download der Sprachmodelle (nur mit deiner Einwilligung) und Apple beim Laden der App aus dem App Store.
       Die Einzelheiten stehen unten.</p>
 
     <h3>3. Aufruf dieser Webseite (GitHub Pages)</h3>
@@ -121,9 +118,8 @@
         sicher und zuverlässig bereitzustellen.</li>
       <li><strong>Speicherdauer:</strong> legt GitHub fest; siehe die
         <a href="https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement">Datenschutzerklärung von GitHub</a>.</li>
-      <li><strong>Übermittlung in die USA:</strong> Die USA sind ein Drittland. Grundlage der Übermittlung ist der
-        Angemessenheitsbeschluss der EU-Kommission zum EU-US Data Privacy Framework (Art. 45 DSGVO), soweit GitHub danach zertifiziert ist,
-        im Übrigen die Standardvertragsklauseln der EU-Kommission (Art. 46 Abs. 2 lit. c DSGVO).</li>
+      <li><strong>Übermittlung in die USA:</strong> GitHub ist nach dem EU-US Data Privacy Framework zertifiziert. Grundlage der
+        Übermittlung ist der Angemessenheitsbeschluss der EU-Kommission dazu (Art. 45 DSGVO).</li>
     </ul>
     <p>Diese Webseite setzt keine Cookies, speichert nichts auf deinem Gerät, bindet keine externen Schriften oder Skripte ein
       und verwendet kein Tracking und keine Analyse-Werkzeuge.</p>
@@ -147,25 +143,28 @@
     <ul>
       <li><strong>Audio:</strong> Mikrofon und, wenn du es aufnimmst, der Ton von Microsoft Teams oder Slack. Die Aufnahmen werden auf deinem Mac transkribiert und je nach Einstellung sofort, nach 7 oder 30 Tagen oder gar nicht gelöscht.</li>
       <li><strong>Transkripte, Zusammenfassungen und Notizen:</strong> als Dateien in deiner Bibliothek.</li>
-      <li><strong>Stimmprofile:</strong> Gibst du einer Person im Transkript einen Namen, speichert die App einen Stimm-Fingerabdruck (eine Zahlenreihe, keine Aufnahme), um die Person später wiederzuerkennen. Stimmprofile werden nie synchronisiert. Du kannst sie in den Einstellungen jederzeit löschen.</li>
+      <li><strong>Stimmprofile:</strong> Gibst du einer Person im Transkript einen Namen, speichert die App einen Stimm-Fingerabdruck (eine Zahlenreihe, keine Aufnahme), um die Person später wiederzuerkennen. Die Stimmprofile liegen in der Bibliothek (Ordner „_FennecNotes“) und werden mit ihr synchronisiert, wenn sie in einem Sync-Ordner liegt. Du kannst sie in den Einstellungen jederzeit löschen.</li>
       <li><strong>Kalender</strong> (nur wenn du es erlaubst): Titel und Teilnehmende des gerade laufenden Termins, um das Meeting zu benennen.</li>
       <li><strong>Zusammenfassungen</strong> erstellt das Sprachmodell von Apple Intelligence direkt auf deinem Mac.</li>
       <li><strong>Einstellungen</strong> speichert die App lokal in den macOS-Einstellungen.</li>
     </ul>
 
     <h4>Download der Sprachmodelle (Hugging Face)</h4>
-    <p>Für die Transkription und Sprechererkennung lädt die App beim ersten Gebrauch Sprachmodelle von huggingface.co herunter.
+    <p>Für die Transkription und Sprechererkennung lädt die App beim ersten Gebrauch Sprachmodelle von huggingface.co herunter,
+      aber nur, wenn du vorher eingewilligt hast. Die App fragt dich vor dem ersten Download.
       Anbieter ist die Hugging Face, Inc., 20 Jay Street, Suite 620, Brooklyn, NY 11201, USA. Dabei werden keine Inhalte aus der App gesendet.
       Hugging Face erhält wie bei jedem Download technische Verbindungsdaten, insbesondere deine IP-Adresse, Datum und Uhrzeit sowie die angefragte Datei.</p>
     <ul>
       <li><strong>Zweck:</strong> Bereitstellung der Transkription, die du in der App nutzt.</li>
-      <li><strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. b DSGVO, weil die Modelle für die Funktionen der App erforderlich sind,
-        und Art. 6 Abs. 1 lit. f DSGVO (mein berechtigtes Interesse, die App ohne eigenen Server betreiben zu können).</li>
+      <li><strong>Rechtsgrundlage:</strong> deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Du kannst sie jederzeit mit Wirkung für
+        die Zukunft widerrufen, indem du in FennecNotes unter Einstellungen › Aufnahme „Download der Sprachmodelle von Hugging Face erlauben“
+        ausschaltest. Ohne Einwilligung lädt die App nichts herunter; die Transkription ist dann nicht möglich.</li>
       <li><strong>Speicherdauer:</strong> legt Hugging Face fest; siehe die <a href="https://huggingface.co/privacy">Datenschutzerklärung von Hugging Face</a>.</li>
-      <li><strong>Übermittlung in die USA:</strong> Die USA sind ein Drittland. Soweit Hugging Face nicht nach dem EU-US Data Privacy Framework
-        zertifiziert ist (Art. 45 DSGVO), erfolgt die Übermittlung nach Art. 49 Abs. 1 lit. b DSGVO, weil sie für die Bereitstellung der
-        von dir genutzten Funktion erforderlich ist. In diesem Fall besteht kein Angemessenheitsbeschluss; US-Behörden könnten auf die Daten
-        zugreifen, ohne dass dir dieselben Rechtsbehelfe wie in der EU zustehen.</li>
+      <li><strong>Übermittlung in die USA:</strong> Die USA sind ein Drittland. Hugging Face ist nicht nach dem EU-US Data Privacy Framework
+        zertifiziert, für diese Übermittlung besteht also kein Angemessenheitsbeschluss der EU-Kommission und es gibt keine geeigneten Garantien
+        nach Art. 46 DSGVO. Risiko: US-Behörden könnten auf die Daten zugreifen, ohne dass dir dieselben Rechtsbehelfe wie in der EU zustehen.
+        Die Übermittlung erfolgt deshalb nur mit deiner ausdrücklichen Einwilligung (Art. 49 Abs. 1 lit. a DSGVO), um die die App dich vor dem
+        ersten Download bittet.</li>
     </ul>
     <p>Sonst stellt die App keine Internetverbindungen her.</p>
 
@@ -205,7 +204,7 @@
 
     <h3>8. Pflicht zur Bereitstellung und automatisierte Entscheidungen</h3>
     <p>Du bist weder gesetzlich noch vertraglich verpflichtet, mir Daten bereitzustellen. Ohne E-Mail-Adresse kann ich dir aber nicht antworten,
-      und ohne Download der Sprachmodelle funktioniert die Transkription nicht. Eine automatisierte Entscheidungsfindung einschließlich
+      und ohne Einwilligung in den Download der Sprachmodelle funktioniert die Transkription nicht. Eine automatisierte Entscheidungsfindung einschließlich
       Profiling (Art. 22 DSGVO) findet nicht statt.</p>
   </section>
 

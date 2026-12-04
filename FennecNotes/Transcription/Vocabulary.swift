@@ -60,7 +60,10 @@ actor VocabularyBooster {
             return
         }
         guard terms != sessionTerms || session == nil else { return }
-        if ctcModels == nil { ctcModels = try await CtcModels.downloadAndLoad(variant: .ctc110m) }
+        if ctcModels == nil {
+            try await ModelDownloadConsent.shared.require()
+            ctcModels = try await CtcModels.downloadAndLoad(variant: .ctc110m)
+        }
         guard let ctcModels else { return }
         let vocabulary = CustomVocabularyContext(terms: terms.map { CustomVocabularyTerm(text: $0) })
         session = try await VocabularyBoostingSession(

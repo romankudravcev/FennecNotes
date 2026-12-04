@@ -59,7 +59,7 @@ FennecNotes/
 
 - **Gleichzeitige Änderungen:** Ändert ein anderes Gerät dieselben Notizen, während du tippst, wird dessen Version als `notes – Konflikt <Datum>.md` im Meeting-Ordner gesichert und du bekommst einen Hinweis. Ohne eigene Änderungen werden fremde Änderungen sofort übernommen.
 - **Audio** bleibt standardmäßig nur auf dem Mac (`~/Library/Application Support/FennecNotes/Audio`). Die Aufbewahrung (direkt, 7 Tage, 30 Tage, für immer) gilt nur fürs Audio.
-- **Stimmprofile** werden nie synchronisiert.
+- **Stimmprofile** liegen in `_FennecNotes/voices.json` und werden mit der Bibliothek synchronisiert.
 
 ## Code
 
