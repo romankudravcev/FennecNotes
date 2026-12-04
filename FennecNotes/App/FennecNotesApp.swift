@@ -43,8 +43,8 @@ struct FennecNotesApp: App {
                 }
                 .keyboardShortcut("s", modifiers: [.control, .command])
                 Divider()
-                Button("Vorschau ein-/ausschalten") { app.previewToggleRequests += 1 }
-                    .keyboardShortcut("p", modifiers: [.command, .option])
+                Button("Lesemodus ein-/ausschalten") { app.previewToggleRequests += 1 }
+                    .keyboardShortcut("e", modifiers: [.command])
                     .disabled(app.document == nil)
                 Button("Transkript ein-/ausblenden") { app.transcriptToggleRequests += 1 }
                     .keyboardShortcut("t", modifiers: [.command, .option])

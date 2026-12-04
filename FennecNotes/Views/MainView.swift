@@ -380,7 +380,7 @@ private struct NoteWorkspace: View {
     }
 }
 
-/// Above the open note: the title (editable) and quiet icon actions (preview, summary, export, facts).
+/// Above the open note: the title (editable), the edit/read switch and quiet icon actions.
 /// The facts (folder, template, source, time, length, people, language) sit behind the ⓘ button.
 private struct DocumentHeader: View {
     @ObservedObject var document: MeetingDocument
@@ -425,7 +425,8 @@ private struct DocumentHeader: View {
                 if !focused { rename(); editingTitle = false }
             }
 
-            PreviewButton(on: editor.preview) { editor.preview.toggle() }
+            ModeSwitch(reading: editor.preview) { editor.preview = $0 }
+                .padding(.trailing, 6)
             if !document.segments.isEmpty {
                 IconAction(symbol: "sparkles", help: "Zusammenfassung neu erstellen") {
                     recording.regenerateSummary(for: document)
@@ -459,53 +460,96 @@ private struct DocumentHeader: View {
     }
 }
 
-/// Switches the notes between Markdown and its rendered preview. Shows the Markdown mark
-/// (M↓): outlined while you edit the Markdown, filled while you look at the rendered page.
-private struct PreviewButton: View {
-    var on: Bool
-    let action: () -> Void
+/// Switches the note between editing and reading. At rest it is one icon for the current
+/// mode (pencil or book). On hover, and for a moment after switching, it opens into a
+/// labelled "Bearbeiten | Lesen" switch whose thumb slides to the new mode, then folds back.
+private struct ModeSwitch: View {
+    var reading: Bool
+    let set: (Bool) -> Void
     @Environment(\.theme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var hovering = false
+    @State private var flashing = false
+    @State private var flashTask: Task<Void, Never>?
+
+    static let item: CGFloat = 96
+    /// How long it stays open after a switch, so the new mode can be read.
+    static let flashDuration: Duration = .milliseconds(1400)
+
+    private var open: Bool { hovering || flashing }
+    private var motion: Animation {
+        reduceMotion ? .easeOut(duration: 0.15) : .spring(response: 0.32, dampingFraction: 0.86)
+    }
 
     var body: some View {
+        let item = Self.item
+        let shape = RoundedRectangle(cornerRadius: 9, style: .continuous)
+        ZStack(alignment: .leading) {
+            RoundedRectangle(cornerRadius: 7, style: .continuous)
+                .fill(reading ? theme.surfaceAccent : theme.surface)
+                .shadow(color: .black.opacity(theme.isDark ? 0.35 : 0.12), radius: 1, y: 0.5)
+                .frame(width: open ? item : 28, height: 28)
+                .offset(x: open && reading ? item : 0)
+            HStack(spacing: 0) {
+                segment("Bearbeiten", symbol: "pencil", on: !reading) { set(false) }
+                segment("Lesen", symbol: "book", on: reading) { set(true) }
+            }
+            // Folded, only the current mode's icon sits in the window.
+            .offset(x: open ? 0 : (reading ? -item : 0))
+        }
+        .padding(2)
+        .frame(width: open ? item * 2 + 4 : 32, height: 32, alignment: .leading)
+        .background(open ? theme.bgSubtle : .clear, in: shape)
+        .clipShape(shape)
+        .overlay { shape.strokeBorder(theme.color("border-accent").opacity(flashing ? 1 : 0)) }
+        .contentShape(shape)
+        .onHover { hovering = $0 }
+        .animation(motion, value: open)
+        .animation(motion, value: reading)
+        .animation(.smooth(duration: 0.3), value: flashing)
+        .onChange(of: reading) { _, _ in flash() }
+        .onDisappear { flashTask?.cancel() }
+        .help(reading ? "Lesemodus – zum Bearbeiten klicken (⌘E)" : "Bearbeiten – zum Lesen klicken (⌘E)")
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text("Ansicht"))
+    }
+
+    private func segment(_ title: String, symbol: String, on: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            MarkdownMark(color: on ? theme.color("accent-text-strong") : (hovering ? theme.text : theme.textMuted),
-                         filled: on, knockout: theme.onAccent)
-                .frame(width: 32, height: 32)
-                .background(on ? theme.surfaceAccent : (hovering ? theme.bgSubtle : .clear),
-                            in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                .contentShape(Rectangle())
+            HStack(spacing: 7) {
+                Image(systemName: symbol)
+                    .font(.system(size: 12, weight: .medium))
+                    .frame(width: 16)
+                Text(title)
+                    .font(.inter(12, on ? .semibold : .regular))
+                    .lineLimit(1)
+                    .fixedSize()
+                    .opacity(open ? 1 : 0)
+                Spacer(minLength: 0)
+            }
+            .padding(.leading, 6)
+            .frame(width: Self.item, height: 28)
+            .foregroundStyle(color(on: on))
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .onHover { hovering = $0 }
-        .help(on ? "Zurück zum Markdown (⌥⌘P)" : "Markdown als Vorschau anzeigen (⌥⌘P)")
-        .accessibilityLabel(Text(on ? "Markdown bearbeiten" : "Markdown-Vorschau"))
+        .accessibilityLabel(Text(title))
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
-}
 
-/// The Markdown mark: "M↓" in a rounded frame. Filled, the letters are cut out in `knockout`.
-struct MarkdownMark: View {
-    var color: Color
-    var filled = false
-    var knockout: Color = .white
+    private func color(on: Bool) -> Color {
+        if !on { return theme.textMuted }
+        return reading ? theme.color("accent-text-strong") : theme.text
+    }
 
-    var body: some View {
-        HStack(spacing: 0.5) {
-            Text("M").font(.system(size: 9.5, weight: .heavy, design: .rounded))
-            Image(systemName: "arrow.down").font(.system(size: 7.5, weight: .black))
+    /// Opens for a moment so the new mode can be read, also after ⌘E.
+    private func flash() {
+        flashTask?.cancel()
+        flashing = true
+        flashTask = Task { @MainActor in
+            try? await Task.sleep(for: Self.flashDuration)
+            if !Task.isCancelled { flashing = false }
         }
-        .foregroundStyle(filled ? knockout : color)
-        .padding(.horizontal, 3.5)
-        .frame(height: 14)
-        .background {
-            RoundedRectangle(cornerRadius: 3.5, style: .continuous)
-                .fill(filled ? color : .clear)
-        }
-        .overlay {
-            RoundedRectangle(cornerRadius: 3.5, style: .continuous)
-                .strokeBorder(color, lineWidth: filled ? 0 : 1.3)
-        }
-        .accessibilityHidden(true)
     }
 }
 

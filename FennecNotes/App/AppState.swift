@@ -37,7 +37,7 @@ final class AppState: ObservableObject {
     }
     /// Bumped by ⌃⌘S; the main view decides whether that hides the sidebar or slides it in.
     @Published var sidebarToggleRequests = 0
-    /// Bumped by ⌥⌘T / ⌥⌘P; the open note shows or hides its transcript drawer / preview.
+    /// Bumped by ⌥⌘T / ⌘E; the open note shows or hides its transcript drawer / switches to reading.
     @Published var transcriptToggleRequests = 0
     @Published var previewToggleRequests = 0
     /// Set by `open(_:newTab:)` for the next selection.
