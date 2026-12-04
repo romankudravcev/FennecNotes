@@ -471,8 +471,15 @@ private struct ModeSwitch: View {
     @State private var hovering = false
     @State private var flashing = false
     @State private var flashTask: Task<Void, Never>?
+    /// Each segment is as wide as its icon and word plus even padding; measured once laid out.
+    @State private var editWidth: CGFloat = 100
+    @State private var readWidth: CGFloat = 70
 
-    static let item: CGFloat = 96
+    /// Padding left and right inside a segment, and the icon's box.
+    static let pad: CGFloat = 10
+    static let icon: CGFloat = 14
+    /// The folded control: a 28 pt square inside 2 pt of padding.
+    static let folded: CGFloat = 28
     /// How long it stays open after a switch, so the new mode can be read.
     static let flashDuration: Duration = .milliseconds(1400)
 
@@ -482,23 +489,26 @@ private struct ModeSwitch: View {
     }
 
     var body: some View {
-        let item = Self.item
         let shape = RoundedRectangle(cornerRadius: 9, style: .continuous)
+        // Folded, the row shifts so the current mode's icon sits in the middle of the square.
+        let activeStart = reading ? editWidth : 0
+        let rowOffset = open ? 0 : Self.folded / 2 - (activeStart + Self.pad + Self.icon / 2)
         ZStack(alignment: .leading) {
             RoundedRectangle(cornerRadius: 7, style: .continuous)
                 .fill(reading ? theme.surfaceAccent : theme.surface)
                 .shadow(color: .black.opacity(theme.isDark ? 0.35 : 0.12), radius: 1, y: 0.5)
-                .frame(width: open ? item : 28, height: 28)
-                .offset(x: open && reading ? item : 0)
+                .frame(width: open ? (reading ? readWidth : editWidth) : Self.folded, height: 28)
+                .offset(x: open ? activeStart : 0)
             HStack(spacing: 0) {
                 segment("Bearbeiten", symbol: "pencil", on: !reading) { set(false) }
+                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { editWidth = $0 }
                 segment("Lesen", symbol: "book", on: reading) { set(true) }
+                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { readWidth = $0 }
             }
-            // Folded, only the current mode's icon sits in the window.
-            .offset(x: open ? 0 : (reading ? -item : 0))
+            .offset(x: rowOffset)
         }
         .padding(2)
-        .frame(width: open ? item * 2 + 4 : 32, height: 32, alignment: .leading)
+        .frame(width: open ? editWidth + readWidth + 4 : Self.folded + 4, height: 32, alignment: .leading)
         .background(open ? theme.bgSubtle : .clear, in: shape)
         .clipShape(shape)
         .overlay { shape.strokeBorder(theme.color("border-accent").opacity(flashing ? 1 : 0)) }
@@ -516,23 +526,24 @@ private struct ModeSwitch: View {
 
     private func segment(_ title: String, symbol: String, on: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(spacing: 7) {
+            HStack(spacing: 6) {
                 Image(systemName: symbol)
-                    .font(.system(size: 12, weight: .medium))
-                    .frame(width: 16)
+                    .font(.system(size: 11.5, weight: .medium))
+                    .frame(width: Self.icon, height: Self.icon)
                 Text(title)
-                    .font(.inter(12, on ? .semibold : .regular))
+                    // Semibold in both states so the width doesn't change when selected.
+                    .font(.inter(12, .semibold))
                     .lineLimit(1)
                     .fixedSize()
                     .opacity(open ? 1 : 0)
-                Spacer(minLength: 0)
             }
-            .padding(.leading, 6)
-            .frame(width: Self.item, height: 28)
+            .padding(.horizontal, Self.pad)
+            .frame(height: 28)
             .foregroundStyle(color(on: on))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .fixedSize()
         .accessibilityLabel(Text(title))
         .accessibilityAddTraits(on ? .isSelected : [])
     }
