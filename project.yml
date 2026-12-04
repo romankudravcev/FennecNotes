@@ -29,6 +29,9 @@ targets:
       path: FennecNotes/Info.plist
       properties:
         CFBundleDisplayName: FennecNotes
+        # Taken from MARKETING_VERSION / CURRENT_PROJECT_VERSION below; otherwise XcodeGen writes a fixed 1.0 (1).
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSDesktopFolderUsageDescription: FennecNotes speichert die Bibliothek in dem Ordner, den du auswählst.
         NSDocumentsFolderUsageDescription: FennecNotes speichert die Bibliothek in dem Ordner, den du auswählst.
         LSApplicationCategoryType: public.app-category.productivity
