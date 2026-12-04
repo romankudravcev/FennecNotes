@@ -425,9 +425,7 @@ private struct DocumentHeader: View {
                 if !focused { rename(); editingTitle = false }
             }
 
-            IconAction(symbol: editor.preview ? "eye.fill" : "eye",
-                       help: editor.preview ? "Zurück zum Bearbeiten (⌥⌘P)" : "Vorschau (⌥⌘P)",
-                       active: editor.preview) { editor.preview.toggle() }
+            PreviewButton(on: editor.preview) { editor.preview.toggle() }
             if !document.segments.isEmpty {
                 IconAction(symbol: "sparkles", help: "Zusammenfassung neu erstellen") {
                     recording.regenerateSummary(for: document)
@@ -461,16 +459,64 @@ private struct DocumentHeader: View {
     }
 }
 
+/// Switches the notes between Markdown and its rendered preview. Shows the Markdown mark
+/// (M↓): outlined while you edit the Markdown, filled while you look at the rendered page.
+private struct PreviewButton: View {
+    var on: Bool
+    let action: () -> Void
+    @Environment(\.theme) private var theme
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            MarkdownMark(color: on ? theme.color("accent-text-strong") : (hovering ? theme.text : theme.textMuted),
+                         filled: on, knockout: theme.onAccent)
+                .frame(width: 32, height: 32)
+                .background(on ? theme.surfaceAccent : (hovering ? theme.bgSubtle : .clear),
+                            in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .help(on ? "Zurück zum Markdown (⌥⌘P)" : "Markdown als Vorschau anzeigen (⌥⌘P)")
+        .accessibilityLabel(Text(on ? "Markdown bearbeiten" : "Markdown-Vorschau"))
+    }
+}
+
+/// The Markdown mark: "M↓" in a rounded frame. Filled, the letters are cut out in `knockout`.
+struct MarkdownMark: View {
+    var color: Color
+    var filled = false
+    var knockout: Color = .white
+
+    var body: some View {
+        HStack(spacing: 0.5) {
+            Text("M").font(.system(size: 9.5, weight: .heavy, design: .rounded))
+            Image(systemName: "arrow.down").font(.system(size: 7.5, weight: .black))
+        }
+        .foregroundStyle(filled ? knockout : color)
+        .padding(.horizontal, 3.5)
+        .frame(height: 14)
+        .background {
+            RoundedRectangle(cornerRadius: 3.5, style: .continuous)
+                .fill(filled ? color : .clear)
+        }
+        .overlay {
+            RoundedRectangle(cornerRadius: 3.5, style: .continuous)
+                .strokeBorder(color, lineWidth: filled ? 0 : 1.3)
+        }
+        .accessibilityHidden(true)
+    }
+}
+
 /// A borderless icon button that shows a soft background on hover.
 private struct IconAction: View {
     let symbol: String
     let help: String
-    /// Shown in the accent color, e.g. the eye while the preview is on.
-    var active = false
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) { IconActionLabel(symbol: symbol, active: active) }
+        Button(action: action) { IconActionLabel(symbol: symbol) }
             .buttonStyle(.plain)
             .help(help)
     }
@@ -478,7 +524,6 @@ private struct IconAction: View {
 
 private struct IconActionLabel: View {
     let symbol: String
-    var active = false
     @Environment(\.theme) private var theme
     @Environment(\.isEnabled) private var isEnabled
     @State private var hovering = false
@@ -486,10 +531,9 @@ private struct IconActionLabel: View {
     var body: some View {
         Image(systemName: symbol)
             .font(.system(size: 14, weight: .regular))
-            .foregroundStyle(active ? theme.color("accent-text-strong") : (hovering ? theme.text : theme.textMuted))
+            .foregroundStyle(hovering ? theme.text : theme.textMuted)
             .frame(width: 32, height: 32)
-            .background(active ? theme.surfaceAccent : (hovering ? theme.bgSubtle : .clear),
-                        in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .background(hovering ? theme.bgSubtle : .clear, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
             .contentShape(Rectangle())
             .opacity(isEnabled ? 1 : 0.4)
             .onHover { hovering = $0 }

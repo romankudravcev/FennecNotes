@@ -228,7 +228,19 @@ private struct NotesPane: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             // In preview the toolbar folds away: nothing to format while reading.
-            if !editor.preview { toolbar }
+            // Same height in both modes, so the text doesn't jump when switching.
+            Group {
+                if editor.preview { previewBar } else { toolbar }
+            }
+            .frame(minHeight: 30)
+            .padding(.top, compact ? 8 : 10).padding(.bottom, 8)
+            .overlay(alignment: .bottom) {
+                // A hairline that fades out at both ends instead of a hard rule.
+                LinearGradient(colors: [theme.color("divider").opacity(0), theme.color("divider"), theme.color("divider"), theme.color("divider").opacity(0)],
+                               startPoint: .leading, endPoint: .trailing)
+                    .frame(height: 1)
+                    .padding(.horizontal, margin - 8)
+            }
 
             MarkdownEditor(text: document.notes, theme: theme, controller: editor,
                            assetFolder: document.ref.url,
@@ -271,14 +283,26 @@ private struct NotesPane: View {
             .frame(minWidth: toolbarWidth, alignment: .leading)
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { toolbarWidth = $0 }
-        .padding(.top, compact ? 8 : 10).padding(.bottom, 8)
-        .overlay(alignment: .bottom) {
-            // A hairline that fades out at both ends instead of a hard rule.
-            LinearGradient(colors: [theme.color("divider").opacity(0), theme.color("divider"), theme.color("divider"), theme.color("divider").opacity(0)],
-                           startPoint: .leading, endPoint: .trailing)
-                .frame(height: 1)
-                .padding(.horizontal, margin - 8)
+    }
+
+    /// Takes the toolbar's place in preview: says plainly that this is the rendered Markdown,
+    /// and offers the way back to editing.
+    private var previewBar: some View {
+        HStack(spacing: 8) {
+            MarkdownMark(color: theme.color("accent-text-strong"), filled: true, knockout: theme.onAccent)
+            Text("Vorschau").font(.inter(12.5, .semibold)).foregroundStyle(theme.text)
+                .lineLimit(1).fixedSize()
+            if !compact {
+                Text("Dein Markdown, gerendert")
+                    .font(.inter(12)).foregroundStyle(theme.textMuted)
+                    .lineLimit(1).truncationMode(.tail)
+            }
+            Spacer(minLength: 8)
+            ToolButton(symbol: "pencil", label: "Bearbeiten", help: "Zurück zum Markdown (⌥⌘P)") {
+                editor.preview = false
+            }
         }
+        .padding(.leading, margin).padding(.trailing, margin - 6)
     }
 
     private func pickImages() {
