@@ -173,6 +173,7 @@ final class LibraryStore: ObservableObject {
         let target = FileIO.uniqueURL(url.deletingLastPathComponent().appending(path: safe, directoryHint: .isDirectory))
         var moved = false
         perform { try FileIO.move(url, to: target); moved = true }
+        if moved { remapTemplateFolders(from: url, to: target) }
         return moved ? target : nil
     }
 
@@ -191,7 +192,26 @@ final class LibraryStore: ObservableObject {
         let target = FileIO.uniqueURL(destination.appending(path: source.lastPathComponent, directoryHint: .isDirectory))
         var moved = false
         perform { try FileIO.move(source, to: target); moved = true }
+        if moved { remapTemplateFolders(from: source, to: target) }
         return moved ? target : nil
+    }
+
+    /// Template folder assignments are relative paths, so they follow a renamed or moved folder.
+    private func remapTemplateFolders(from old: URL, to new: URL) {
+        let oldPath = relativePath(old), newPath = relativePath(new)
+        guard !oldPath.isEmpty, oldPath != newPath else { return }
+        var changed = false
+        for var template in templates {
+            let folders = template.folders.map { path -> String in
+                if path == oldPath { return newPath }
+                if path.hasPrefix(oldPath + "/") { return newPath + String(path.dropFirst(oldPath.count)) }
+                return path
+            }
+            guard folders != template.folders else { continue }
+            template.folders = folders
+            do { try saveTemplateFile(template, in: root); changed = true } catch { lastError = error.localizedDescription }
+        }
+        if changed { templates = loadTemplates() }
     }
 
     /// Moves to the Trash (recoverable), never deletes outright.
