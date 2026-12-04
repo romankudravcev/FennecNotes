@@ -64,9 +64,12 @@ struct MainView: View {
                             Group {
                                 if framed {
                                     // Laid out at window width, so it lines up with the gradient behind it.
-                                    FrameBackground(theme: theme, grain: themes.frameGrain)
-                                        .frame(width: proxy.size.width)
-                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                    // Color.clear takes the sidebar's size; the gradient overflows it and is cut off.
+                                    Color.clear
+                                        .overlay(alignment: .leading) {
+                                            FrameBackground(theme: theme, grain: themes.frameGrain)
+                                                .frame(width: proxy.size.width)
+                                        }
                                         .clipped()
                                 } else {
                                     theme.bgSidebar
