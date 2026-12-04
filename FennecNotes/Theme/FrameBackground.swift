@@ -10,23 +10,20 @@ struct FrameBackground: View {
 
     var body: some View {
         let c = theme.frameHex
+        // 3 × 3 mesh: the three colors sit in the top-leading, top-trailing and bottom-leading
+        // corners and fade into the base color towards the bottom trailing corner.
+        let colors: [Color] = [
+            c.topLeading, mix(c.topLeading, c.topTrailing, 0.45), c.topTrailing,
+            mix(c.topLeading, c.bottomLeading, 0.5), c.base, mix(c.topTrailing, c.base, 0.5),
+            c.bottomLeading, mix(c.bottomLeading, c.base, 0.45), c.base,
+        ].map { Color(hex: $0) }
+        let points: [SIMD2<Float>] = [
+            [0, 0], [0.5, 0], [1, 0],
+            [0, 0.5], [0.55, 0.45], [1, 0.5],
+            [0, 1], [0.5, 1], [1, 1],
+        ]
         ZStack {
-            // 3 × 3 mesh: the three colors sit in the top-left, top-right and bottom-left
-            // corners and fade into the base color towards the bottom right.
-            MeshGradient(
-                width: 3, height: 3,
-                points: [
-                    [0, 0], [0.5, 0], [1, 0],
-                    [0, 0.5], [0.55, 0.45], [1, 0.5],
-                    [0, 1], [0.5, 1], [1, 1],
-                ],
-                colors: [
-                    c.top, mix(c.top, c.trailing, 0.45), c.trailing,
-                    mix(c.top, c.bottom, 0.5), c.base, mix(c.trailing, c.base, 0.5),
-                    c.bottom, mix(c.bottom, c.base, 0.45), c.base,
-                ].map { Color(hex: $0) },
-                smoothsColors: true
-            )
+            MeshGradient(width: 3, height: 3, points: points, colors: colors, smoothsColors: true)
             if grain > 0 {
                 Image(nsImage: GrainTexture.image)
                     .resizable(resizingMode: .tile)

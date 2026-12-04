@@ -47,21 +47,39 @@ struct Theme: Identifiable, Equatable {
     // MARK: Gradient frame
 
     /// Base and three corner colors of the gradient behind the sidebar and tab bar.
-    /// Built-in themes set them in tokens.json; anything else derives them from its colors.
-    var frameHex: (base: String, top: String, bottom: String, trailing: String) {
+    /// Built-in themes set them in tokens.json; anything else (custom themes) derives them.
+    var frameHex: (base: String, topLeading: String, bottomLeading: String, topTrailing: String) {
         let accent = hex["accent"] ?? "#c6f432"
         let base = hex["frame-base"] ?? (isDark ? mix(hex["bg-app"] ?? "#141517", "#000000", 0.25)
                                                 : mix(hex["bg-sidebar"] ?? "#eeeeee", accent, 0.08))
         return (base,
-                hex["frame-1"] ?? mix(base, accent, isDark ? 0.3 : 0.45),
-                hex["frame-2"] ?? mix(base, hex["speaker-3"] ?? accent, 0.25),
-                hex["frame-3"] ?? mix(base, hex["speaker-me"] ?? accent, 0.22))
+                hex["frame-1"] ?? readableTint(of: base, with: accent, amount: isDark ? 0.3 : 0.45),
+                hex["frame-2"] ?? readableTint(of: base, with: hex["speaker-3"] ?? accent, amount: 0.25),
+                hex["frame-3"] ?? readableTint(of: base, with: hex["speaker-me"] ?? accent, amount: 0.22))
+    }
+
+    /// Muted text on the gradient: a little stronger than `text-muted`, so small labels keep
+    /// WCAG AA contrast (4.5:1) on every gradient color.
+    var frameMutedHex: String {
+        mix(hex["text-muted"] ?? "#9a9da5", hex["text"] ?? "#edeef0", 0.4)
+    }
+
+    /// `base` tinted towards `color`, but only so far that muted text stays readable on it.
+    private func readableTint(of base: String, with color: String, amount: Double) -> String {
+        var amount = amount
+        var tint = mix(base, color, amount)
+        while amount > 0.05, contrastRatio(frameMutedHex, tint) < 4.5 {
+            amount -= 0.05
+            tint = mix(base, color, amount)
+        }
+        return tint
     }
 
     /// The same theme for controls that sit on the gradient frame: panels become clear,
-    /// fields and buttons frosted, lines faint. Text colors stay as they are.
+    /// fields and buttons frosted, lines faint, muted text a little stronger.
     var onFrame: Theme {
         var t = self
+        t.hex["text-muted"] = frameMutedHex
         let glass = isDark ? withAlpha(hex["bg-app"] ?? "#141517", 0.72) : "#ffffffb8"
         t.hex["bg-sidebar"] = "#00000000"
         t.hex["bg-app"] = glass        // active tab
@@ -126,9 +144,9 @@ enum ThemeCatalog {
         hex["surface-accent-strong"] = mix(bg, accent, 0.20)
         hex["border-accent"] = mix(bg, accent, 0.40)
         hex["hud-accent-text"] = luminance(accent) > 0.25 ? accent : mix(accent, "#ffffff", 0.45)
-        // The gradient's main color follows the accent; the other two stay from the base theme.
-        let frameBase = base.frameHex.base
-        hex["frame-1"] = mix(frameBase, accent, base.isDark ? 0.3 : 0.45)
+        // The gradient's main color follows the accent (`frameHex` derives it); the other two
+        // stay from the base theme.
+        hex.removeValue(forKey: "frame-1")
         return Theme(id: spec.id, name: spec.name, hex: hex, isCustom: true)
     }
 

@@ -21,6 +21,7 @@ struct MainView: View {
     @EnvironmentObject private var recording: RecordingController
     @EnvironmentObject private var themes: ThemeStore
     @Environment(\.theme) private var theme
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     /// In a narrow window the sidebar slides over the note instead of taking room next to it.
     @State private var overlayOpen = false
     /// Whether the window is wide enough for the sidebar next to the note (kept for ⌃⌘S).
@@ -34,7 +35,9 @@ struct MainView: View {
         GeometryReader { proxy in
             let inline = proxy.size.width >= Self.inlineSidebarWidth
             let showsInline = inline && app.sidebarVisible
-            let detailWidth = proxy.size.width - (showsInline ? Self.sidebarWidth + 1 : 0)
+            // Minus the sidebar (and its divider, or the card's gaps on the gradient frame).
+            let detailWidth = proxy.size.width - (showsInline ? Self.sidebarWidth + (framed ? 0 : 1) : 0)
+                - (framed ? (showsInline ? 8 : 16) : 0)
             let chrome = SidebarChrome(inline: showsInline, toggle: toggleSidebar)
 
             ZStack(alignment: .leading) {
@@ -57,9 +60,23 @@ struct MainView: View {
                     sidebar(chrome)
                         .frame(width: min(Self.sidebarWidth + 20, proxy.size.width - 48))
                         .frame(maxHeight: .infinity)
-                        .background { if framed { FrameBackground(theme: theme, grain: themes.frameGrain) } else { theme.bgSidebar } }
+                        .background {
+                            Group {
+                                if framed {
+                                    // Laid out at window width, so it lines up with the gradient behind it.
+                                    FrameBackground(theme: theme, grain: themes.frameGrain)
+                                        .frame(width: proxy.size.width)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                        .clipped()
+                                } else {
+                                    theme.bgSidebar
+                                }
+                            }
+                            // Shadow of the panel only, not of every row inside it.
+                            .compositingGroup()
+                            .shadow(color: .black.opacity(0.18), radius: 18, x: 6)
+                        }
                         .overlay(alignment: .trailing) { Rectangle().fill(theme.border).frame(width: 1) }
-                        .shadow(color: .black.opacity(0.18), radius: 18, x: 6)
                         .transition(.move(edge: .leading))
                 }
             }
@@ -90,7 +107,8 @@ struct MainView: View {
     }
 
     /// Gradient frame on: sidebar and tab bar sit on the gradient, the note is a card on top.
-    private var framed: Bool { themes.frameEffect }
+    /// Off with "Reduce transparency" (Accessibility), whose frosted controls it relies on.
+    private var framed: Bool { themes.frameEffect && !reduceTransparency }
     /// Colors for the controls on the frame (clear panels, frosted fields).
     private var chromeTheme: Theme { framed ? theme.onFrame : theme }
 
@@ -99,7 +117,7 @@ struct MainView: View {
             SidebarTopBar(chrome: chrome)
             SidebarView()
         }
-        .background(framed ? Color.clear : theme.bgSidebar)
+        .background(chromeTheme.bgSidebar)
         .environment(\.theme, chromeTheme)
     }
 
@@ -212,7 +230,12 @@ private struct NoteCard: ViewModifier {
             content
                 .clipShape(shape)
                 .overlay { shape.strokeBorder(theme.isDark ? Color.white.opacity(0.07) : Color.black.opacity(0.06)) }
-                .shadow(color: .black.opacity(theme.isDark ? 0.28 : 0.12), radius: 15, y: 10)
+                // The shadow comes from a shape behind the card; on the content itself it would
+                // be drawn under every piece of text.
+                .background {
+                    shape.fill(theme.bgApp)
+                        .shadow(color: .black.opacity(theme.isDark ? 0.28 : 0.12), radius: 15, y: 10)
+                }
                 .padding(.trailing, 8).padding(.bottom, 8).padding(.leading, leadingGap ? 8 : 0)
         } else {
             content

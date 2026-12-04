@@ -257,7 +257,7 @@ private struct AppearanceSettings: View {
                             .frame(maxWidth: 260)
                     }
                     .disabled(!themes.frameEffect)
-                    Text("Seitenleiste und Tabs liegen auf einem weichen Verlauf in den Farben des Themes, die Notiz schwebt als Karte darüber.")
+                    Text("Seitenleiste und Tabs liegen auf einem weichen Verlauf in den Farben des Themes, die Notiz schwebt als Karte darüber. Mit „Transparenz reduzieren“ (Bedienungshilfen) bleibt der Rahmen schlicht.")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                 }
