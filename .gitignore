@@ -21,3 +21,7 @@ Claude outputs/
 # Test recordings
 *.m4a
 *.wav
+
+# App Store demo data and screenshots
+AppStore/DemoLibrary/
+AppStore/Screenshots/raw/
