@@ -24,7 +24,7 @@ Schema **FennecNotes**, **⌘R**. Unter *Signing & Capabilities* dein Team eintr
 - **Mitte:** Meetings des Ordners, nach Tagen gruppiert, mit Suche.
 - **Rechts:** Notizen (Markdown, links) und Transkript (rechts). Abschnitte mit dem Play-Knopf neben dem Namen abspielen, Sprecher per Klick auf den Chip benennen, Transkript-Zeilen in die Notizen ziehen (werden als Zitat mit Zeitstempel-Link eingefügt).
 - **Aufnahme:** Knopf oben rechts oder automatisch, sobald Teams/Slack das Mikro nutzt (Countdown, dann Start). Neue Meetings landen im ausgewählten Ordner, mit der Vorlage, die diesem Ordner zugeordnet ist.
-- **Einstellungen (⌘,):** Aufnahme, Speicherort & Sync, Darstellung (Themes), Vorlagen.
+- **Einstellungen (⌘,):** Aufnahme, Speicherort & Sync, Darstellung (Themes, Farbverlauf mit Körnung), Vorlagen.
 - **Fenster › Diagnose:** das alte Test-Fenster aus Phase 0 (Audio-Prozesse, Pegel, Log).
 
 ## Synchronisation
