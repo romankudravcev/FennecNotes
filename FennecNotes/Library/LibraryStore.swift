@@ -182,9 +182,10 @@ final class LibraryStore: ObservableObject {
     func moveFolder(_ url: URL, into parent: URL?) -> URL? {
         let source = url.standardizedFileURL
         let destination = (parent ?? root).standardizedFileURL
-        guard source != root.standardizedFileURL,
-              destination != source.deletingLastPathComponent().standardizedFileURL,
-              destination != source,
+        // Compared as paths: URL equality depends on a trailing slash.
+        guard source.path != root.standardizedFileURL.path,
+              destination.path != source.deletingLastPathComponent().standardizedFileURL.path,
+              destination.path != source.path,
               !destination.path.hasPrefix(source.path + "/")
         else { return nil }
         let target = FileIO.uniqueURL(destination.appending(path: source.lastPathComponent, directoryHint: .isDirectory))
@@ -201,7 +202,7 @@ final class LibraryStore: ObservableObject {
     @discardableResult
     func move(_ meeting: MeetingRef, to folder: URL?) -> Bool {
         // Already there: moving would only rename it to "… 2".
-        guard (folder ?? root).standardizedFileURL != meeting.folderURL.standardizedFileURL else { return false }
+        guard (folder ?? root).standardizedFileURL.path != meeting.folderURL.standardizedFileURL.path else { return false }
         let target = FileIO.uniqueURL((folder ?? root).appending(path: meeting.url.lastPathComponent, directoryHint: .isDirectory))
         var moved = false
         perform { try FileIO.move(meeting.url, to: target); moved = true }
