@@ -20,7 +20,7 @@ Schema **FennecNotes**, **⌘R**. Unter *Signing & Capabilities* dein Team eintr
 
 ## Bedienung
 
-- **Links:** Ordner. Rechtsklick für Unterordner, Umbenennen, Papierkorb. Meetings per Drag & Drop auf einen Ordner verschieben.
+- **Links:** Ordner. Der Ordner-Knopf oben legt einen Ordner auf oberster Ebene an, Rechtsklick auf einen Ordner für Unterordner, Umbenennen, Papierkorb. Notizen und Ordner per Drag & Drop auf einen Ordner verschieben; auf „Notizen“ oder die freie Fläche darunter ziehen holt sie auf die oberste Ebene.
 - **Mitte:** Meetings des Ordners, nach Tagen gruppiert, mit Suche.
 - **Rechts:** Notizen (Markdown, links) und Transkript (rechts). Abschnitte mit dem Play-Knopf neben dem Namen abspielen, Sprecher per Klick auf den Chip benennen, Transkript-Zeilen in die Notizen ziehen (werden als Zitat mit Zeitstempel-Link eingefügt).
 - **Aufnahme:** Knopf oben rechts oder automatisch, sobald Teams/Slack das Mikro nutzt (Countdown, dann Start). Neue Meetings landen im ausgewählten Ordner, mit der Vorlage, die diesem Ordner zugeordnet ist.
