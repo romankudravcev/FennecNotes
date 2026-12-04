@@ -130,11 +130,8 @@ struct MainView: View {
                 .environment(\.theme, chromeTheme)
             ZStack(alignment: .top) {
                 if let document = app.document {
-                    VStack(spacing: 0) {
-                        DocumentHeader(document: document, compact: width < 640)
-                        MeetingDetailView(document: document)
-                    }
-                    .id(document.info.id)
+                    NoteWorkspace(document: document, compact: width < 640)
+                        .id(document.info.id)
                 } else {
                     EmptyDetail()
                 }
@@ -364,10 +361,30 @@ private struct ChromeButton: View {
 
 // MARK: Document header
 
-/// Above the open note: just the title (editable) and three quiet icon actions.
-/// The facts (folder, source, time, length, people, language) sit behind the ⓘ button.
+/// The open note: its title bar on top, notes and transcript drawer below.
+/// Owns the editor's controller, so the title bar can switch the preview.
+private struct NoteWorkspace: View {
+    @ObservedObject var document: MeetingDocument
+    var compact: Bool
+    @EnvironmentObject private var app: AppState
+    @StateObject private var editor = EditorController()
+
+    var body: some View {
+        VStack(spacing: 0) {
+            DocumentHeader(document: document, editor: editor, compact: compact)
+            MeetingDetailView(document: document, editor: editor)
+        }
+        .onChange(of: app.previewToggleRequests) { _, _ in
+            withAnimation(.smooth(duration: 0.25)) { editor.preview.toggle() }
+        }
+    }
+}
+
+/// Above the open note: the title (editable), the preview switch and three quiet icon actions.
+/// The facts (folder, template, source, time, length, people, language) sit behind the ⓘ button.
 private struct DocumentHeader: View {
     @ObservedObject var document: MeetingDocument
+    @ObservedObject var editor: EditorController
     var compact: Bool
     @EnvironmentObject private var recording: RecordingController
     @EnvironmentObject private var library: LibraryStore
@@ -408,6 +425,14 @@ private struct DocumentHeader: View {
                 if !focused { rename(); editingTitle = false }
             }
 
+            Toggle(isOn: Binding(get: { editor.preview },
+                                 set: { on in withAnimation(.smooth(duration: 0.25)) { editor.preview = on } })) {
+                Text("Vorschau")
+            }
+            .toggleStyle(PreviewToggleStyle(showsLabel: !compact))
+            .help(editor.preview ? "Zurück zum Bearbeiten (⌥⌘P)" : "Vorschau (⌥⌘P)")
+            .padding(.trailing, 6)
+
             if !document.segments.isEmpty {
                 IconAction(symbol: "sparkles", help: "Zusammenfassung neu erstellen") {
                     recording.regenerateSummary(for: document)
@@ -438,6 +463,75 @@ private struct DocumentHeader: View {
         let trimmed = title.trimmingCharacters(in: .whitespaces)
         if trimmed.isEmpty { title = document.info.title; return }
         if trimmed != document.info.title { library.rename(document.ref, to: trimmed) }
+    }
+}
+
+/// The preview switch in the title bar: an eye and a small switch in one pill.
+/// Off it stays quiet; on it takes the accent, so you always see you're reading, not editing.
+private struct PreviewToggleStyle: ToggleStyle {
+    var showsLabel: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        PreviewToggleBody(configuration: configuration, showsLabel: showsLabel)
+    }
+}
+
+private struct PreviewToggleBody: View {
+    let configuration: ToggleStyleConfiguration
+    let showsLabel: Bool
+    @Environment(\.theme) private var theme
+    @State private var hovering = false
+
+    private var on: Bool { configuration.isOn }
+
+    var body: some View {
+        Button { configuration.isOn.toggle() } label: {
+            HStack(spacing: 7) {
+                Image(systemName: on ? "eye.fill" : "eye")
+                    .font(.system(size: 12, weight: .medium))
+                    .contentTransition(.symbolEffect(.replace))
+                    .frame(width: 16)
+                if showsLabel {
+                    configuration.label
+                        .font(.inter(12, on ? .semibold : .medium))
+                        .lineLimit(1)
+                        .fixedSize()
+                }
+                MiniSwitch(on: on)
+            }
+            .foregroundStyle(on ? theme.color("accent-text-strong") : (hovering ? theme.text : theme.textMuted))
+            .padding(.leading, 10).padding(.trailing, 5)
+            .frame(height: 28)
+            .background(on ? theme.surfaceAccent : (hovering ? theme.bgSubtle : .clear),
+                        in: Capsule())
+            .overlay(Capsule().strokeBorder(on ? theme.color("border-accent") : theme.border))
+            .contentShape(Capsule())
+        }
+        .buttonStyle(PressableStyle())
+        .onHover { hovering = $0 }
+        .animation(.smooth(duration: 0.2), value: hovering)
+        .animation(.spring(response: 0.3, dampingFraction: 0.75), value: on)
+        .accessibilityLabel(Text("Vorschau"))
+        .accessibilityValue(Text(on ? "An" : "Aus"))
+        .accessibilityAddTraits(.isToggle)
+    }
+}
+
+/// Tiny switch track with a knob that slides across.
+private struct MiniSwitch: View {
+    var on: Bool
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        Capsule()
+            .fill(on ? theme.accent : theme.borderStrong)
+            .frame(width: 26, height: 16)
+            .overlay(alignment: on ? .trailing : .leading) {
+                Circle()
+                    .fill(on ? theme.onAccent : theme.surface)
+                    .shadow(color: .black.opacity(0.18), radius: 1, y: 0.5)
+                    .padding(2)
+            }
     }
 }
 
@@ -499,6 +593,9 @@ private struct MeetingFacts: View {
         var rows: [(String, String)] = []
         let folder = library.relativePath(document.ref.folderURL)
         rows.append(("Ordner", folder.isEmpty ? "Oberste Ebene" : folder.replacingOccurrences(of: "/", with: " › ")))
+        if let id = info.templateID, let template = library.templates.first(where: { $0.id == id }) {
+            rows.append(("Vorlage", template.name))
+        }
         let source: String
         switch info.source {
         case "teams": source = "Microsoft Teams"
@@ -855,34 +952,6 @@ struct Chip: View {
             .padding(.horizontal, 10).padding(.vertical, 4)
             .foregroundStyle(color)
             .background(background, in: Capsule())
-    }
-}
-
-/// Two-option switch in the design's style (bg-subtle track, surface thumb).
-struct SegmentedSwitch: View {
-    @Binding var selection: Bool
-    var off: String
-    var on: String
-    @Environment(\.theme) private var theme
-
-    var body: some View {
-        HStack(spacing: 2) {
-            segment(off, selected: !selection) { selection = false }
-            segment(on, selected: selection) { selection = true }
-        }
-        .padding(2)
-        .background(theme.bgSubtle, in: RoundedRectangle(cornerRadius: 8))
-    }
-
-    private func segment(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(.inter(12, selected ? .semibold : .regular))
-                .foregroundStyle(selected ? theme.text : theme.textMuted)
-                .padding(.horizontal, 10).frame(height: 28)
-                .background(selected ? theme.surface : .clear, in: RoundedRectangle(cornerRadius: 6))
-        }
-        .buttonStyle(.plain)
     }
 }
 

@@ -1,49 +1,113 @@
 import AppKit
 import SwiftUI
 
-/// Notes on the left, transcript on the right (as in the design).
+/// The notes, with the transcript in a drawer on the right. A handle in the middle of the
+/// right edge pulls it out: click to open or close, drag to resize, fling to the right to close.
 struct MeetingDetailView: View {
     @ObservedObject var document: MeetingDocument
+    @ObservedObject var editor: EditorController
     @EnvironmentObject private var library: LibraryStore
+    @EnvironmentObject private var app: AppState
     @Environment(\.theme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage("showTranscript") private var showTranscript = true
-    /// In a narrow window notes and transcript take turns instead of sitting side by side.
-    @State private var narrowShowsTranscript = false
+    @AppStorage("transcriptWidth") private var storedWidth: Double = 380
+    /// In a narrow window the drawer slides over the notes, so it starts closed there.
+    @State private var narrowOpen = false
+    /// Width under the pointer while the handle is dragged.
+    @State private var dragWidth: CGFloat?
+    @State private var dragStartWidth: CGFloat?
+    /// Dragged far enough to the right that letting go closes the drawer.
+    @State private var armedToClose = false
 
-    /// Below this width notes and transcript don't fit next to each other.
+    /// Below this width the drawer slides over the notes instead of sitting next to them.
     static let sideBySideWidth: CGFloat = 720
+    static let minDrawer: CGFloat = 280
+    static let minNotes: CGFloat = 360
+    /// Narrower than this when let go, and the drawer closes.
+    static let closeBelow: CGFloat = 170
+
+    private var drawerSpring: Animation {
+        reduceMotion ? .smooth(duration: 0.2) : .spring(response: 0.38, dampingFraction: 0.84)
+    }
 
     var body: some View {
         GeometryReader { proxy in
-            let narrow = proxy.size.width < Self.sideBySideWidth
-            Group {
+            let total = proxy.size.width
+            let narrow = total < Self.sideBySideWidth
+            let isOpen = narrow ? narrowOpen : showTranscript
+            let maxWidth = narrow ? max(Self.minDrawer, total - 44) : max(Self.minDrawer, total - Self.minNotes)
+            let restWidth = min(max(CGFloat(storedWidth), Self.minDrawer), maxWidth)
+            // Visible width of the drawer: follows the pointer while dragging, with a little
+            // rubber band past the widest it may get.
+            let width: CGFloat = {
+                guard let drag = dragWidth else { return isOpen ? restWidth : 0 }
+                return drag > maxWidth ? maxWidth + (drag - maxWidth) * 0.18 : drag
+            }()
+            // The pane keeps at least its smallest width and slides in, instead of squeezing.
+            let paneWidth = max(width, min(restWidth, Self.minDrawer))
+            let notesWidth = narrow ? total : total - width
+
+            ZStack(alignment: .trailing) {
+                NotesPane(document: document, editor: editor, compact: notesWidth < 560)
+                    .padding(.trailing, narrow ? 0 : width)
+
                 if narrow {
-                    ZStack {
-                        NotesPane(document: document, compact: true,
-                                  transcriptVisible: narrowShowsTranscript,
-                                  toggleTranscript: { withAnimation(.smooth(duration: 0.25)) { narrowShowsTranscript.toggle() } })
-                        if narrowShowsTranscript {
-                            TranscriptPane(document: document, compact: true,
-                                           close: { withAnimation(.smooth(duration: 0.25)) { narrowShowsTranscript = false } })
-                                .transition(.move(edge: .trailing))
-                        }
-                    }
-                    .clipped()
-                } else {
-                    HSplitView {
-                        NotesPane(document: document, compact: proxy.size.width < 900,
-                                  transcriptVisible: showTranscript,
-                                  toggleTranscript: { showTranscript.toggle() })
-                            .frame(minWidth: 380, idealWidth: 560, maxHeight: .infinity)
-                        if showTranscript {
-                            TranscriptPane(document: document, compact: false, close: nil)
-                                .frame(minWidth: 300, idealWidth: 400, maxHeight: .infinity)
-                                .transition(.move(edge: .trailing).combined(with: .opacity))
-                        }
-                    }
-                    .animation(.spring(response: 0.35, dampingFraction: 0.85), value: showTranscript)
+                    // Dim the notes under the drawer; a click on them closes it.
+                    Color.black.opacity(0.18 * Double(min(width / max(paneWidth, 1), 1)))
+                        .allowsHitTesting(width > 0)
+                        .onTapGesture { setOpen(false, narrow: true) }
                 }
+
+                TranscriptPane(document: document, compact: narrow || width < 340)
+                    .frame(width: paneWidth)
+                    .frame(maxHeight: .infinity)
+                    .background(theme.bgApp)
+                    .overlay(alignment: .leading) { Rectangle().fill(theme.border).frame(width: 1) }
+                    .compositingGroup()
+                    .shadow(color: .black.opacity(narrow && width > 0 ? 0.16 : 0), radius: 16, x: -4)
+                    .offset(x: paneWidth - width)
+                    .opacity(width > 0 ? 1 : 0)
+                    .allowsHitTesting(width > 0)
+                    .accessibilityHidden(width == 0)
+
+                TranscriptHandle(meetingID: document.info.id, open: isOpen, dragging: dragWidth != nil,
+                                 armedToClose: armedToClose)
+                    .offset(x: -max(width - TranscriptHandle.width / 2, 6))
+                    .onTapGesture { setOpen(!isOpen, narrow: narrow) }
+                    .gesture(
+                        DragGesture(minimumDistance: 2, coordinateSpace: .global)
+                            .onChanged { drag in
+                                let start = dragStartWidth ?? (isOpen ? restWidth : 0)
+                                if dragStartWidth == nil { dragStartWidth = start }
+                                let next = max(0, start - drag.translation.width)
+                                dragWidth = next
+                                let armed = next < Self.closeBelow
+                                if armed != armedToClose {
+                                    armedToClose = armed
+                                    NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
+                                }
+                            }
+                            .onEnded { drag in
+                                let start = dragStartWidth ?? 0
+                                let landed = max(0, start - drag.translation.width)
+                                // A quick flick counts where it was heading, not where it stopped.
+                                let heading = max(0, start - drag.predictedEndTranslation.width)
+                                let keep = landed >= Self.closeBelow && heading >= Self.closeBelow * 0.6
+                                withAnimation(drawerSpring) {
+                                    if keep { storedWidth = Double(min(max(landed, Self.minDrawer), maxWidth)) }
+                                    setOpen(keep, narrow: narrow, animated: false)
+                                    dragWidth = nil
+                                }
+                                dragStartWidth = nil
+                                armedToClose = false
+                            }
+                    )
+                    .zIndex(2)
             }
+            .frame(width: proxy.size.width, height: proxy.size.height)
+            .clipped()
+            .onChange(of: app.transcriptToggleRequests) { _, _ in setOpen(!isOpen, narrow: narrow) }
         }
         .background(theme.bgApp)
         .onDisappear { document.saveNotes() }
@@ -54,105 +118,120 @@ struct MeetingDetailView: View {
             Text(document.conflictMessage ?? "")
         }
     }
+
+    private func setOpen(_ open: Bool, narrow: Bool, animated: Bool = true) {
+        let apply = { if narrow { narrowOpen = open } else { showTranscript = open } }
+        if animated { withAnimation(drawerSpring, apply) } else { apply() }
+    }
+}
+
+// MARK: Drawer handle
+
+/// The grip on the drawer's edge, halfway down. Shows a microphone; while this meeting is being
+/// recorded or played it turns into a moving waveform, so you notice even with the drawer shut.
+/// On hover it hints which way it goes.
+private struct TranscriptHandle: View {
+    let meetingID: UUID
+    var open: Bool
+    var dragging: Bool
+    var armedToClose: Bool
+    @EnvironmentObject private var recording: RecordingController
+    @EnvironmentObject private var player: MeetingAudioPlayer
+    @Environment(\.theme) private var theme
+    @State private var hovering = false
+
+    static let width: CGFloat = 24
+
+    private var live: Bool { recording.isRecording && recording.meeting?.info.id == meetingID }
+    private var active: Bool { live || player.isPlaying }
+    private var expanded: Bool { hovering || dragging }
+
+    private var symbol: String {
+        if dragging { return armedToClose ? "xmark" : "arrow.left.and.right" }
+        if hovering { return open ? "chevron.compact.right" : "chevron.compact.left" }
+        return active ? "waveform" : "mic.fill"
+    }
+
+    private var tint: Color {
+        if dragging && armedToClose { return theme.textMuted }
+        if live { return theme.record }
+        if active || expanded { return theme.color("accent-text-strong") }
+        return theme.textMuted
+    }
+
+    var body: some View {
+        Image(systemName: symbol)
+            .font(.system(size: 11, weight: .semibold))
+            .foregroundStyle(tint)
+            .contentTransition(.symbolEffect(.replace.downUp))
+            .symbolEffect(.variableColor.iterative.dimInactiveLayers, isActive: active && !expanded)
+            .frame(width: Self.width, height: expanded ? 64 : 52)
+            .background {
+                Capsule(style: .continuous)
+                    .fill(expanded ? theme.surfaceAccent : theme.surface)
+                    .shadow(color: .black.opacity(expanded ? 0.16 : 0.09), radius: expanded ? 8 : 4, y: 2)
+            }
+            .overlay {
+                Capsule(style: .continuous)
+                    .strokeBorder(live ? theme.record.opacity(0.55) : (expanded ? theme.color("border-accent") : theme.borderStrong))
+            }
+            .overlay(alignment: .top) {
+                // Recording into this note while the drawer is shut: a small breathing dot.
+                if live && !open {
+                    LiveDot(color: theme.record).offset(y: -3)
+                }
+            }
+            .scaleEffect(dragging ? 1.06 : 1)
+            .contentShape(Rectangle().inset(by: -6))
+            .onHover { hovering = $0 }
+            .pointerStyle(open ? PointerStyle.columnResize : PointerStyle.link)
+            .animation(.spring(response: 0.3, dampingFraction: 0.7), value: expanded)
+            .animation(.smooth(duration: 0.2), value: armedToClose)
+            .help(open ? "Transkript schließen – ziehen ändert die Breite (⌥⌘T)" : "Transkript öffnen – oder herausziehen (⌥⌘T)")
+            .accessibilityElement()
+            .accessibilityLabel(Text(open ? "Transkript schließen" : "Transkript öffnen"))
+            .accessibilityAddTraits(.isButton)
+    }
+}
+
+private struct LiveDot: View {
+    var color: Color
+    @State private var on = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        Circle().fill(color).frame(width: 7, height: 7)
+            .background(Circle().fill(color.opacity(0.35)).frame(width: 13, height: 13).scaleEffect(on ? 1.25 : 0.7).opacity(on ? 0 : 1))
+            .onAppear {
+                guard !reduceMotion else { return }
+                withAnimation(.easeOut(duration: 1.2).repeatForever(autoreverses: false)) { on = true }
+            }
+    }
 }
 
 // MARK: Notes
 
 private struct NotesPane: View {
     @ObservedObject var document: MeetingDocument
-    /// Narrow layout: smaller margins, icon-only controls.
+    @ObservedObject var editor: EditorController
+    /// Narrow layout: smaller margins, icon-only quote button.
     var compact: Bool
-    var transcriptVisible: Bool
-    var toggleTranscript: () -> Void
-    @EnvironmentObject private var library: LibraryStore
     /// Not observed: the notes don't need to redraw while audio plays.
     @EnvironmentObject private var app: AppState
     private var player: MeetingAudioPlayer { app.player }
     @EnvironmentObject private var recording: RecordingController
     @Environment(\.theme) private var theme
-    @StateObject private var editor = EditorController()
+    @State private var toolbarWidth: CGFloat = 0
 
     private var margin: CGFloat { compact ? 16 : 24 }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 10) {
-                Text("Notizen").font(.display(16)).foregroundStyle(theme.text).lineLimit(1).fixedSize()
-                if !compact, let id = document.info.templateID, let t = library.templates.first(where: { $0.id == id }) {
-                    SettingsLink {
-                        HStack(spacing: 5) {
-                            Text("Vorlage: \(t.name)")
-                            Image(systemName: "chevron.down").font(.system(size: 8, weight: .bold))
-                        }
-                        .font(.inter(12, .semibold))
-                        .foregroundStyle(theme.color("accent-text-strong"))
-                        .padding(.horizontal, 10).frame(height: 28)
-                        .background(theme.surfaceAccent, in: RoundedRectangle(cornerRadius: 7))
-                        .overlay(RoundedRectangle(cornerRadius: 7).stroke(theme.color("border-accent")))
-                    }
-                    .buttonStyle(.plain)
-                    .help("Vorlagen bearbeiten")
-                }
-                Spacer(minLength: 8)
-                if compact {
-                    // One button that flips between editing and preview.
-                    Button { editor.preview.toggle() } label: {
-                        Image(systemName: editor.preview ? "pencil" : "eye")
-                            .font(.system(size: 13, weight: .medium))
-                            .frame(width: 32, height: 32)
-                            .foregroundStyle(theme.text)
-                            .background(theme.bgSubtle, in: RoundedRectangle(cornerRadius: 8))
-                    }
-                    .buttonStyle(.plain)
-                    .help(editor.preview ? "Bearbeiten" : "Vorschau")
-                } else {
-                    SegmentedSwitch(selection: $editor.preview, off: "Bearbeiten", on: "Vorschau")
-                }
-                Button(action: toggleTranscript) {
-                    Image(systemName: "sidebar.right")
-                        .font(.system(size: 13, weight: .medium))
-                        .frame(width: 32, height: 32)
-                        .foregroundStyle(transcriptVisible ? theme.color("accent-text-strong") : theme.textMuted)
-                        .background(transcriptVisible ? theme.surfaceAccent : theme.bgSubtle, in: RoundedRectangle(cornerRadius: 8))
-                }
-                .buttonStyle(.plain)
-                .keyboardShortcut("t", modifiers: [.command, .option])
-                .help(transcriptVisible ? "Transkript ausblenden (⌥⌘T)" : "Transkript einblenden (⌥⌘T)")
+            // In preview the toolbar folds away: nothing to format while reading.
+            if !editor.preview {
+                toolbar
+                    .transition(.move(edge: .top).combined(with: .opacity))
             }
-            .padding(.horizontal, margin).padding(.top, compact ? 12 : 18).padding(.bottom, 10)
-
-            // Scrolls sideways instead of squeezing when the window is narrow.
-            ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 4) {
-                tool("textformat.size", "Überschrift") { editor.linePrefix("## ") }
-                tool("bold", "Fett (⌘B)") { editor.wrap("**", "**") }
-                tool("italic", "Kursiv (⌘I)") { editor.wrap("*", "*") }
-                tool("checklist", "Checkliste") { editor.linePrefix("- [ ] ") }
-                tool("list.bullet", "Liste") { editor.linePrefix("- ") }
-                tool("tablecells", "Tabelle") { editor.insert("\n| Spalte | Spalte |\n| --- | --- |\n|  |  |\n") }
-                tool("chevron.left.forwardslash.chevron.right", "Code") { editor.wrap("`", "`") }
-                tool("link", "Link") { editor.wrap("[", "](https://)") }
-                tool("photo", "Bild einfügen (auch per ⌘V oder Drag & Drop)") { pickImages() }
-                tool("arrow.uturn.backward", "Rückgängig (⌘Z)") { editor.undo() }
-                tool("arrow.uturn.forward", "Wiederholen (⇧⌘Z)") { editor.redo() }
-                Button { insertQuote() } label: {
-                    if compact { Image(systemName: "text.quote") } else { Text("Transkript-Zitat einfügen").lineLimit(1).fixedSize() }
-                }
-                    .font(.inter(12))
-                    .buttonStyle(.plain)
-                    .foregroundStyle(theme.color("accent-text-strong"))
-                    .padding(.horizontal, 10).frame(height: 32)
-                    .background(theme.surfaceAccent, in: RoundedRectangle(cornerRadius: 6))
-                    .overlay(RoundedRectangle(cornerRadius: 6).stroke(theme.color("border-accent")))
-                    .disabled(document.segments.isEmpty)
-                    .help("Fügt den gerade gespielten (oder letzten) Transkript-Abschnitt als Zitat ein")
-            }
-            .padding(.horizontal, margin - 4)
-            }
-            .disabled(editor.preview)
-            .opacity(editor.preview ? 0.4 : 1)
-            .padding(.bottom, 10)
-            .overlay(alignment: .bottom) { Rectangle().fill(theme.color("divider")).frame(height: 1).padding(.horizontal, margin) }
 
             MarkdownEditor(text: document.notes, theme: theme, controller: editor,
                            assetFolder: document.ref.url,
@@ -162,16 +241,47 @@ private struct NotesPane: View {
                            onImage: { data, ext in document.saveImage(data, ext: ext) })
                 .padding(.top, 6)
         }
+        .clipped()
         .background(theme.surface)
     }
 
-    private func tool(_ symbol: String, _ help: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: symbol).font(.system(size: 13, weight: .medium)).frame(width: 32, height: 32).contentShape(Rectangle())
+    /// Formatting tools in small groups, history on the far right.
+    /// Scrolls sideways instead of squeezing when the pane is narrow.
+    private var toolbar: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 2) {
+                ToolButton(symbol: "textformat.size", help: "Überschrift") { editor.linePrefix("## ") }
+                ToolButton(symbol: "bold", help: "Fett (⌘B)") { editor.wrap("**", "**") }
+                ToolButton(symbol: "italic", help: "Kursiv (⌘I)") { editor.wrap("*", "*") }
+                ToolSeparator()
+                ToolButton(symbol: "checklist", help: "Checkliste") { editor.linePrefix("- [ ] ") }
+                ToolButton(symbol: "list.bullet", help: "Liste") { editor.linePrefix("- ") }
+                ToolButton(symbol: "tablecells", help: "Tabelle") { editor.insert("\n| Spalte | Spalte |\n| --- | --- |\n|  |  |\n") }
+                ToolSeparator()
+                ToolButton(symbol: "chevron.left.forwardslash.chevron.right", help: "Code") { editor.wrap("`", "`") }
+                ToolButton(symbol: "link", help: "Link") { editor.wrap("[", "](https://)") }
+                ToolButton(symbol: "photo", help: "Bild einfügen (auch per ⌘V oder Drag & Drop)") { pickImages() }
+                if !document.segments.isEmpty {
+                    ToolSeparator()
+                    ToolButton(symbol: "text.quote", label: compact ? nil : "Zitat", accent: true,
+                               help: "Fügt den gerade gespielten (oder letzten) Transkript-Abschnitt als Zitat ein") { insertQuote() }
+                }
+                Spacer(minLength: 12)
+                ToolButton(symbol: "arrow.uturn.backward", help: "Rückgängig (⌘Z)") { editor.undo() }
+                ToolButton(symbol: "arrow.uturn.forward", help: "Wiederholen (⇧⌘Z)") { editor.redo() }
+            }
+            .padding(.horizontal, margin - 6)
+            .frame(minWidth: toolbarWidth, alignment: .leading)
         }
-        .buttonStyle(.plain)
-        .foregroundStyle(theme.text)
-        .help(help)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { toolbarWidth = $0 }
+        .padding(.top, compact ? 8 : 10).padding(.bottom, 8)
+        .overlay(alignment: .bottom) {
+            // A hairline that fades out at both ends instead of a hard rule.
+            LinearGradient(colors: [theme.color("divider").opacity(0), theme.color("divider"), theme.color("divider"), theme.color("divider").opacity(0)],
+                           startPoint: .leading, endPoint: .trailing)
+                .frame(height: 1)
+                .padding(.horizontal, margin - 8)
+        }
     }
 
     private func pickImages() {
@@ -207,13 +317,61 @@ private struct NotesPane: View {
     }
 }
 
+/// A quiet toolbar button: icon (and an optional word), soft background on hover.
+private struct ToolButton: View {
+    let symbol: String
+    var label: String? = nil
+    var accent = false
+    let help: String
+    let action: () -> Void
+    @Environment(\.theme) private var theme
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 5) {
+                Image(systemName: symbol).font(.system(size: 12.5, weight: .medium))
+                if let label { Text(label).font(.inter(12, .medium)).lineLimit(1).fixedSize() }
+            }
+            .foregroundStyle(accent ? theme.color("accent-text-strong") : (hovering ? theme.text : theme.textSecondary))
+            .padding(.horizontal, label == nil ? 0 : 9)
+            .frame(minWidth: 30, minHeight: 30)
+            .background(background, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(ToolPressStyle())
+        .onHover { hovering = $0 }
+        .animation(.smooth(duration: 0.15), value: hovering)
+        .help(help)
+    }
+
+    private var background: Color {
+        if accent { return hovering ? theme.surfaceAccent : theme.surfaceAccent.opacity(0.6) }
+        return hovering ? theme.bgSubtle : .clear
+    }
+}
+
+private struct ToolSeparator: View {
+    @Environment(\.theme) private var theme
+    var body: some View {
+        Capsule().fill(theme.border).frame(width: 1, height: 16).padding(.horizontal, 5)
+    }
+}
+
+private struct ToolPressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.92 : 1)
+            .animation(.snappy(duration: 0.12), value: configuration.isPressed)
+    }
+}
+
+
 // MARK: Transcript
 
 private struct TranscriptPane: View {
     @ObservedObject var document: MeetingDocument
     var compact: Bool
-    /// Set in the narrow layout, where the transcript covers the notes: goes back to them.
-    var close: (() -> Void)?
     @EnvironmentObject private var recording: RecordingController
     @EnvironmentObject private var player: MeetingAudioPlayer
     @Environment(\.theme) private var theme
@@ -233,19 +391,6 @@ private struct TranscriptPane: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 8) {
-                if let close {
-                    Button(action: close) {
-                        HStack(spacing: 4) {
-                            Image(systemName: "chevron.left").font(.system(size: 11, weight: .semibold))
-                            Text("Notizen").font(.inter(13, .medium))
-                        }
-                        .foregroundStyle(theme.accentText)
-                        .padding(.horizontal, 8).frame(height: 28)
-                        .background(theme.bgSubtle, in: RoundedRectangle(cornerRadius: 7))
-                    }
-                    .buttonStyle(.plain)
-                    .help("Zurück zu den Notizen (⌥⌘T)")
-                }
                 Text(isLive ? "Live-Transkript" : "Transkript").font(.display(16)).foregroundStyle(theme.text)
                     .lineLimit(1)
                 if isLive { Circle().fill(theme.record).frame(width: 8, height: 8) }
@@ -293,8 +438,9 @@ private struct TranscriptPane: View {
                 PlayerBar(document: document)
             }
         }
-        .padding(.horizontal, compact ? 16 : 24).padding(.vertical, compact ? 12 : 18)
-        .background(theme.bgApp)
+        // Extra room on the left for the drawer handle that sits on this edge.
+        .padding(.leading, compact ? 22 : 28).padding(.trailing, compact ? 16 : 22)
+        .padding(.vertical, compact ? 12 : 18)
         .alert("Sprecher benennen", isPresented: Binding(get: { renamingSpeaker != nil }, set: { if !$0 { renamingSpeaker = nil } })) {
             TextField("Name", text: $nameInput)
             // Voices it might be, as one-click answers.
