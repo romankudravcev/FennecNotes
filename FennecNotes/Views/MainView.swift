@@ -96,6 +96,21 @@ struct MainView: View {
         .background { if framed { FrameBackground(theme: theme, grain: themes.frameGrain) } else { theme.bgApp } }
         .background(TrafficLights(barHeight: WindowChrome.barHeight, leading: WindowChrome.lightsLeading))
         .ignoresSafeArea(.container, edges: .top)
+        .sheet(isPresented: $app.showsOnboarding, onDismiss: { app.finishOnboarding() }) {
+            OnboardingView(models: app.models)
+                .environmentObject(app)
+                .environmentObject(recording)
+                .environment(\.theme, theme)
+                .preferredColorScheme(theme.colorScheme)
+                .tint(theme.accentText)
+                .font(.inter(14))
+        }
+        .task {
+            // First launch: the tour comes up once the window has settled.
+            guard app.needsOnboarding else { return }
+            try? await Task.sleep(for: .milliseconds(450))
+            app.showsOnboarding = true
+        }
         .alert("Hinweis", isPresented: Binding(get: { library.lastError != nil || recording.statusMessage != nil },
                                                set: { if !$0 { library.lastError = nil; recording.statusMessage = nil } })) {
             Button("OK", role: .cancel) {}

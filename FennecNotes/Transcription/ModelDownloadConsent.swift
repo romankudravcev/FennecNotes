@@ -14,7 +14,12 @@ actor ModelDownloadConsent {
     /// Returns when downloading is allowed; throws when the user declines.
     /// Call before anything that may download models from Hugging Face.
     func require() async throws {
-        if UserDefaults.standard.bool(forKey: Self.defaultsKey) { return }
+        if UserDefaults.standard.bool(forKey: Self.defaultsKey) {
+            // A download started from the welcome tour may still be running: wait for it
+            // instead of fetching the same files a second time.
+            await ModelPrefetch.shared.settle()
+            return
+        }
         // Live mic, meeting sound and diarisation can ask at the same moment: one dialog for all.
         let task = asking ?? Task { @MainActor in Self.ask() }
         asking = task
@@ -26,6 +31,19 @@ actor ModelDownloadConsent {
         UserDefaults.standard.set(true, forKey: Self.defaultsKey)
     }
 
+    /// What the user is told about the transfer to the USA, here and in the welcome tour.
+    static let transferNotice = """
+        Hugging Face, Inc. sitzt in den USA und erhält beim Download deine IP-Adresse. Für die USA besteht \
+        in diesem Fall kein Angemessenheitsbeschluss der EU: US-Behörden könnten auf die Daten zugreifen, \
+        ohne dass dir dieselben Rechtsbehelfe wie in der EU zustehen.
+        """
+    static let consentNotice = "Mit „Herunterladen“ willigst du in diese Übermittlung ein. Du kannst die Einwilligung unter Einstellungen › Aufnahme widerrufen."
+
+    /// Stores the consent given by pressing „Herunterladen“ in the welcome tour.
+    static func grant() {
+        UserDefaults.standard.set(true, forKey: defaultsKey)
+    }
+
     @MainActor private static func ask() -> Bool {
         let alert = NSAlert()
         alert.messageText = "Sprachmodelle herunterladen?"
@@ -33,12 +51,9 @@ actor ModelDownloadConsent {
             Für Transkription und Sprechererkennung lädt FennecNotes einmalig Sprachmodelle (mehrere hundert MB) \
             von Hugging Face herunter. Inhalte aus der App werden dabei nicht gesendet.
 
-            Hugging Face, Inc. sitzt in den USA und erhält beim Download deine IP-Adresse. Für die USA besteht \
-            in diesem Fall kein Angemessenheitsbeschluss der EU: US-Behörden könnten auf die Daten zugreifen, \
-            ohne dass dir dieselben Rechtsbehelfe wie in der EU zustehen.
+            \(transferNotice)
 
-            Mit „Herunterladen“ willigst du in diese Übermittlung ein. Du kannst die Einwilligung unter \
-            Einstellungen › Aufnahme widerrufen. Mehr unter Hilfe › Datenschutzerklärung.
+            \(consentNotice) Mehr unter Hilfe › Datenschutzerklärung.
             """
         alert.addButton(withTitle: "Herunterladen")
         alert.addButton(withTitle: "Nicht jetzt")

@@ -19,6 +19,7 @@ final class AppState: ObservableObject {
     let themes: ThemeStore
     let player = MeetingAudioPlayer()
     let calendar = CalendarService()
+    let models = ModelSetup()
     private(set) var recording: RecordingController!
     private(set) var overlay: OverlayController!
 
@@ -37,6 +38,8 @@ final class AppState: ObservableObject {
     }
     /// Bumped by ⌃⌘S; the main view decides whether that hides the sidebar or slides it in.
     @Published var sidebarToggleRequests = 0
+    /// The welcome tour is open (shown once on first launch, again from Hilfe › Einführung).
+    @Published var showsOnboarding = false
     /// Set by `open(_:newTab:)` for the next selection.
     private var openInNewTab = false
     private var keyMonitor: Any?
@@ -133,6 +136,20 @@ final class AppState: ObservableObject {
         } catch {
             library.lastError = error.localizedDescription
         }
+    }
+
+    // MARK: Welcome tour
+
+    /// Raise it when the tour gets something everyone should see again.
+    private static let onboardingVersion = 1
+
+    var needsOnboarding: Bool {
+        UserDefaults.standard.integer(forKey: "onboardingVersion") < Self.onboardingVersion
+    }
+
+    func finishOnboarding() {
+        UserDefaults.standard.set(Self.onboardingVersion, forKey: "onboardingVersion")
+        showsOnboarding = false
     }
 
     // MARK: Tabs

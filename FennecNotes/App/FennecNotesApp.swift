@@ -43,7 +43,7 @@ struct FennecNotesApp: App {
                 }
                 .keyboardShortcut("s", modifiers: [.control, .command])
             }
-            HelpCommands()
+            HelpCommands(app: app)
         }
 
         Settings {
@@ -67,10 +67,17 @@ struct FennecNotesApp: App {
 /// Hilfe menu. Impressum and privacy policy must be reachable from inside the app as well
 /// (§ 5 DDG: "leicht erkennbar, unmittelbar erreichbar"); the licenses are third-party notices.
 struct HelpCommands: Commands {
+    let app: AppState
     @Environment(\.openWindow) private var openWindow
 
     var body: some Commands {
         CommandGroup(replacing: .help) {
+            Button("Einführung zeigen") {
+                // The tour is a sheet on the main window, so that has to be open.
+                if WindowChrome.mainWindow?.isVisible != true { openWindow(id: "main") }
+                app.showsOnboarding = true
+            }
+            Divider()
             Link("FennecNotes-Support", destination: LegalLinks.support)
             Divider()
             Link("Impressum", destination: LegalLinks.imprint)
