@@ -261,18 +261,18 @@ private struct PrivacyPage: View {
     @Environment(\.theme) private var theme
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
+        VStack(alignment: .leading, spacing: 16) {
             PageHeader(eyebrow: OnboardingView.Page.privacy.eyebrow,
                        title: "Was im Meeting gesagt wird, bleibt auf deinem Mac")
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 11) {
                 FeatureRow(symbol: "cpu", title: "Alles wird lokal berechnet",
-                           text: "Transkription und Sprechererkennung laufen auf der Neural Engine deines Macs, die Zusammenfassung macht Apple Intelligence auf dem Gerät. Dafür wird nichts hochgeladen.")
+                           text: "Transkription und Sprechererkennung laufen auf der Neural Engine, die Zusammenfassung macht Apple Intelligence auf dem Mac. Dafür wird nichts hochgeladen.")
                 FeatureRow(symbol: "person.crop.circle.badge.xmark", title: "Kein Konto, kein Server, kein Tracking",
-                           text: "FennecNotes hat keinen eigenen Server. Aufnahmen, Transkripte und Notizen gehen an niemanden, auch nicht an den Entwickler.")
+                           text: "Aufnahmen, Transkripte und Notizen gehen an niemanden, auch nicht an den Entwickler.")
                 FeatureRow(symbol: "folder", title: "Deine Dateien, dein Ordner",
-                           text: "Notizen und Transkripte sind normale Dateien. Ob sie nur auf diesem Mac liegen oder über iCloud, Google Drive oder Nextcloud synchronisiert werden, entscheidest du.")
+                           text: "Normale Dateien in einem Ordner. Ob er nur hier liegt oder über iCloud, Google Drive oder Nextcloud synchronisiert wird, entscheidest du.")
                 FeatureRow(symbol: "waveform", title: "Der Ton bleibt hier",
-                           text: "Aufnahmen bleiben auf diesem Mac, auch wenn du die Bibliothek synchronisierst, und werden nach 7 Tagen gelöscht. Beides lässt sich in den Einstellungen ändern.")
+                           text: "Aufnahmen werden nicht mitsynchronisiert und nach 7 Tagen gelöscht. Beides lässt sich in den Einstellungen ändern.")
             }
             HStack(spacing: 8) {
                 Image(systemName: "arrow.down.circle").foregroundStyle(theme.accentText)
@@ -308,7 +308,7 @@ private struct ModelsPage: View {
                     HStack {
                         Text(step).font(.inter(13, .medium)).foregroundStyle(theme.text)
                         Spacer()
-                        Text("\(Int((fraction * 100).rounded())) %").font(.mono(12)).foregroundStyle(theme.textMuted)
+                        Text("\(Int((fraction * 100).rounded()))\u{202F}%").font(.mono(12)).foregroundStyle(theme.textMuted)
                     }
                     ProgressView(value: fraction)
                         .progressViewStyle(.linear)
@@ -648,7 +648,7 @@ private struct ModelsHero: View {
                 .font(.system(size: 40, weight: .semibold))
                 .foregroundStyle(theme.accentText)
         case .downloading:
-            Text("\(Int((fraction * 100).rounded())) %")
+            Text("\(Int((fraction * 100).rounded()))\u{202F}%")
                 .font(.mono(24, .medium))
                 .foregroundStyle(theme.text)
                 .contentTransition(.numericText())
