@@ -171,6 +171,16 @@
         }
       }
     },
+    "Akzenttext" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accent text"
+          }
+        }
+      }
+    },
     "ASR-Modell nicht geladen" : {
       "localizations" : {
         "en" : {
@@ -562,12 +572,32 @@
         }
       }
     },
+    "Aus der Akzentfarbe" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From the accent colour"
+          }
+        }
+      }
+    },
     "Aus: Aufnahmen bleiben nur auf diesem Mac, synchronisiert werden Notizen, Transkripte und Zusammenfassungen. Stimmprofile werden nie synchronisiert." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Off: recordings stay on this Mac only; notes, transcripts and summaries are synced. Voice profiles are never synced."
+          }
+        }
+      }
+    },
+    "Automatisch" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic"
           }
         }
       }
@@ -873,6 +903,16 @@
         }
       }
     },
+    "Der Farbverlauf ist ausgeschaltet. Einschalten unter Darstellung › Hintergrund." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The gradient is turned off. Turn it on under Appearance › Background."
+          }
+        }
+      }
+    },
     "Der Ton bleibt hier" : {
       "localizations" : {
         "en" : {
@@ -1044,6 +1084,16 @@
         }
       }
     },
+    "Duplizieren" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duplicate"
+          }
+        }
+      }
+    },
     "Eigene Begriffe" : {
       "localizations" : {
         "en" : {
@@ -1100,6 +1150,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A few settings and shortcuts"
+          }
+        }
+      }
+    },
+    "Einfarbig" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Single colour"
           }
         }
       }
@@ -1245,6 +1305,26 @@
         }
       }
     },
+    "Farben ohne eigene Wahl folgen der Basis und der Akzentfarbe." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colours you don’t choose follow the base and the accent colour."
+          }
+        }
+      }
+    },
+    "Farbverlauf" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gradient"
+          }
+        }
+      }
+    },
     "Farbverlauf mit Körnung" : {
       "localizations" : {
         "en" : {
@@ -1365,6 +1445,16 @@
         }
       }
     },
+    "Gedämpfter Text" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muted text"
+          }
+        }
+      }
+    },
     "Gespeichert" : {
       "localizations" : {
         "en" : {
@@ -1447,6 +1537,16 @@
     },
     "Google Drive, OneDrive, Dropbox …" : {},
     "Graphite & Lime" : {},
+    "Graphite & Lime (dunkel)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Graphite & Lime (dark)"
+          }
+        }
+      }
+    },
     "Graphite & Lime (hell)" : {
       "localizations" : {
         "en" : {
@@ -1457,6 +1557,16 @@
         }
       },
       "extractionState" : "manual"
+    },
+    "Grundfarbe" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Base colour"
+          }
+        }
+      }
     },
     "Hauptfenster öffnen" : {
       "localizations" : {
@@ -1508,6 +1618,16 @@
         }
       }
     },
+    "Hintergrund tönen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tint background"
+          }
+        }
+      }
+    },
     "Hinweis" : {
       "localizations" : {
         "en" : {
@@ -1534,6 +1654,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hugging Face, Inc. is based in the USA and receives your IP address during the download. In this case, there is no EU adequacy decision for the USA: US authorities could access the data without you having the same legal remedies as in the EU."
+          }
+        }
+      }
+    },
+    "Ich" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Me"
           }
         }
       }
@@ -1788,6 +1918,16 @@
         }
       }
     },
+    "Kräftige Kontraste" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bold contrasts"
+          }
+        }
+      }
+    },
     "Kunden" : {
       "localizations" : {
         "en" : {
@@ -1864,6 +2004,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Loading custom terms …"
+          }
+        }
+      }
+    },
+    "Lesbarkeit" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Readability"
           }
         }
       }
@@ -2511,6 +2661,26 @@
         }
       }
     },
+    "Oben links" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top left"
+          }
+        }
+      }
+    },
+    "Oben rechts" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top right"
+          }
+        }
+      }
+    },
     "OK" : {},
     "Oberste Ebene" : {
       "localizations" : {
@@ -2603,12 +2773,52 @@
       }
     },
     "Pause" : {},
+    "Person 2" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Person 2"
+          }
+        }
+      }
+    },
+    "Person 3" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Person 3"
+          }
+        }
+      }
+    },
+    "Person 4" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Person 4"
+          }
+        }
+      }
+    },
     "Personen" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "People"
+          }
+        }
+      }
+    },
+    "Primäre Knöpfe" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primary buttons"
           }
         }
       }
@@ -2884,6 +3094,16 @@
         }
       }
     },
+    "Sprecher" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speakers"
+          }
+        }
+      }
+    },
     "Sprecher benennen" : {
       "localizations" : {
         "en" : {
@@ -3062,6 +3282,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Event"
+          }
+        }
+      }
+    },
+    "Text auf dem Verlauf" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text on the gradient"
+          }
+        }
+      }
+    },
+    "Text auf Knöpfen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text on buttons"
           }
         }
       }
@@ -3248,6 +3488,16 @@
         }
       }
     },
+    "Unten links" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bottom left"
+          }
+        }
+      }
+    },
     "Verarbeitung fehlgeschlagen: %@" : {
       "localizations" : {
         "en" : {
@@ -3348,6 +3598,16 @@
         }
       }
     },
+    "Vorschläge" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggestions"
+          }
+        }
+      }
+    },
     "Warte auf Sprache …" : {
       "localizations" : {
         "en" : {
@@ -3394,6 +3654,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Next"
+          }
+        }
+      }
+    },
+    "Weitere Farben" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More colours"
           }
         }
       }
@@ -3598,6 +3868,16 @@
         }
       }
     },
+    "Zurück auf automatisch" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back to automatic"
+          }
+        }
+      }
+    },
     "Zusammenfassen" : {
       "localizations" : {
         "en" : {
@@ -3754,6 +4034,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "too weak"
+          }
+        }
+      }
+    },
+    "Ähnliche Farbtöne" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Similar hues"
           }
         }
       }

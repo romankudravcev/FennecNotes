@@ -224,6 +224,8 @@ private struct AppearanceSettings: View {
 
     private let presetIDs = ["graphite", "sage", "coral", "violet"]
 
+    private func newThemeID() -> String { "custom-\(UUID().uuidString.prefix(8).lowercased())" }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
@@ -266,7 +268,16 @@ private struct AppearanceSettings: View {
                     Text("Eigene Themes").font(.headline)
                     Spacer()
                     Button("Neues Theme") {
-                        editing = CustomThemeSpec(id: "custom-\(UUID().uuidString.prefix(8).lowercased())", name: String(localized: "Mein Theme"), base: "graphite", accent: "#4FD1C5")
+                        // Starts from the theme in use, so tweaking it is one step.
+                        let current = themes.current
+                        if var copy = themes.custom.first(where: { $0.id == current.id }) {
+                            copy.id = newThemeID()
+                            copy.name += String(localized: " (Kopie)")
+                            editing = copy
+                        } else {
+                            editing = CustomThemeSpec(id: newThemeID(), name: String(localized: "Mein Theme"),
+                                                      base: current.id, accent: current.hex["accent"]?.uppercased() ?? "#4FD1C5")
+                        }
                     }
                 }
                 if themes.custom.isEmpty {
@@ -277,8 +288,25 @@ private struct AppearanceSettings: View {
                         ForEach(themes.custom) { spec in
                             let derived = ThemeCatalog.derive(spec, from: themes.base(for: spec))
                             ThemeCard(theme: derived, selected: themes.current.id == spec.id) { themes.selectedID = spec.id }
+                                .overlay(alignment: .topTrailing) {
+                                    Button { editing = spec } label: {
+                                        Image(systemName: "pencil")
+                                            .font(.caption.weight(.semibold))
+                                            .frame(width: 22, height: 22)
+                                            .background(.regularMaterial, in: Circle())
+                                    }
+                                    .buttonStyle(.plain)
+                                    .padding(13)
+                                    .help("Bearbeiten …")
+                                }
                                 .contextMenu {
                                     Button("Bearbeiten …") { editing = spec }
+                                    Button("Duplizieren") {
+                                        var copy = spec
+                                        copy.id = newThemeID()
+                                        copy.name += String(localized: " (Kopie)")
+                                        editing = copy
+                                    }
                                     Button("Löschen", role: .destructive) { themes.delete(spec) }
                                 }
                         }
@@ -288,7 +316,7 @@ private struct AppearanceSettings: View {
             .padding(24)
         }
         .sheet(item: $editing) { spec in
-            CustomThemeEditor(spec: spec) { saved in
+            ThemeEditor(spec: spec) { saved in
                 try? themes.save(saved)
                 themes.selectedID = saved.id
                 editing = nil
@@ -350,71 +378,6 @@ struct ThemePreview: View {
         .background(theme.bgApp)
         .clipShape(RoundedRectangle(cornerRadius: 8))
         .overlay(RoundedRectangle(cornerRadius: 8).stroke(theme.border))
-    }
-}
-
-private struct CustomThemeEditor: View {
-    @State var spec: CustomThemeSpec
-    let onSave: (CustomThemeSpec) -> Void
-    let onCancel: () -> Void
-    @EnvironmentObject private var themes: ThemeStore
-
-    private let swatches = ["#C6F432", "#4FD1C5", "#FFB547", "#FF6B8B", "#8B7BFF", "#3B82F6", "#2F7D6B", "#FF5A3C"]
-
-    private var preview: Theme { ThemeCatalog.derive(spec, from: themes.base(for: spec)) }
-    private var accentPicker: Binding<Color> {
-        Binding(get: { Color(hex: spec.accent) }, set: { color in
-            if let c = NSColor(color).usingColorSpace(.sRGB) {
-                spec.accent = String(format: "#%02X%02X%02X", Int(c.redComponent * 255), Int(c.greenComponent * 255), Int(c.blueComponent * 255))
-            }
-        })
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text("Eigenes Theme").font(.title3.weight(.semibold))
-            HStack(alignment: .top, spacing: 24) {
-                Form {
-                    TextField("Name", text: $spec.name)
-                    Picker("Basis", selection: $spec.base) {
-                        Text("Dunkel").tag("graphite")
-                        Text("Hell").tag("graphite-light")
-                    }
-                    .pickerStyle(.segmented)
-                    LabeledContent("Akzentfarbe") {
-                        HStack(spacing: 6) {
-                            ForEach(swatches, id: \.self) { hex in
-                                Button { spec.accent = hex } label: {
-                                    Circle().fill(Color(hex: hex)).frame(width: 20, height: 20)
-                                        .overlay(Circle().stroke(Color.primary, lineWidth: spec.accent.lowercased() == hex.lowercased() ? 2 : 0))
-                                }
-                                .buttonStyle(.plain)
-                            }
-                            ColorPicker("", selection: accentPicker, supportsOpacity: false).labelsHidden()
-                        }
-                    }
-                    LabeledContent("Kontrast") {
-                        let ratio = contrastRatio(preview.hex["accent-text"] ?? "#000", preview.hex["bg-app"] ?? "#fff")
-                        Label(String(format: "%.1f : 1 %@", ratio, ratio >= 4.5 ? String(localized: "gut lesbar") : String(localized: "zu schwach")),
-                              systemImage: ratio >= 4.5 ? "checkmark.circle" : "exclamationmark.triangle")
-                    }
-                }
-                .formStyle(.grouped)
-                .frame(width: 380)
-
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Vorschau").font(.caption).foregroundStyle(.secondary)
-                    ThemePreview(theme: preview).frame(width: 240, height: 150)
-                }
-            }
-            HStack {
-                Spacer()
-                Button("Abbrechen", action: onCancel).keyboardShortcut(.cancelAction)
-                Button("Speichern") { onSave(spec) }.keyboardShortcut(.defaultAction)
-            }
-        }
-        .padding(24)
-        .frame(width: 720)
     }
 }
 
