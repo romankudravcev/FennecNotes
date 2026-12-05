@@ -19,6 +19,7 @@ final class AppState: ObservableObject {
     let themes: ThemeStore
     let player = MeetingAudioPlayer()
     let calendar = CalendarService()
+    let models = ModelSetup()
     private(set) var recording: RecordingController!
     private(set) var overlay: OverlayController!
 
@@ -40,6 +41,8 @@ final class AppState: ObservableObject {
     /// Bumped by ⌥⌘T / ⌘E; the open note shows or hides its transcript drawer / switches to reading.
     @Published var transcriptToggleRequests = 0
     @Published var previewToggleRequests = 0
+    /// The welcome tour is open (shown once on first launch, again from Hilfe › Einführung).
+    @Published var showsOnboarding = false
     /// Set by `open(_:newTab:)` for the next selection.
     private var openInNewTab = false
     private var keyMonitor: Any?
@@ -136,6 +139,20 @@ final class AppState: ObservableObject {
         } catch {
             library.lastError = error.localizedDescription
         }
+    }
+
+    // MARK: Welcome tour
+
+    /// Raise it when the tour gets something everyone should see again.
+    private static let onboardingVersion = 1
+
+    var needsOnboarding: Bool {
+        UserDefaults.standard.integer(forKey: "onboardingVersion") < Self.onboardingVersion
+    }
+
+    func finishOnboarding() {
+        UserDefaults.standard.set(Self.onboardingVersion, forKey: "onboardingVersion")
+        showsOnboarding = false
     }
 
     // MARK: Tabs

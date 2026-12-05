@@ -20,6 +20,7 @@ Schema **FennecNotes**, **⌘R**. Unter *Signing & Capabilities* dein Team eintr
 
 ## Bedienung
 
+- **Beim ersten Start:** eine kurze Einführung (wie es funktioniert, was auf dem Mac bleibt, Kurzbefehle). Darin lassen sich die Sprachmodelle nach dem Hinweis zur Übermittlung in die USA gleich laden, mit Fortschritt. Später wieder unter *Hilfe › Einführung zeigen*.
 - **Links:** Ordner. Der Ordner-Knopf oben legt einen Ordner auf oberster Ebene an, Rechtsklick auf einen Ordner für Unterordner, Umbenennen, Papierkorb. Notizen und Ordner per Drag & Drop auf einen Ordner verschieben; auf „Notizen“ oder die freie Fläche darunter ziehen holt sie auf die oberste Ebene.
 - **Mitte:** Meetings des Ordners, nach Tagen gruppiert, mit Suche.
 - **Rechts:** Notizen (Markdown). Das Transkript liegt in einer Schublade am rechten Rand: Griff mit dem Mikro-Symbol in der Mitte anklicken oder herausziehen (⌥⌘T), ziehen ändert die Breite, nach rechts schieben schließt sie. Rechts neben dem Namen schaltest du zwischen Bearbeiten (Markdown) und Lesen (gerendert) um (⌘E); in Ruhe zeigt der Schalter nur das Icon des aktuellen Modus, beim Darüberfahren klappt er auf. Abschnitte mit dem Play-Knopf neben dem Namen abspielen, Sprecher per Klick auf den Chip benennen, Transkript-Zeilen in die Notizen ziehen (werden als Zitat mit Zeitstempel-Link eingefügt).
