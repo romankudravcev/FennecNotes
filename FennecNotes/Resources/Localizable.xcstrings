@@ -101,6 +101,16 @@
         }
       }
     },
+    "%lld Hinweise" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld notes"
+          }
+        }
+      }
+    },
     "%lld Min" : {
       "localizations" : {
         "en" : {
@@ -127,6 +137,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld d"
+          }
+        }
+      }
+    },
+    "1 Hinweis" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 note"
           }
         }
       }
@@ -167,6 +187,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "5 seconds"
+          }
+        }
+      }
+    },
+    "Akzenttext" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accent text"
+          }
+        }
+      }
+    },
+    "Alles gut lesbar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everything readable"
           }
         }
       }
@@ -572,6 +612,16 @@
         }
       }
     },
+    "Automatisch" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic"
+          }
+        }
+      }
+    },
     "Automatisch aufnehmen" : {
       "localizations" : {
         "en" : {
@@ -873,6 +923,16 @@
         }
       }
     },
+    "Der Farbverlauf ist ausgeschaltet. Einschalten unter Darstellung › Hintergrund." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The gradient is turned off. Turn it on under Appearance › Background."
+          }
+        }
+      }
+    },
     "Der Ton bleibt hier" : {
       "localizations" : {
         "en" : {
@@ -1044,12 +1104,42 @@
         }
       }
     },
+    "Duplizieren" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duplicate"
+          }
+        }
+      }
+    },
     "Eigene Begriffe" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Custom terms"
+          }
+        }
+      }
+    },
+    "eigene Farbe" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "own colour"
+          }
+        }
+      }
+    },
+    "Eigene Farbe" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Custom colour"
           }
         }
       }
@@ -1100,6 +1190,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A few settings and shortcuts"
+          }
+        }
+      }
+    },
+    "Einfarbig" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Single colour"
           }
         }
       }
@@ -1245,6 +1345,26 @@
         }
       }
     },
+    "Farben" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colours"
+          }
+        }
+      }
+    },
+    "Farbverlauf" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gradient"
+          }
+        }
+      }
+    },
     "Farbverlauf mit Körnung" : {
       "localizations" : {
         "en" : {
@@ -1325,6 +1445,16 @@
         }
       }
     },
+    "Flächen, Text und Linien" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Surfaces, text and lines"
+          }
+        }
+      }
+    },
     "Fügt den gerade gespielten (oder letzten) Transkript-Abschnitt als Zitat ein" : {
       "localizations" : {
         "en" : {
@@ -1361,6 +1491,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Keep forever"
+          }
+        }
+      }
+    },
+    "Gedämpfter Text" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muted text"
           }
         }
       }
@@ -1447,6 +1587,16 @@
     },
     "Google Drive, OneDrive, Dropbox …" : {},
     "Graphite & Lime" : {},
+    "Graphite & Lime (dunkel)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Graphite & Lime (dark)"
+          }
+        }
+      }
+    },
     "Graphite & Lime (hell)" : {
       "localizations" : {
         "en" : {
@@ -1457,6 +1607,16 @@
         }
       },
       "extractionState" : "manual"
+    },
+    "Grundfarbe" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Base colour"
+          }
+        }
+      }
     },
     "Hauptfenster öffnen" : {
       "localizations" : {
@@ -1498,12 +1658,32 @@
         }
       }
     },
+    "Hinter Seitenleiste und Tabs" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Behind the sidebar and tabs"
+          }
+        }
+      }
+    },
     "Hintergrund" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Background"
+          }
+        }
+      }
+    },
+    "Hintergrund tönen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tint background"
           }
         }
       }
@@ -1534,6 +1714,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hugging Face, Inc. is based in the USA and receives your IP address during the download. In this case, there is no EU adequacy decision for the USA: US authorities could access the data without you having the same legal remedies as in the EU."
+          }
+        }
+      }
+    },
+    "Ich" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Me"
           }
         }
       }
@@ -1768,6 +1958,16 @@
         }
       }
     },
+    "Knöpfe" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buttons"
+          }
+        }
+      }
+    },
     "Kontrast" : {
       "localizations" : {
         "en" : {
@@ -1864,6 +2064,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Loading custom terms …"
+          }
+        }
+      }
+    },
+    "Lesbarkeit" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Readability"
           }
         }
       }
@@ -2511,6 +2721,26 @@
         }
       }
     },
+    "Oben links" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top left"
+          }
+        }
+      }
+    },
+    "Oben rechts" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top right"
+          }
+        }
+      }
+    },
     "OK" : {},
     "Oberste Ebene" : {
       "localizations" : {
@@ -2603,6 +2833,36 @@
       }
     },
     "Pause" : {},
+    "Person 2" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Person 2"
+          }
+        }
+      }
+    },
+    "Person 3" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Person 3"
+          }
+        }
+      }
+    },
+    "Person 4" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Person 4"
+          }
+        }
+      }
+    },
     "Personen" : {
       "localizations" : {
         "en" : {
@@ -2639,6 +2899,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Source: %@"
+          }
+        }
+      }
+    },
+    "Rechtsklick auf eine Farbe setzt sie zurück auf automatisch." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Right-click a colour to set it back to automatic."
           }
         }
       }
@@ -2884,6 +3154,16 @@
         }
       }
     },
+    "Sprecher" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speakers"
+          }
+        }
+      }
+    },
     "Sprecher benennen" : {
       "localizations" : {
         "en" : {
@@ -3066,6 +3346,26 @@
         }
       }
     },
+    "Text auf dem Verlauf" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text on the gradient"
+          }
+        }
+      }
+    },
+    "Text auf Knöpfen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text on buttons"
+          }
+        }
+      }
+    },
     "Themes" : {},
     "Tinte & Koralle" : {
       "localizations" : {
@@ -3244,6 +3544,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unknown"
+          }
+        }
+      }
+    },
+    "Unten links" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bottom left"
           }
         }
       }
@@ -3598,6 +3908,16 @@
         }
       }
     },
+    "Zurück auf automatisch" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back to automatic"
+          }
+        }
+      }
+    },
     "Zusammenfassen" : {
       "localizations" : {
         "en" : {
@@ -3754,6 +4074,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "too weak"
+          }
+        }
+      }
+    },
+    "Ähnlich" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Similar"
           }
         }
       }

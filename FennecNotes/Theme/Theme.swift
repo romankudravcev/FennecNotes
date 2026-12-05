@@ -65,7 +65,7 @@ struct Theme: Identifiable, Equatable {
     }
 
     /// `base` tinted towards `color`, but only so far that muted text stays readable on it.
-    private func readableTint(of base: String, with color: String, amount: Double) -> String {
+    func readableTint(of base: String, with color: String, amount: Double) -> String {
         var amount = amount
         var tint = mix(base, color, amount)
         while amount > 0.05, contrastRatio(frameMutedHex, tint) < 4.5 {
@@ -94,11 +94,29 @@ struct Theme: Identifiable, Equatable {
 }
 
 /// A user-made theme as stored in the library (`_FennecNotes/themes/<id>.json`).
+/// Everything but `base` and `accent` is optional: what is not set follows the base theme and
+/// the accent, and theme files from older versions still load.
 struct CustomThemeSpec: Codable, Identifiable, Equatable {
     var id: String
     var name: String
     var base: String          // id of a built-in theme, e.g. "graphite" or "graphite-light"
     var accent: String        // hex
+    /// Own colors by token name, see `ThemeCatalog.customizable`.
+    var colors: [String: String]?
+    /// Color the backgrounds and lines are tinted with (the accent if not set) …
+    var tint: String?
+    /// … and how strongly, 0 (not at all) to `ThemeCatalog.maxTint`.
+    var tintAmount: Double?
+
+    /// The own color for a token, nil when it is derived.
+    subscript(color token: String) -> String? {
+        get { colors?[token] }
+        set {
+            var map = colors ?? [:]
+            map[token] = newValue
+            colors = map.isEmpty ? nil : map
+        }
+    }
 }
 
 enum ThemeCatalog {
@@ -125,11 +143,36 @@ enum ThemeCatalog {
         }
     }
 
-    /// Derives a full theme from a base theme plus one accent color, keeping contrast readable.
+    /// Tokens a custom theme can set itself. The gradient tokens are read by `Theme.frameHex`.
+    static let customizable = ["frame-base", "frame-1", "frame-2", "frame-3", "primary", "record",
+                               "speaker-me", "speaker-2", "speaker-3", "speaker-4"]
+
+    /// Strongest background tint a custom theme can choose; beyond it the surfaces turn into colors.
+    static let maxTint = 0.3
+
+    /// Backgrounds and lines that a background tint colors.
+    private static let tintedTokens = ["canvas", "bg-app", "bg-sidebar", "bg-subtle", "surface", "surface-auto",
+                                       "border", "border-strong", "border-auto", "divider", "switch-off"]
+
+    /// Derives a full theme from a base theme, the accent and the custom theme's own colors,
+    /// keeping contrast readable where it derives.
     static func derive(_ spec: CustomThemeSpec, from base: Theme) -> Theme {
         var hex = base.hex
+        let own = spec.colors ?? [:]
+
+        // Background tint first, so everything below is derived from the tinted surfaces.
+        let tintAmount = min(max(spec.tintAmount ?? 0, 0), maxTint)
+        if tintAmount > 0 {
+            let tint = spec.tint ?? spec.accent
+            for token in tintedTokens {
+                if let value = hex[token] { hex[token] = mix(value, tint, tintAmount) }
+            }
+            // The gradient's base follows the tinted background (`frameHex` derives it).
+            hex.removeValue(forKey: "frame-base")
+        }
+
         let accent = spec.accent
-        let bg = base.hex["bg-app"] ?? "#141517"
+        let bg = hex["bg-app"] ?? "#141517"
         let accentIsBright = luminance(accent) > 0.35
         hex["accent"] = accent
         hex["on-accent"] = accentIsBright ? "#141517" : "#ffffff"
@@ -143,11 +186,67 @@ enum ThemeCatalog {
         hex["surface-accent"] = mix(bg, accent, 0.10)
         hex["surface-accent-strong"] = mix(bg, accent, 0.20)
         hex["border-accent"] = mix(bg, accent, 0.40)
-        hex["hud-accent-text"] = luminance(accent) > 0.25 ? accent : mix(accent, "#ffffff", 0.45)
-        // The gradient's main color follows the accent (`frameHex` derives it); the other two
-        // stay from the base theme.
+        hex["hud-accent-text"] = forHUD(accent)
+
+        if let primary = own["primary"] {
+            hex["primary"] = primary
+            hex["on-primary"] = readableText(on: primary)
+        }
+        if let record = own["record"] {
+            hex["record"] = record
+            hex["on-record"] = readableText(on: record)
+        }
+
+        // Speakers: the color is the name, a faint chip of it sits behind.
+        let chip = base.isDark ? 0.18 : 0.12
+        for (token, background) in [("speaker-me", "speaker-me-bg"), ("speaker-2", "speaker-2-bg"), ("speaker-3", "speaker-3-bg")] {
+            guard let color = own[token] else { continue }
+            hex[token] = color
+            hex[background] = mix(bg, color, chip)
+        }
+        if let color = own["speaker-4"] {
+            hex["speaker-4"] = color
+            hex["speaker-4-border"] = mix(bg, color, 0.5)
+        }
+        // The overlay is always dark.
+        if let color = own["speaker-me"] { hex["hud-speaker-me"] = forHUD(color) }
+        if let color = own["speaker-2"] { hex["hud-speaker-2"] = forHUD(color) }
+
+        // Gradient: own colors win. Without one, the main color follows the accent and the
+        // other two stay from the base theme (`frameHex` fills in what is missing).
         hex.removeValue(forKey: "frame-1")
+        for token in ["frame-base", "frame-1", "frame-2", "frame-3"] {
+            if let color = own[token] { hex[token] = color }
+        }
         return Theme(id: spec.id, name: spec.name, hex: hex, isCustom: true)
+    }
+
+    /// Near-black or white, whichever reads better on `color`.
+    static func readableText(on color: String) -> String {
+        contrastRatio(color, "#141517") >= contrastRatio(color, "#ffffff") ? "#141517" : "#ffffff"
+    }
+
+    /// `color` lightened as far as needed to read on the always dark overlay.
+    private static func forHUD(_ color: String) -> String {
+        luminance(color) > 0.25 ? color : mix(color, "#ffffff", 0.45)
+    }
+
+    /// Gradient colors made from the accent, `spread` degrees apart on the color wheel
+    /// (0 = one color in three strengths). Kept readable like the derived gradient.
+    static func gradient(for spec: CustomThemeSpec, from base: Theme, spread: Double) -> (frame1: String, frame2: String, frame3: String) {
+        var plain = spec
+        for token in ["frame-1", "frame-2", "frame-3"] { plain[color: token] = nil }
+        let theme = derive(plain, from: base)
+        let ground = theme.frameHex.base
+        let accent = spec.accent
+        if spread == 0 {
+            return (theme.readableTint(of: ground, with: accent, amount: theme.isDark ? 0.3 : 0.45),
+                    theme.readableTint(of: ground, with: accent, amount: 0.12),
+                    theme.readableTint(of: ground, with: accent, amount: 0.22))
+        }
+        return (theme.readableTint(of: ground, with: accent, amount: theme.isDark ? 0.3 : 0.45),
+                theme.readableTint(of: ground, with: rotateHue(accent, by: -spread), amount: theme.isDark ? 0.28 : 0.35),
+                theme.readableTint(of: ground, with: rotateHue(accent, by: spread), amount: theme.isDark ? 0.25 : 0.3))
     }
 
     static let fallback = Theme(id: "graphite", name: "Graphite & Lime", hex: [
@@ -278,4 +377,27 @@ func mix(_ a: String, _ b: String, _ amount: Double) -> String {
     let x = parseHex(a), y = parseHex(b)
     func ch(_ p: Double, _ q: Double) -> Int { Int(((p * (1 - amount) + q * amount) * 255).rounded()) }
     return String(format: "#%02x%02x%02x", ch(x.r, y.r), ch(x.g, y.g), ch(x.b, y.b))
+}
+
+/// `hex` with its hue turned by `degrees`; saturation and brightness stay.
+func rotateHue(_ hex: String, by degrees: Double) -> String {
+    let c = parseHex(hex)
+    let color = NSColor(srgbRed: c.r, green: c.g, blue: c.b, alpha: 1)
+    var h: CGFloat = 0, s: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+    color.getHue(&h, saturation: &s, brightness: &b, alpha: &a)
+    var hue = Double(h) + degrees / 360
+    hue -= floor(hue)
+    let turned = NSColor(colorSpace: .sRGB, hue: CGFloat(hue), saturation: s, brightness: b, alpha: 1)
+    return hexString(turned) ?? hex
+}
+
+/// `#RRGGBB` of a color, nil if it has no sRGB form (patterns, some system colors).
+func hexString(_ color: NSColor) -> String? {
+    guard let c = color.usingColorSpace(.sRGB) else { return nil }
+    func ch(_ v: CGFloat) -> Int { Int((min(max(v, 0), 1) * 255).rounded()) }
+    return String(format: "#%02X%02X%02X", ch(c.redComponent), ch(c.greenComponent), ch(c.blueComponent))
+}
+
+func hexString(_ color: Color) -> String? {
+    hexString(NSColor(color))
 }
