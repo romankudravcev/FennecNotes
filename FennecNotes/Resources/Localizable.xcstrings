@@ -101,6 +101,16 @@
         }
       }
     },
+    "%lld Hinweise" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld notes"
+          }
+        }
+      }
+    },
     "%lld Min" : {
       "localizations" : {
         "en" : {
@@ -127,6 +137,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld d"
+          }
+        }
+      }
+    },
+    "1 Hinweis" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 note"
           }
         }
       }
@@ -177,6 +197,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Accent text"
+          }
+        }
+      }
+    },
+    "Alles gut lesbar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everything readable"
           }
         }
       }
@@ -568,16 +598,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Record, follow along, summarize"
-          }
-        }
-      }
-    },
-    "Aus der Akzentfarbe" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "From the accent colour"
           }
         }
       }
@@ -1104,6 +1124,26 @@
         }
       }
     },
+    "eigene Farbe" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "own colour"
+          }
+        }
+      }
+    },
+    "Eigene Farbe" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Custom colour"
+          }
+        }
+      }
+    },
     "Eigene Themes" : {
       "localizations" : {
         "en" : {
@@ -1305,12 +1345,12 @@
         }
       }
     },
-    "Farben ohne eigene Wahl folgen der Basis und der Akzentfarbe." : {
+    "Farben" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Colours you don’t choose follow the base and the accent colour."
+            "value" : "Colours"
           }
         }
       }
@@ -1401,6 +1441,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bold (⌘B)"
+          }
+        }
+      }
+    },
+    "Flächen, Text und Linien" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Surfaces, text and lines"
           }
         }
       }
@@ -1604,6 +1654,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Save here"
+          }
+        }
+      }
+    },
+    "Hinter Seitenleiste und Tabs" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Behind the sidebar and tabs"
           }
         }
       }
@@ -1898,6 +1958,16 @@
         }
       }
     },
+    "Knöpfe" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buttons"
+          }
+        }
+      }
+    },
     "Kontrast" : {
       "localizations" : {
         "en" : {
@@ -1914,16 +1984,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Converting %@ …"
-          }
-        }
-      }
-    },
-    "Kräftige Kontraste" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bold contrasts"
           }
         }
       }
@@ -2813,16 +2873,6 @@
         }
       }
     },
-    "Primäre Knöpfe" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Primary buttons"
-          }
-        }
-      }
-    },
     "Privatsphäre" : {
       "localizations" : {
         "en" : {
@@ -2849,6 +2899,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Source: %@"
+          }
+        }
+      }
+    },
+    "Rechtsklick auf eine Farbe setzt sie zurück auf automatisch." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Right-click a colour to set it back to automatic."
           }
         }
       }
@@ -3598,16 +3658,6 @@
         }
       }
     },
-    "Vorschläge" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suggestions"
-          }
-        }
-      }
-    },
     "Warte auf Sprache …" : {
       "localizations" : {
         "en" : {
@@ -3654,16 +3704,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Next"
-          }
-        }
-      }
-    },
-    "Weitere Farben" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "More colours"
           }
         }
       }
@@ -4038,12 +4078,12 @@
         }
       }
     },
-    "Ähnliche Farbtöne" : {
+    "Ähnlich" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Similar hues"
+            "value" : "Similar"
           }
         }
       }
