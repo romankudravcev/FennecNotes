@@ -136,7 +136,7 @@ struct SidebarView: View {
         } isTargeted: { trackDrop($0, Self.rootDropID) }
     }
 
-    private func headerButton(_ symbol: String, help: String, action: @escaping () -> Void) -> some View {
+    private func headerButton(_ symbol: String, help: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol).font(.system(size: 11, weight: .medium)).frame(width: 24, height: 24)
                 .contentShape(Rectangle())
@@ -450,7 +450,7 @@ private struct NextMeetingLine: View {
             if let next = calendar.nextEvent(now: context.date) {
                 HStack(spacing: 8) {
                     Image(systemName: "calendar").font(.system(size: 11)).foregroundStyle(theme.accentText)
-                    Text(next.isRunning ? "Läuft gerade" : relative(next.start, now: context.date))
+                    Text(next.isRunning ? String(localized: "Läuft gerade") : relative(next.start, now: context.date))
                         .font(.inter(11, .semibold)).foregroundStyle(theme.textMuted)
                         .fixedSize()
                     Text(next.title).font(.inter(12)).foregroundStyle(theme.text)
@@ -465,8 +465,8 @@ private struct NextMeetingLine: View {
 
     private func relative(_ date: Date, now: Date) -> String {
         let minutes = Int(date.timeIntervalSince(now) / 60)
-        if minutes < 1 { return "Gleich" }
-        if minutes < 60 { return "In \(minutes) Min" }
+        if minutes < 1 { return String(localized: "Gleich") }
+        if minutes < 60 { return String(localized: "In \(minutes) Min") }
         return date.formatted(date: .omitted, time: .shortened)
     }
 }

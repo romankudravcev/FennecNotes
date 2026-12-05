@@ -30,6 +30,9 @@ const highlight = HighlightStyle.define([
 ]);
 
 
+// The app's language: MarkdownEditor.swift sets window.fennecText before this script runs.
+const tr = (s) => (window.fennecText || {})[s] || s;
+
 // --- Template blocks ("automatisch") rendered as cards -------------------------------------
 const OPEN = /^<!--\s*fennec:(\w+)\s*-->\s*$/;
 const CLOSE = /^<!--\s*\/fennec:(\w+)\s*-->\s*$/;
@@ -42,12 +45,12 @@ class TagWidget extends WidgetType {
     wrap.className = 'cm-auto-tags';
     const tag = document.createElement('span');
     tag.className = 'cm-auto-tag';
-    tag.textContent = 'automatisch';
+    tag.textContent = tr('automatisch');
     wrap.appendChild(tag);
     if (this.regen) {
       const btn = document.createElement('button');
       btn.className = 'cm-auto-regen';
-      btn.textContent = 'Neu erzeugen';
+      btn.textContent = tr('Neu erzeugen');
       btn.onmousedown = (e) => { e.preventDefault(); post({ type: 'regenerate' }); };
       wrap.appendChild(btn);
     }
@@ -124,7 +127,7 @@ class ImageWidget extends WidgetType {
     const img = document.createElement('img');
     img.src = assetURL(this.src);
     img.alt = this.alt;
-    img.onerror = () => { wrap.classList.add('cm-image-missing'); wrap.textContent = 'Bild nicht gefunden: ' + this.src; };
+    img.onerror = () => { wrap.classList.add('cm-image-missing'); wrap.textContent = tr('Bild nicht gefunden: ') + this.src; };
     wrap.appendChild(img);
     return wrap;
   }
@@ -220,7 +223,7 @@ const view = new EditorView({
       imagePreviews,
       imageInput,
       baseTheme,
-      placeholder('Notizen schreiben … Markdown wird unterstützt.'),
+      placeholder(tr('Notizen schreiben … Markdown wird unterstützt.')),
       keymap.of([indentWithTab, ...defaultKeymap, ...historyKeymap,
         { key: 'Mod-b', run: () => (wrap('**', '**'), true) },
         { key: 'Mod-i', run: () => (wrap('*', '*'), true) },
@@ -243,8 +246,8 @@ function renderPreview() {
   const re = /(^#{1,6} [^\n]*\n)?<!--\s*fennec:(\w+)\s*-->\n?([\s\S]*?)<!--\s*\/fennec:\2\s*-->/gm;
   const text = view.state.doc.toString().replace(re, (m, heading, kind, body) => {
     const title = heading ? md.renderInline(heading.replace(/^#{1,6} /, '').trim()) : '';
-    const regen = kind === 'summary' ? '<button class="auto-regen" data-regen="1">Neu erzeugen</button>' : '';
-    blocks.push(`<section class="auto-block"><div class="auto-head"><span class="auto-title">${title}</span><span class="auto-tag">automatisch</span>${regen}</div>${md.render(body)}</section>`);
+    const regen = kind === 'summary' ? `<button class="auto-regen" data-regen="1">${tr('Neu erzeugen')}</button>` : '';
+    blocks.push(`<section class="auto-block"><div class="auto-head"><span class="auto-title">${title}</span><span class="auto-tag">${tr('automatisch')}</span>${regen}</div>${md.render(body)}</section>`);
     return `\n\nFENNECBLOCK${blocks.length - 1}\n\n`;
   });
   previewEl.innerHTML = md.render(text).replace(/<p>FENNECBLOCK(\d+)<\/p>/g, (m, i) => blocks[Number(i)]);

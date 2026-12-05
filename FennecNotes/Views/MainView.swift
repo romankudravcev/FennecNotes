@@ -354,7 +354,7 @@ private struct WindowDragArea: View {
 /// Small borderless icon button for the top bars.
 private struct ChromeButton: View {
     let symbol: String
-    let help: String
+    let help: LocalizedStringKey
     let action: () -> Void
     @Environment(\.theme) private var theme
     @State private var hovering = false
@@ -421,7 +421,7 @@ private struct DocumentHeader: View {
                         .onSubmit { titleFocused = false }
                         .onExitCommand { title = document.info.title; titleFocused = false }
                 } else {
-                    Text(title.isEmpty ? "Ohne Titel" : title)
+                    (title.isEmpty ? Text("Ohne Titel") : Text(title))
                         .lineLimit(1)
                         .truncationMode(.tail)
                         .contentShape(Rectangle())
@@ -534,12 +534,12 @@ private struct ModeSwitch: View {
         .animation(.smooth(duration: 0.3), value: flashing)
         .onChange(of: reading) { _, _ in flash() }
         .onDisappear { flashTask?.cancel() }
-        .help(reading ? "Lesemodus – zum Bearbeiten klicken (⌘E)" : "Bearbeiten – zum Lesen klicken (⌘E)")
+        .help(reading ? LocalizedStringKey("Lesemodus – zum Bearbeiten klicken (⌘E)") : "Bearbeiten – zum Lesen klicken (⌘E)")
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text("Ansicht"))
     }
 
-    private func segment(_ title: String, symbol: String, on: Bool, action: @escaping () -> Void) -> some View {
+    private func segment(_ title: LocalizedStringKey, symbol: String, on: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 6) {
                 Image(systemName: symbol)
@@ -582,7 +582,7 @@ private struct ModeSwitch: View {
 /// A borderless icon button that shows a soft background on hover.
 private struct IconAction: View {
     let symbol: String
-    let help: String
+    let help: LocalizedStringKey
     let action: () -> Void
 
     var body: some View {
@@ -632,11 +632,11 @@ private struct MeetingFacts: View {
         .frame(minWidth: 240, alignment: .leading)
     }
 
-    private var rows: [(String, String)] {
+    private var rows: [(LocalizedStringKey, String)] {
         let info = document.info
-        var rows: [(String, String)] = []
+        var rows: [(LocalizedStringKey, String)] = []
         let folder = library.relativePath(document.ref.folderURL)
-        rows.append(("Ordner", folder.isEmpty ? "Oberste Ebene" : folder.replacingOccurrences(of: "/", with: " › ")))
+        rows.append(("Ordner", folder.isEmpty ? String(localized: "Oberste Ebene") : folder.replacingOccurrences(of: "/", with: " › ")))
         if let id = info.templateID, let template = library.templates.first(where: { $0.id == id }) {
             rows.append(("Vorlage", template.name))
         }
@@ -644,8 +644,8 @@ private struct MeetingFacts: View {
         switch info.source {
         case "teams": source = "Microsoft Teams"
         case "slack": source = "Slack Huddle"
-        case "mic": source = "Mikrofon"
-        default: source = "Notiz"
+        case "mic": source = String(localized: "Mikrofon")
+        default: source = String(localized: "Notiz")
         }
         rows.append(("Quelle", source))
         rows.append(("Erstellt", info.createdAt.formatted(date: .abbreviated, time: .shortened)))
@@ -653,10 +653,10 @@ private struct MeetingFacts: View {
             let minutes = Int(info.durationSeconds / 60)
             rows.append(("Dauer", minutes >= 60 ? "\(minutes / 60) h \(minutes % 60) min" : "\(minutes) min"))
         } else if info.durationSeconds > 0 {
-            rows.append(("Dauer", "unter 1 min"))
+            rows.append(("Dauer", String(localized: "unter 1 min")))
         }
         let people = max(Set(document.segments.map(\.speaker)).count, info.participants.count)
-        if people > 0 { rows.append(("Personen", people == 1 ? "1 Person" : "\(people) Personen")) }
+        if people > 0 { rows.append(("Personen", people == 1 ? String(localized: "1 Person") : String(localized: "\(people) Personen"))) }
         if let lang = info.language, let language = LanguageRegistry.all.first(where: { $0.id == lang }) {
             rows.append(("Sprache", language.displayName))
         }
@@ -766,11 +766,11 @@ struct RecordControl: View {
         switch id {
         case "teams": return "Teams"
         case "slack": return "Slack"
-        default: return "Mikro"
+        default: return String(localized: "Mikro")
         }
     }
 
-    private func sourceOption(_ id: String, _ title: String, symbol: String) -> some View {
+    private func sourceOption(_ id: String, _ title: LocalizedStringKey, symbol: String) -> some View {
         Button { sourceID = id } label: {
             if sourceID == id {
                 Label(title, systemImage: "checkmark")

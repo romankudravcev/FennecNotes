@@ -24,11 +24,11 @@ final class CalendarService: ObservableObject {
 
     var statusText: String {
         switch status {
-        case .fullAccess: return "Zugriff erlaubt"
-        case .denied, .restricted: return "Zugriff verweigert. In Systemeinstellungen › Datenschutz › Kalender erlauben."
-        case .writeOnly: return "Nur Schreibzugriff, FennecNotes braucht Lesezugriff."
-        case .notDetermined: return "Noch nicht gefragt"
-        @unknown default: return "Unbekannt"
+        case .fullAccess: return String(localized: "Zugriff erlaubt")
+        case .denied, .restricted: return String(localized: "Zugriff verweigert. In Systemeinstellungen › Datenschutz › Kalender erlauben.")
+        case .writeOnly: return String(localized: "Nur Schreibzugriff, FennecNotes braucht Lesezugriff.")
+        case .notDetermined: return String(localized: "Noch nicht gefragt")
+        @unknown default: return String(localized: "Unbekannt")
         }
     }
 
@@ -58,7 +58,7 @@ final class CalendarService: ObservableObject {
             .sorted { $0.startDate < $1.startDate }
             .first
         guard let event else { return nil }
-        return Upcoming(title: event.title ?? "Termin", start: event.startDate, end: event.endDate)
+        return Upcoming(title: event.title ?? String(localized: "Termin"), start: event.startDate, end: event.endDate)
     }
 
     /// The event happening now (or starting within 10 minutes). Prefers events whose

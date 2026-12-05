@@ -8,14 +8,14 @@ struct NoteTemplate: Codable, Identifiable, Equatable {
 
         var label: String {
             switch self {
-            case .heading: return "Überschrift"
-            case .summary: return "Zusammenfassung"
-            case .decisions: return "Entscheidungen"
-            case .actionItems: return "Aufgaben als Checkliste"
-            case .openQuestions: return "Offene Fragen"
-            case .participants: return "Teilnehmende"
-            case .text: return "Fester Text"
-            case .myNotes: return "Meine Notizen"
+            case .heading: return String(localized: "Überschrift")
+            case .summary: return String(localized: "Zusammenfassung")
+            case .decisions: return String(localized: "Entscheidungen")
+            case .actionItems: return String(localized: "Aufgaben als Checkliste")
+            case .openQuestions: return String(localized: "Offene Fragen")
+            case .participants: return String(localized: "Teilnehmende")
+            case .text: return String(localized: "Fester Text")
+            case .myNotes: return String(localized: "Meine Notizen")
             }
         }
 
@@ -56,10 +56,10 @@ enum TemplateRenderer {
             case .text:
                 parts.append(block.text.replacingOccurrences(of: "{title}", with: info.title).replacingOccurrences(of: "{date}", with: date))
             case .myNotes:
-                parts.append("## Meine Notizen\n\n")
+                parts.append("## \(NoteTemplate.BlockKind.myNotes.label)\n\n")
             default:
                 let m = marker(block.kind)
-                parts.append("## \(sectionTitle(block.kind))\n\(m.open)\n_Wird nach dem Meeting automatisch ausgefüllt._\n\(m.close)")
+                parts.append("## \(sectionTitle(block.kind))\n\(m.open)\n_\(String(localized: "Wird nach dem Meeting automatisch ausgefüllt."))_\n\(m.close)")
             }
         }
         return parts.joined(separator: "\n\n") + "\n"
@@ -79,17 +79,17 @@ enum TemplateRenderer {
 
     /// Markdown for the whole summary, for notes that have no template blocks.
     static func summaryMarkdown(_ s: SummaryData) -> String {
-        ["## Zusammenfassung\n" + s.overview,
-         s.decisions.isEmpty ? nil : "## Entscheidungen\n" + s.decisions.map { "- \($0)" }.joined(separator: "\n"),
-         s.actionItems.isEmpty ? nil : "## Aufgaben\n" + checklist(s.actionItems),
-         s.openQuestions.isEmpty ? nil : "## Offene Fragen\n" + s.openQuestions.map { "- \($0)" }.joined(separator: "\n")]
+        ["## \(String(localized: "Zusammenfassung"))\n" + s.overview,
+         s.decisions.isEmpty ? nil : "## \(String(localized: "Entscheidungen"))\n" + s.decisions.map { "- \($0)" }.joined(separator: "\n"),
+         s.actionItems.isEmpty ? nil : "## \(String(localized: "Aufgaben"))\n" + checklist(s.actionItems),
+         s.openQuestions.isEmpty ? nil : "## \(String(localized: "Offene Fragen"))\n" + s.openQuestions.map { "- \($0)" }.joined(separator: "\n")]
             .compactMap { $0 }.joined(separator: "\n\n")
     }
 
     static func hasAutomaticBlocks(_ notes: String) -> Bool { notes.contains("<!-- fennec:") }
 
     private static func sectionTitle(_ kind: NoteTemplate.BlockKind) -> String {
-        kind == .actionItems ? "Aufgaben" : kind.label
+        kind == .actionItems ? String(localized: "Aufgaben") : kind.label
     }
 
     private static func checklist(_ items: [SummaryData.ActionTask]) -> String {
@@ -104,13 +104,13 @@ enum TemplateRenderer {
             return summary?.overview
         case .decisions:
             guard let s = summary else { return nil }
-            return s.decisions.isEmpty ? "_Keine Entscheidungen erkannt._" : s.decisions.map { "- \($0)" }.joined(separator: "\n")
+            return s.decisions.isEmpty ? "_\(String(localized: "Keine Entscheidungen erkannt."))_" : s.decisions.map { "- \($0)" }.joined(separator: "\n")
         case .actionItems:
             guard let s = summary else { return nil }
-            return s.actionItems.isEmpty ? "_Keine Aufgaben erkannt._" : checklist(s.actionItems)
+            return s.actionItems.isEmpty ? "_\(String(localized: "Keine Aufgaben erkannt."))_" : checklist(s.actionItems)
         case .openQuestions:
             guard let s = summary else { return nil }
-            return s.openQuestions.isEmpty ? "_Keine offenen Fragen._" : s.openQuestions.map { "- \($0)" }.joined(separator: "\n")
+            return s.openQuestions.isEmpty ? "_\(String(localized: "Keine offenen Fragen."))_" : s.openQuestions.map { "- \($0)" }.joined(separator: "\n")
         default:
             return nil
         }
@@ -118,18 +118,19 @@ enum TemplateRenderer {
 
     // MARK: Built-in templates
 
+    /// Written to the library once, in the app's language at that moment.
     static let builtIn: [NoteTemplate] = {
         func b(_ kind: NoteTemplate.BlockKind, _ text: String = "") -> NoteTemplate.Block { .init(kind: kind, text: text) }
         return [
-            NoteTemplate(id: "standard", name: "Standard", blocks: [b(.heading), b(.summary), b(.decisions), b(.actionItems), b(.myNotes)]),
+            NoteTemplate(id: "standard", name: String(localized: "Standard"), blocks: [b(.heading), b(.summary), b(.decisions), b(.actionItems), b(.myNotes)]),
             NoteTemplate(id: "daily", name: "Daily Standup", folders: ["Daily Standups"],
-                         blocks: [b(.heading), b(.summary), b(.text, "## Blocker\n- "), b(.actionItems), b(.myNotes)]),
-            NoteTemplate(id: "sprint", name: "Sprint-Planung", folders: ["Sprint & Planung"],
+                         blocks: [b(.heading), b(.summary), b(.text, String(localized: "## Blocker\n- ")), b(.actionItems), b(.myNotes)]),
+            NoteTemplate(id: "sprint", name: String(localized: "Sprint-Planung"), folders: [String(localized: "Sprint & Planung")],
                          blocks: [b(.heading), b(.summary), b(.decisions), b(.actionItems),
-                                  b(.text, "## Kapazität\n| Person | Fokus | Tage |\n| --- | --- | --- |\n|  |  |  |"), b(.myNotes)]),
+                                  b(.text, String(localized: "## Kapazität\n| Person | Fokus | Tage |\n| --- | --- | --- |\n|  |  |  |")), b(.myNotes)]),
             NoteTemplate(id: "retro", name: "Retro", folders: ["Retros"],
-                         blocks: [b(.heading), b(.text, "## Was lief gut\n- \n\n## Was lief nicht gut\n- "), b(.summary), b(.actionItems), b(.myNotes)]),
-            NoteTemplate(id: "customer", name: "Kundengespräch", folders: ["Kunden"],
+                         blocks: [b(.heading), b(.text, String(localized: "## Was lief gut\n- \n\n## Was lief nicht gut\n- ")), b(.summary), b(.actionItems), b(.myNotes)]),
+            NoteTemplate(id: "customer", name: String(localized: "Kundengespräch"), folders: [String(localized: "Kunden")],
                          blocks: [b(.heading), b(.participants), b(.summary), b(.decisions), b(.actionItems), b(.openQuestions), b(.myNotes)]),
             NoteTemplate(id: "oneonone", name: "1:1", folders: ["1:1s"],
                          blocks: [b(.heading), b(.summary), b(.actionItems), b(.myNotes)]),

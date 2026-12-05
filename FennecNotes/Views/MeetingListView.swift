@@ -10,8 +10,8 @@ struct MeetingListSection: View {
     @State private var nameInput = ""
 
     private var title: String {
-        if !search.isEmpty { return "Suchergebnisse" }
-        return app.sidebarSelection?.folderURL?.lastPathComponent ?? "Alle Meetings"
+        if !search.isEmpty { return String(localized: "Suchergebnisse") }
+        return app.sidebarSelection?.folderURL?.lastPathComponent ?? String(localized: "Alle Meetings")
     }
 
     private var meetings: [MeetingRef] {
@@ -33,7 +33,7 @@ struct MeetingListSection: View {
             .padding(.horizontal, 8)
 
             if meetings.isEmpty {
-                Text(search.isEmpty ? "Noch keine Meetings in diesem Ordner." : "Keine Treffer.")
+                (search.isEmpty ? Text("Noch keine Meetings in diesem Ordner.") : Text("Keine Treffer."))
                     .font(.inter(12)).foregroundStyle(theme.textMuted)
                     .padding(.horizontal, 10).padding(.vertical, 6)
             }
@@ -133,10 +133,10 @@ private struct MeetingRow: View {
         let calendar = Calendar.current
         let day: String
         if calendar.isDateInToday(date) { day = date.formatted(date: .omitted, time: .shortened) }
-        else if calendar.isDateInYesterday(date) { day = "Gestern" }
+        else if calendar.isDateInYesterday(date) { day = String(localized: "Gestern") }
         else { day = date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)) }
         var parts = [sourceName, day]
-        if meeting.info.durationSeconds > 0 { parts.append("\(Int(meeting.info.durationSeconds / 60)) Min") }
+        if meeting.info.durationSeconds > 0 { parts.append(String(localized: "\(Int(meeting.info.durationSeconds / 60)) Min")) }
         return parts.joined(separator: " · ")
     }
 
@@ -144,8 +144,8 @@ private struct MeetingRow: View {
         switch meeting.info.source {
         case "teams": return "Teams"
         case "slack": return "Slack Huddle"
-        case "mic": return "Mikrofon"
-        default: return "Notiz"
+        case "mic": return String(localized: "Mikrofon")
+        default: return String(localized: "Notiz")
         }
     }
 }

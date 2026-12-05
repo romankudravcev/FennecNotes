@@ -86,9 +86,25 @@ struct MarkdownEditor: NSViewRepresentable {
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
+    /// The editor's own texts in the app's language; editor.js reads them as `window.fennecText`.
+    private static var textScript: String {
+        let keys = ["automatisch", "Neu erzeugen", "Bild nicht gefunden: ", "Notizen schreiben … Markdown wird unterstützt."]
+        let texts = [
+            String(localized: "automatisch"),
+            String(localized: "Neu erzeugen"),
+            String(localized: "Bild nicht gefunden: "),
+            String(localized: "Notizen schreiben … Markdown wird unterstützt."),
+        ]
+        let entries = zip(keys, texts).map { "\(js($0)): \(js($1))" }.joined(separator: ", ")
+        let language = Bundle.main.preferredLocalizations.first ?? "de"
+        return "window.fennecText = {\(entries)}; document.documentElement.lang = \(js(language));"
+    }
+
     func makeNSView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
         config.userContentController.add(context.coordinator, name: "fennec")
+        config.userContentController.addUserScript(
+            WKUserScript(source: Self.textScript, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         config.setURLSchemeHandler(context.coordinator.assets, forURLScheme: "fennec-asset")
         context.coordinator.assets.baseURL = assetFolder
         let webView = EditorWebView(frame: .zero, configuration: config)

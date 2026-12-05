@@ -5,7 +5,7 @@ struct LicensesView: View {
     private let text: String = {
         guard let url = Bundle.main.url(forResource: "ThirdPartyNotices", withExtension: "txt"),
               let text = try? String(contentsOf: url, encoding: .utf8)
-        else { return "Die Lizenzhinweise fehlen in diesem Build." }
+        else { return String(localized: "Die Lizenzhinweise fehlen in diesem Build.") }
         return text
     }()
 

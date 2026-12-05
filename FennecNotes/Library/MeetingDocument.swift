@@ -80,14 +80,14 @@ final class MeetingDocument: ObservableObject {
             let stamp = Date().formatted(.dateTime.year().month().day().hour().minute()).replacingOccurrences(of: ":", with: ".")
             let copy = FileIO.uniqueURL(ref.url.appending(path: "notes – Konflikt \(stamp).md"))
             try? FileIO.write(theirs, to: copy)
-            conflictMessage = "Die Notizen wurden gleichzeitig auf einem anderen Gerät geändert. Diese Version wurde als „\(copy.lastPathComponent)“ im Meeting-Ordner gesichert."
+            conflictMessage = String(localized: "Die Notizen wurden gleichzeitig auf einem anderen Gerät geändert. Diese Version wurde als „\(copy.lastPathComponent)“ im Meeting-Ordner gesichert.")
         }
         do {
             try FileIO.write(notes, to: notesURL)
             notesOnDisk = notes
             notesDiskDate = FileIO.modificationDate(notesURL)
         } catch {
-            library.lastError = "Notizen konnten nicht gespeichert werden: \(error.localizedDescription)"
+            library.lastError = String(localized: "Notizen konnten nicht gespeichert werden: \(error.localizedDescription)")
         }
     }
 
@@ -117,7 +117,7 @@ final class MeetingDocument: ObservableObject {
             try FileIO.write(try JSONEncoder.pretty.encode(segments), to: ref.url.appending(path: MeetingFiles.transcriptJSON))
             try FileIO.write(segments.markdown, to: ref.url.appending(path: MeetingFiles.transcriptMarkdown))
         } catch {
-            library.lastError = "Transkript konnte nicht gespeichert werden: \(error.localizedDescription)"
+            library.lastError = String(localized: "Transkript konnte nicht gespeichert werden: \(error.localizedDescription)")
         }
     }
 
@@ -139,16 +139,19 @@ final class MeetingDocument: ObservableObject {
     }
 
     /// Quick notes from the overlay go to the end of "Meine Notizen", with a link that jumps to that moment.
+    /// The heading is in the app's language; notes made in the other language keep theirs.
     func appendQuickNote(_ text: String, at seconds: Double) {
         let line = "- [\(seconds.timestamp)](fennec://seek?t=\(Int(seconds))) \(text)"
-        if let heading = notes.range(of: "## Meine Notizen") {
+        let ownHeading = "## \(NoteTemplate.BlockKind.myNotes.label)"
+        let found = [ownHeading, "## Meine Notizen", "## My notes"].lazy.compactMap { self.notes.range(of: $0) }.first
+        if let heading = found {
             if let next = notes.range(of: "\n## ", range: heading.upperBound..<notes.endIndex) {
                 notes.insert(contentsOf: line + "\n", at: notes.index(after: next.lowerBound))
             } else {
                 notes = notes.trimmingCharacters(in: .newlines) + "\n" + line + "\n"
             }
         } else {
-            notes = notes.trimmingCharacters(in: .newlines) + "\n\n## Meine Notizen\n" + line + "\n"
+            notes = notes.trimmingCharacters(in: .newlines) + "\n\n" + ownHeading + "\n" + line + "\n"
         }
         saveNotes()
     }
@@ -165,7 +168,7 @@ final class MeetingDocument: ObservableObject {
             try FileIO.write(data, to: url)
             return "images/" + url.lastPathComponent
         } catch {
-            library.lastError = "Bild konnte nicht gespeichert werden: \(error.localizedDescription)"
+            library.lastError = String(localized: "Bild konnte nicht gespeichert werden: \(error.localizedDescription)")
             return nil
         }
     }
@@ -203,7 +206,7 @@ final class MeetingDocument: ObservableObject {
             let embedding = try? await SpeakerEmbedder.shared.embedding(audio: audio, spans: spans)
             guard let self else { return }
             guard let embedding else {
-                self.library.lastError = "Die Stimme von „\(name)“ konnte nicht gelernt werden."
+                self.library.lastError = String(localized: "Die Stimme von „\(name)“ konnte nicht gelernt werden.")
                 return
             }
             var stored = self.library.speakerEmbeddings(for: meeting)

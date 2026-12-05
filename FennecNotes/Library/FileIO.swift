@@ -86,7 +86,7 @@ enum FileIO {
         var name = raw.components(separatedBy: bad).joined(separator: "-")
             .trimmingCharacters(in: .whitespacesAndNewlines)
         while name.hasPrefix(".") { name.removeFirst() }
-        if name.isEmpty { name = "Ohne Titel" }
+        if name.isEmpty { name = String(localized: "Ohne Titel") }
         return String(name.prefix(120))
     }
 

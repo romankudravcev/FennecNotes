@@ -35,7 +35,7 @@ final class ParakeetEngine: TranscriptionEngine {
     }
 
     func transcribe(_ samples16kMono: [Float]) async throws -> String {
-        guard let manager else { throw CoreAudioError.message("ASR-Modell nicht geladen") }
+        guard let manager else { throw CoreAudioError.message(String(localized: "ASR-Modell nicht geladen")) }
         // Jeder Abschnitt ist unabhängig, deshalb ein frischer Decoder-Zustand pro Aufruf.
         var state = TdtDecoderState.make(decoderLayers: await manager.decoderLayerCount)
         let result = try await manager.transcribe(samples16kMono, decoderState: &state)
@@ -69,10 +69,10 @@ final class MeetingTranscriber {
     }
 
     func prepare(progress: @escaping (String) -> Void) async throws {
-        progress("Lade Spracherkennung (\(engine.name)) …")
+        progress(String(localized: "Lade Spracherkennung (\(engine.name)) …"))
         try await engine.prepare()
         if diarizer == nil {
-            progress("Lade Sprechererkennung …")
+            progress(String(localized: "Lade Sprechererkennung …"))
             try await ModelDownloadConsent.shared.require()
             let diarizer = OfflineDiarizerManager(config: .default)
             try await diarizer.prepareModels()
@@ -91,19 +91,19 @@ final class MeetingTranscriber {
 
         // Own terms are a bonus: if the checking model can't load (e.g. offline on first use),
         // the transcript is made without them.
-        if !vocabulary.isEmpty { progress("Lade eigene Begriffe …") }
+        if !vocabulary.isEmpty { progress(String(localized: "Lade eigene Begriffe …")) }
         do { try await engine.useVocabulary(vocabulary) }
         catch { try? await engine.useVocabulary([]) }
 
         for (url, source) in [(micURL, TrackSource.mic), (systemURL, TrackSource.system)] {
             guard let url, FileManager.default.fileExists(atPath: url.path) else { continue }
-            progress("Konvertiere \(url.lastPathComponent) …")
+            progress(String(localized: "Konvertiere \(url.lastPathComponent) …"))
             let samples = try await AudioConverter().resampleAudioFile(url)
             let duration = Double(samples.count) / Self.sampleRate
             stats.audioSeconds = max(stats.audioSeconds, duration)
             guard duration > 1 else { continue }
 
-            progress("Sprecher erkennen (\(url.lastPathComponent)) …")
+            progress(String(localized: "Sprecher erkennen (\(url.lastPathComponent)) …"))
             // A silent or nearly silent track (e.g. nobody spoke into the mic) is skipped, not an error.
             let turns: [Turn]
             let voices: [String: [Float]]
@@ -112,13 +112,14 @@ final class MeetingTranscriber {
                 turns = diarized.0
                 voices = diarized.1
             } catch {
-                progress("Keine Sprache in \(source == .mic ? "Mikrofon" : "Meeting-Ton") gefunden")
+                progress(String(localized: "Keine Sprache in \(source == .mic ? String(localized: "Mikrofon") : String(localized: "Meeting-Ton")) gefunden"))
                 continue
             }
 
             var speakerNames: [String: String] = [:]
             for (index, turn) in turns.enumerated() {
-                progress("Transkribiere \(source == .mic ? "Mikrofon" : "Meeting-Ton"): \(index + 1)/\(turns.count)")
+                // OverlayView.progress(from:) reads this step: it has to keep ": n/m" at the end.
+                progress(String(localized: "Transkribiere \(source == .mic ? String(localized: "Mikrofon") : String(localized: "Meeting-Ton")): \(index + 1)/\(turns.count)"))
                 // A little extra audio on both sides so first and last syllables aren't clipped,
                 // but never into the neighbouring turn.
                 let before = index > 0 ? turns[index - 1].end : 0
@@ -169,7 +170,7 @@ final class MeetingTranscriber {
 
     /// Diarisierung und Zusammenführen kurzer, aufeinanderfolgender Abschnitte desselben Sprechers.
     private func speakerTurns(_ samples: [Float]) async throws -> ([Turn], [String: [Float]]) {
-        guard let diarizer else { throw CoreAudioError.message("Sprechererkennung nicht geladen") }
+        guard let diarizer else { throw CoreAudioError.message(String(localized: "Sprechererkennung nicht geladen")) }
         let result = try await diarizer.process(audio: samples)
         let voices = result.speakerDatabase ?? [:]
         let raw = result.segments
@@ -210,7 +211,7 @@ extension Array where Element == TranscriptSegment {
     }
 
     var markdown: String {
-        "# Transkript\n\n" + map { "**[\($0.start.timestamp)] \($0.speaker):** \($0.text)" }.joined(separator: "\n\n") + "\n"
+        "# \(String(localized: "Transkript"))\n\n" + map { "**[\($0.start.timestamp)] \($0.speaker):** \($0.text)" }.joined(separator: "\n\n") + "\n"
     }
 }
 

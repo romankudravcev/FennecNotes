@@ -100,7 +100,7 @@ final class RecordingController: ObservableObject {
         guard !isRecording else { return }
         Task {
             guard await MicRecorder.requestPermission() else {
-                statusMessage = "Kein Mikrofonzugriff. Bitte in Systemeinstellungen › Datenschutz › Mikrofon erlauben."
+                statusMessage = String(localized: "Kein Mikrofonzugriff. Bitte in Systemeinstellungen › Datenschutz › Mikrofon erlauben.")
                 phase = .idle
                 return
             }
@@ -110,8 +110,10 @@ final class RecordingController: ObservableObject {
                 let defaultTitle: String
                 let sourceID: String
                 switch source {
-                case .micOnly: defaultTitle = "Notiz \(time)"; sourceID = "mic"
-                case .app(let app): defaultTitle = "\(app == .teams ? "Teams" : "Slack")-Meeting \(time)"; sourceID = app.rawValue
+                case .micOnly: defaultTitle = String(localized: "Notiz \(time)"); sourceID = "mic"
+                case .app(let app):
+                    let appName = app == .teams ? "Teams" : "Slack"
+                    defaultTitle = String(localized: "\(appName)-Meeting \(time)"); sourceID = app.rawValue
                 }
                 var appHint: MeetingApp?
                 if case .app(let app) = source { appHint = app }
@@ -138,12 +140,12 @@ final class RecordingController: ObservableObject {
                     if !processes.isEmpty {
                         try tap.start(processObjectIDs: processes.map(\.id), fileURL: dir.appending(path: "system.wav"))
                     } else {
-                        statusMessage = "Kein Ton von \(app.displayName) gefunden, es wird nur das Mikrofon aufgenommen."
+                        statusMessage = String(localized: "Kein Ton von \(app.displayName) gefunden, es wird nur das Mikrofon aufgenommen.")
                     }
                 }
                 phase = .recording(source, now)
             } catch {
-                statusMessage = "Aufnahme fehlgeschlagen: \(error.localizedDescription)"
+                statusMessage = String(localized: "Aufnahme fehlgeschlagen: \(error.localizedDescription)")
                 stopAudio()
                 phase = .idle
             }
@@ -229,7 +231,7 @@ final class RecordingController: ObservableObject {
             }
             Task {
                 do { try await track.start() }
-                catch { statusMessage = "Live-Transkription konnte nicht starten: \(error.localizedDescription)" }
+                catch { statusMessage = String(localized: "Live-Transkription konnte nicht starten: \(error.localizedDescription)") }
             }
         }
     }
@@ -242,13 +244,15 @@ final class RecordingController: ObservableObject {
     /// the window, and hundreds of them (one per transcript turn) made animations stutter.
     private func showProgress(_ text: String) {
         let now = Date()
-        guard now.timeIntervalSince(lastProgress) > 0.25 || !text.hasPrefix("Transkribiere") else { return }
+        // Only the per-turn steps ("…: n/m") come fast enough to need the brake.
+        let perTurn = text.range(of: #":\s*\d+/\d+$"#, options: .regularExpression) != nil
+        guard now.timeIntervalSince(lastProgress) > 0.25 || !perTurn else { return }
         lastProgress = now
         if phase != .processing(text) { phase = .processing(text) }
     }
 
     private func process(meeting: MeetingRef, workDir: URL, systemOffset: Double) {
-        phase = .processing("Bereite Transkription vor …")
+        phase = .processing(String(localized: "Bereite Transkription vor …"))
         Task {
             let progress: (String) -> Void = { text in Task { @MainActor in self.showProgress(text) } }
             let document = documentFor(meeting)
@@ -261,13 +265,13 @@ final class RecordingController: ObservableObject {
                 // both the transcript and the saved audio get the louder version.
                 var micBoost: Float = 1
                 if FileManager.default.fileExists(atPath: micURL.path) {
-                    phase = .processing("Gleiche Mikrofon-Lautstärke an …")
+                    phase = .processing(String(localized: "Gleiche Mikrofon-Lautstärke an …"))
                     micBoost = (try? await Task.detached(priority: .utility) { try MicLevel.normalize(micURL) }.value) ?? 1
                 }
 
                 // Put both tracks on one timeline, so playback and transcript timestamps line up.
                 if FileManager.default.fileExists(atPath: systemURL.path), abs(systemOffset) > 0.02 {
-                    phase = .processing("Gleiche Spuren an …")
+                    phase = .processing(String(localized: "Gleiche Spuren an …"))
                     try await Task.detached(priority: .utility) {
                         if systemOffset > 0 { try AudioAlign.padStart(systemURL, seconds: systemOffset) }
                         else { try AudioAlign.padStart(micURL, seconds: -systemOffset) }
@@ -279,7 +283,7 @@ final class RecordingController: ObservableObject {
                                                                      progress: progress)
                 // Without headphones the mic hears the meeting too; drop those duplicate "Ich" lines.
                 if FileManager.default.fileExists(atPath: systemURL.path) {
-                    phase = .processing("Entferne Echo …")
+                    phase = .processing(String(localized: "Entferne Echo …"))
                     let envelope = await Task.detached(priority: .utility) { EchoFilter.envelope(of: systemURL) }.value
                     segments = EchoFilter.removeEcho(from: segments, systemEnvelope: envelope)
                 }
@@ -306,7 +310,7 @@ final class RecordingController: ObservableObject {
                 if !recognized.isEmpty { document.diskChanged() }
 
                 if AppleSummaryEngine.isAvailable, !segments.isEmpty {
-                    phase = .processing("Erstelle Zusammenfassung …")
+                    phase = .processing(String(localized: "Erstelle Zusammenfassung …"))
                     let result = try await summarizer.summarize(transcript: segments.plainText, notes: document.notes,
                                                                 language: language, progress: progress)
                     document.setSummary(SummaryData(
@@ -317,13 +321,13 @@ final class RecordingController: ObservableObject {
                         language: language.id,
                         createdAt: Date()))
                 } else if !AppleSummaryEngine.isAvailable {
-                    statusMessage = "Apple Intelligence ist \(AppleSummaryEngine.availabilityDescription). Es wurde keine Zusammenfassung erstellt."
+                    statusMessage = String(localized: "Apple Intelligence ist \(AppleSummaryEngine.availabilityDescription). Es wurde keine Zusammenfassung erstellt.")
                 }
 
-                phase = .processing("Speichere Audio …")
+                phase = .processing(String(localized: "Speichere Audio …"))
                 try await storeAudio(from: workDir, for: meeting, micBoost: micBoost)
             } catch {
-                statusMessage = "Verarbeitung fehlgeschlagen: \(error.localizedDescription)"
+                statusMessage = String(localized: "Verarbeitung fehlgeschlagen: \(error.localizedDescription)")
             }
             phase = .idle
             self.meeting = nil
@@ -365,7 +369,7 @@ final class RecordingController: ObservableObject {
     func regenerateSummary(for document: MeetingDocument) {
         guard !document.segments.isEmpty, phase == .idle else { return }
         let language = LanguageRegistry.all.first { $0.id == document.info.language } ?? LanguageRegistry.detect(document.segments.map(\.text).joined(separator: " "))
-        phase = .processing("Erstelle Zusammenfassung …")
+        phase = .processing(String(localized: "Erstelle Zusammenfassung …"))
         Task {
             do {
                 let result = try await summarizer.summarize(transcript: document.segments.plainText, notes: document.notes,
@@ -374,7 +378,7 @@ final class RecordingController: ObservableObject {
                                                 actionItems: result.actionItems.map { .init(task: $0.task, owner: $0.owner) },
                                                 openQuestions: result.openQuestions, language: language.id, createdAt: Date()))
             } catch {
-                statusMessage = "Zusammenfassung fehlgeschlagen: \(error.localizedDescription)"
+                statusMessage = String(localized: "Zusammenfassung fehlgeschlagen: \(error.localizedDescription)")
             }
             phase = .idle
         }

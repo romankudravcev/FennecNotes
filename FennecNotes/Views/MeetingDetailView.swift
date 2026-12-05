@@ -187,9 +187,9 @@ private struct TranscriptHandle: View {
             .pointerStyle(open ? PointerStyle.columnResize : PointerStyle.link)
             .animation(.spring(response: 0.3, dampingFraction: 0.7), value: expanded)
             .animation(.smooth(duration: 0.2), value: armedToClose)
-            .help(open ? "Transkript schließen – ziehen ändert die Breite (⌥⌘T)" : "Transkript öffnen – oder herausziehen (⌥⌘T)")
+            .help(open ? LocalizedStringKey("Transkript schließen – ziehen ändert die Breite (⌥⌘T)") : "Transkript öffnen – oder herausziehen (⌥⌘T)")
             .accessibilityElement()
-            .accessibilityLabel(Text(open ? "Transkript schließen" : "Transkript öffnen"))
+            .accessibilityLabel(open ? Text("Transkript schließen") : Text("Transkript öffnen"))
             .accessibilityAddTraits(.isButton)
     }
 }
@@ -264,7 +264,7 @@ private struct NotesPane: View {
                 ToolSeparator()
                 ToolButton(symbol: "checklist", help: "Checkliste") { editor.linePrefix("- [ ] ") }
                 ToolButton(symbol: "list.bullet", help: "Liste") { editor.linePrefix("- ") }
-                ToolButton(symbol: "tablecells", help: "Tabelle") { editor.insert("\n| Spalte | Spalte |\n| --- | --- |\n|  |  |\n") }
+                ToolButton(symbol: "tablecells", help: "Tabelle") { editor.insert(String(localized: "\n| Spalte | Spalte |\n| --- | --- |\n|  |  |\n")) }
                 ToolSeparator()
                 ToolButton(symbol: "chevron.left.forwardslash.chevron.right", help: "Code") { editor.wrap("`", "`") }
                 ToolButton(symbol: "link", help: "Link") { editor.wrap("[", "](https://)") }
@@ -288,7 +288,7 @@ private struct NotesPane: View {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [.image]
         panel.allowsMultipleSelection = true
-        panel.prompt = "Einfügen"
+        panel.prompt = String(localized: "Einfügen")
         guard panel.runModal() == .OK else { return }
         var markdown = ""
         for url in panel.urls {
@@ -303,7 +303,7 @@ private struct NotesPane: View {
     private func insertQuote() {
         let segment = document.segments.first { $0.id == player.activeSegment } ?? document.segments.last
         guard let segment else { return }
-        editor.insert("\n> „\(segment.text)“\n> [\(document.displayName(for: segment)) · \(segment.start.timestamp) ▸ anhören](fennec://seek?t=\(Int(segment.start)))\n")
+        editor.insert("\n> „\(segment.text)“\n> [\(document.displayName(for: segment)) · \(segment.start.timestamp) ▸ \(String(localized: "anhören"))](fennec://seek?t=\(Int(segment.start)))\n")
     }
 
     /// `fennec://seek?t=724` links (from transcript quotes) jump the player; other links open in the browser.
@@ -320,9 +320,9 @@ private struct NotesPane: View {
 /// A quiet toolbar button: icon (and an optional word), soft background on hover.
 private struct ToolButton: View {
     let symbol: String
-    var label: String? = nil
+    var label: LocalizedStringKey? = nil
     var accent = false
-    let help: String
+    let help: LocalizedStringKey
     let action: () -> Void
     @Environment(\.theme) private var theme
     @State private var hovering = false
@@ -391,7 +391,7 @@ private struct TranscriptPane: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 8) {
-                Text(isLive ? "Live-Transkript" : "Transkript").font(.display(16)).foregroundStyle(theme.text)
+                (isLive ? Text("Live-Transkript") : Text("Transkript")).font(.display(16)).foregroundStyle(theme.text)
                     .lineLimit(1)
                 if isLive { Circle().fill(theme.record).frame(width: 8, height: 8) }
                 Spacer()
@@ -462,7 +462,7 @@ private struct TranscriptPane: View {
 
     private var processingText: String {
         if case .processing(let text) = recording.phase, recording.meeting?.info.id == document.info.id { return text }
-        return document.info.source == "manual" ? "Diese Notiz hat kein Transkript." : "Noch kein Transkript."
+        return document.info.source == "manual" ? String(localized: "Diese Notiz hat kein Transkript.") : String(localized: "Noch kein Transkript.")
     }
 
     private var speakerChips: some View {
@@ -545,7 +545,7 @@ private struct SegmentRow: View {
                         }
                         .buttonStyle(.plain)
                         .opacity(hovering || active ? 1 : 0)
-                        .help(playing ? "Pause" : "Ab \(segment.start.timestamp) abspielen")
+                        .help(playing ? LocalizedStringKey("Pause") : "Ab \(segment.start.timestamp) abspielen")
                     }
                 }
                 .frame(minHeight: 24)
@@ -563,7 +563,7 @@ private struct SegmentRow: View {
         .animation(.smooth(duration: 0.3), value: active)
         .animation(.smooth(duration: 0.3), value: playing)
         .onHover { hovering = $0 }
-        .draggable("> „\(segment.text)“\n> [\(name) · \(segment.start.timestamp) ▸ anhören](fennec://seek?t=\(Int(segment.start)))\n")
+        .draggable("> „\(segment.text)“\n> [\(name) · \(segment.start.timestamp) ▸ \(String(localized: "anhören"))](fennec://seek?t=\(Int(segment.start)))\n")
     }
 }
 
@@ -653,7 +653,7 @@ private struct PlayerBar: View {
                 .help(retentionHint)
             } else {
                 Image(systemName: "waveform.slash").foregroundStyle(theme.textMuted)
-                Text(document.info.audioDeleted ? "Audio wurde gemäß Einstellung gelöscht." : "Kein Audio auf diesem Gerät.")
+                (document.info.audioDeleted ? Text("Audio wurde gemäß Einstellung gelöscht.") : Text("Kein Audio auf diesem Gerät."))
                     .font(.inter(12)).foregroundStyle(theme.textMuted)
                 Spacer()
             }
@@ -664,22 +664,22 @@ private struct PlayerBar: View {
     }
 
     private var retentionHint: String {
-        if document.info.keepAudio { return "Audio wird behalten" }
-        guard let days = library.retention.days, days > 0 else { return "Audio wird behalten" }
+        if document.info.keepAudio { return String(localized: "Audio wird behalten") }
+        guard let days = library.retention.days, days > 0 else { return String(localized: "Audio wird behalten") }
         let remaining = days - (Calendar.current.dateComponents([.day], from: document.info.createdAt, to: Date()).day ?? 0)
-        return "Audio wird in \(max(remaining, 0)) Tagen gelöscht"
+        return String(localized: "Audio wird in \(max(remaining, 0)) Tagen gelöscht")
     }
 
     /// Compact form for narrow panes, e.g. "7 T." or "∞".
     private var retentionShort: String {
-        if document.info.keepAudio { return "Behalten" }
-        guard let days = library.retention.days, days > 0 else { return "Behalten" }
+        if document.info.keepAudio { return String(localized: "Behalten") }
+        guard let days = library.retention.days, days > 0 else { return String(localized: "Behalten") }
         let remaining = days - (Calendar.current.dateComponents([.day], from: document.info.createdAt, to: Date()).day ?? 0)
-        return "\(max(remaining, 0)) T."
+        return String(localized: "\(max(remaining, 0)) T.")
     }
 
     private var retentionIcon: String {
-        retentionShort == "Behalten" ? "lock" : "clock.arrow.circlepath"
+        retentionShort == String(localized: "Behalten") ? "lock" : "clock.arrow.circlepath"
     }
 }
 

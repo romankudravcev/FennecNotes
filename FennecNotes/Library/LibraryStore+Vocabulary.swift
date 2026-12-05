@@ -16,7 +16,7 @@ extension LibraryStore {
         do {
             try FileIO.write(Data(text.utf8), to: vocabularyURL)
         } catch {
-            lastError = "Begriffe konnten nicht gespeichert werden: \(error.localizedDescription)"
+            lastError = String(localized: "Begriffe konnten nicht gespeichert werden: \(error.localizedDescription)")
         }
     }
 

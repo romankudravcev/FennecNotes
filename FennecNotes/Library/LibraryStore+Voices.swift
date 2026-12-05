@@ -18,7 +18,7 @@ extension LibraryStore {
         do {
             try FileIO.write(try JSONEncoder.pretty.encode(list), to: voicesURL)
         } catch {
-            lastError = "Stimmprofile konnten nicht gespeichert werden: \(error.localizedDescription)"
+            lastError = String(localized: "Stimmprofile konnten nicht gespeichert werden: \(error.localizedDescription)")
         }
     }
 

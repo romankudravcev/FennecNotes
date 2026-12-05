@@ -17,11 +17,11 @@ struct OnboardingView: View {
 
         var eyebrow: String {
             switch self {
-            case .welcome: return "Willkommen"
-            case .how: return "So funktioniert’s"
-            case .privacy: return "Privatsphäre"
-            case .models: return "Sprachmodelle"
-            case .start: return "Los geht’s"
+            case .welcome: return String(localized: "Willkommen")
+            case .how: return String(localized: "So funktioniert’s")
+            case .privacy: return String(localized: "Privatsphäre")
+            case .models: return String(localized: "Sprachmodelle")
+            case .start: return String(localized: "Los geht’s")
             }
         }
     }
@@ -129,7 +129,7 @@ struct OnboardingView: View {
                     .buttonStyle(TourButtonStyle(prominent: false))
                 // No default action here: consent is a deliberate click, not Return pressed
                 // to get through the tour.
-                Button(models.state == .missing ? "Herunterladen" : "Erneut versuchen") {
+                Button(models.state == .missing ? LocalizedStringKey("Herunterladen") : LocalizedStringKey("Erneut versuchen")) {
                     models.consentAndDownload()
                 }
                 .buttonStyle(TourButtonStyle(prominent: true))
@@ -152,8 +152,8 @@ struct OnboardingView: View {
 /// Eyebrow, title and lead text at the top of every page.
 private struct PageHeader: View {
     let eyebrow: String
-    let title: String
-    var lead: String?
+    let title: LocalizedStringKey
+    var lead: LocalizedStringKey?
     @Environment(\.theme) private var theme
 
     var body: some View {
@@ -177,8 +177,8 @@ private struct PageHeader: View {
 /// Icon, title and a line or two of text.
 private struct FeatureRow: View {
     let symbol: String
-    let title: String
-    let text: String
+    let title: LocalizedStringKey
+    let text: LocalizedStringKey
     @Environment(\.theme) private var theme
 
     var body: some View {
@@ -205,7 +205,7 @@ private struct WelcomePage: View {
     let jump: (OnboardingView.Page) -> Void
     @Environment(\.theme) private var theme
 
-    private let chapters: [(OnboardingView.Page, String)] = [
+    private let chapters: [(OnboardingView.Page, LocalizedStringKey)] = [
         (.how, "Wie FennecNotes deine Meetings mitschreibt"),
         (.privacy, "Warum alles auf deinem Mac bleibt"),
         (.models, "Ein einmaliger Download, und was dabei passiert"),
@@ -416,7 +416,7 @@ private struct StartPage: View {
 
 private struct KeyHint: View {
     let keys: String
-    let label: String
+    let label: LocalizedStringKey
     @Environment(\.theme) private var theme
 
     var body: some View {
@@ -532,7 +532,7 @@ private struct HowHero: View {
     @Environment(\.theme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private let steps = [("waveform", "Aufnehmen"), ("text.bubble", "Mitlesen"), ("sparkles", "Zusammenfassen")]
+    private let steps: [(String, LocalizedStringKey)] = [("waveform", "Aufnehmen"), ("text.bubble", "Mitlesen"), ("sparkles", "Zusammenfassen")]
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1.6)) { context in
@@ -583,7 +583,7 @@ private struct PrivacyHero: View {
                 .shadow(color: .black.opacity(theme.isDark ? 0.3 : 0.1), radius: 20, y: 10)
             VStack(spacing: 8) {
                 HStack(spacing: 6) {
-                    ForEach(["Audio", "Transkript", "Notizen"], id: \.self) { item in
+                    ForEach([String(localized: "Audio"), String(localized: "Transkript"), String(localized: "Notizen")], id: \.self) { item in
                         HStack(spacing: 4) {
                             Image(systemName: "checkmark").font(.system(size: 9, weight: .bold))
                             Text(item).font(.inter(12, .medium))

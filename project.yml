@@ -5,6 +5,8 @@ options:
   deploymentTarget:
     macOS: "26.0"
   createIntermediateGroups: true
+  # German is the source language of the String Catalogs; English is the translation.
+  developmentLanguage: de
 
 packages:
   # FluidAudio 0.18.5 without text-to-speech, see Packages/FluidAudioKit/Package.swift.
@@ -29,6 +31,7 @@ targets:
       path: FennecNotes/Info.plist
       properties:
         CFBundleDisplayName: FennecNotes
+        CFBundleLocalizations: [de, en]
         # Taken from MARKETING_VERSION / CURRENT_PROJECT_VERSION below; otherwise XcodeGen writes a fixed 1.0 (1).
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
@@ -63,3 +66,5 @@ targets:
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: F2ZBFKD39L
         ARCHS: arm64
+        LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+        SWIFT_EMIT_LOC_STRINGS: YES

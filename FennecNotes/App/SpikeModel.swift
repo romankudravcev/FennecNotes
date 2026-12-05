@@ -7,8 +7,8 @@ enum RecordingSource: Equatable {
 
     var label: String {
         switch self {
-        case .micOnly: return "Nur Mikrofon"
-        case .app(let app): return "\(app.displayName) + Mikrofon"
+        case .micOnly: return String(localized: "Nur Mikrofon")
+        case .app(let app): return String(localized: "\(app.displayName) + Mikrofon")
         }
     }
 }

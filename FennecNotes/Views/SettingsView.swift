@@ -91,7 +91,7 @@ private struct RecordingSettings: View {
                             Image(systemName: "person.wave.2")
                             Text(voice.name)
                             Spacer()
-                            Text(voice.samples == 1 ? "aus 1 Meeting" : "aus \(voice.samples) Meetings").foregroundStyle(.secondary)
+                            (voice.samples == 1 ? Text("aus 1 Meeting") : Text("aus \(voice.samples) Meetings")).foregroundStyle(.secondary)
                             Button(role: .destructive) { library.deleteVoice(voice) } label: { Image(systemName: "trash") }
                                 .buttonStyle(.borderless)
                                 .help("Stimme von \(voice.name) vergessen")
@@ -194,8 +194,8 @@ private struct StorageSettings: View {
         panel.canChooseFiles = false
         panel.canCreateDirectories = true
         panel.directoryURL = location.url.deletingLastPathComponent()
-        panel.prompt = "Hier speichern"
-        panel.message = "Wähle den Ordner für deine Bibliothek. Ist er nicht „\(SyncLocations.folderName)“, legt FennecNotes darin einen an."
+        panel.prompt = String(localized: "Hier speichern")
+        panel.message = String(localized: "Wähle den Ordner für deine Bibliothek. Ist er nicht „\(SyncLocations.folderName)“, legt FennecNotes darin einen an.")
         guard panel.runModal() == .OK, let picked = panel.url else { return }
         let target = picked.lastPathComponent == SyncLocations.folderName
             ? picked : picked.appending(path: SyncLocations.folderName, directoryHint: .isDirectory)
@@ -207,8 +207,8 @@ private struct StorageSettings: View {
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.canCreateDirectories = true
-        panel.prompt = "Ordner wählen"
-        panel.message = "Wähle einen Ordner, den dein Sync-Dienst synchronisiert, z. B. in Nextcloud oder Syncthing."
+        panel.prompt = String(localized: "Ordner wählen")
+        panel.message = String(localized: "Wähle einen Ordner, den dein Sync-Dienst synchronisiert, z. B. in Nextcloud oder Syncthing.")
         if panel.runModal() == .OK, let url = panel.url {
             pending = SyncLocations.describe(url)
         }
@@ -266,7 +266,7 @@ private struct AppearanceSettings: View {
                     Text("Eigene Themes").font(.headline)
                     Spacer()
                     Button("Neues Theme") {
-                        editing = CustomThemeSpec(id: "custom-\(UUID().uuidString.prefix(8).lowercased())", name: "Mein Theme", base: "graphite", accent: "#4FD1C5")
+                        editing = CustomThemeSpec(id: "custom-\(UUID().uuidString.prefix(8).lowercased())", name: String(localized: "Mein Theme"), base: "graphite", accent: "#4FD1C5")
                     }
                 }
                 if themes.custom.isEmpty {
@@ -308,7 +308,7 @@ private struct ThemeCard: View {
             VStack(alignment: .leading, spacing: 8) {
                 ThemePreview(theme: theme).frame(height: 84)
                 HStack {
-                    Text(theme.name.replacingOccurrences(of: " (dunkel)", with: "")).fontWeight(.semibold).lineLimit(1)
+                    Text(localizedDynamic(theme.name.replacingOccurrences(of: " (dunkel)", with: ""))).fontWeight(.semibold).lineLimit(1)
                     Spacer()
                     if selected { Image(systemName: "checkmark.circle.fill").foregroundStyle(theme.accentText) }
                 }
@@ -395,7 +395,7 @@ private struct CustomThemeEditor: View {
                     }
                     LabeledContent("Kontrast") {
                         let ratio = contrastRatio(preview.hex["accent-text"] ?? "#000", preview.hex["bg-app"] ?? "#fff")
-                        Label(String(format: "%.1f : 1 %@", ratio, ratio >= 4.5 ? "gut lesbar" : "zu schwach"),
+                        Label(String(format: "%.1f : 1 %@", ratio, ratio >= 4.5 ? String(localized: "gut lesbar") : String(localized: "zu schwach")),
                               systemImage: ratio >= 4.5 ? "checkmark.circle" : "exclamationmark.triangle")
                     }
                 }
@@ -479,12 +479,12 @@ private struct TemplateSettings: View {
     }
 
     private func ruleSummary(_ t: NoteTemplate) -> String {
-        if !t.folders.isEmpty { return "Ordner: " + t.folders.joined(separator: ", ") }
-        return t.id == NoteTemplate.defaultID ? "Alle übrigen Meetings" : "Kein Ordner zugewiesen"
+        if !t.folders.isEmpty { return String(localized: "Ordner: \(t.folders.joined(separator: ", "))") }
+        return t.id == NoteTemplate.defaultID ? String(localized: "Alle übrigen Meetings") : String(localized: "Kein Ordner zugewiesen")
     }
 
     private func addTemplate() {
-        let t = NoteTemplate(id: "t-\(UUID().uuidString.prefix(8).lowercased())", name: "Neue Vorlage",
+        let t = NoteTemplate(id: "t-\(UUID().uuidString.prefix(8).lowercased())", name: String(localized: "Neue Vorlage"),
                              blocks: [.init(kind: .heading), .init(kind: .summary), .init(kind: .actionItems), .init(kind: .myNotes)])
         library.saveTemplate(t)
         selectedID = t.id
@@ -493,7 +493,7 @@ private struct TemplateSettings: View {
     private func duplicate() {
         guard var copy = selected else { return }
         copy.id = "t-\(UUID().uuidString.prefix(8).lowercased())"
-        copy.name += " (Kopie)"
+        copy.name += String(localized: " (Kopie)")
         copy.folders = []
         copy.blocks = copy.blocks.map { NoteTemplate.Block(kind: $0.kind, text: $0.text) }
         library.saveTemplate(copy)
@@ -529,9 +529,9 @@ private struct TemplateEditor: View {
                     folderMenu
                 }
             } footer: {
-                Text(template.id == NoteTemplate.defaultID
-                     ? "Die Standardvorlage gilt für alle Meetings, für deren Ordner keine andere Vorlage gewählt ist."
-                     : "Neue Meetings in diesen Ordnern (und ihren Unterordnern) bekommen diese Vorlage.")
+                template.id == NoteTemplate.defaultID
+                    ? Text("Die Standardvorlage gilt für alle Meetings, für deren Ordner keine andere Vorlage gewählt ist.")
+                    : Text("Neue Meetings in diesen Ordnern (und ihren Unterordnern) bekommen diese Vorlage.")
             }
 
             Section {
@@ -565,7 +565,7 @@ private struct TemplateEditor: View {
                 HStack(alignment: .firstTextBaseline) {
                     Text("Bausteine mit „automatisch“ füllt FennecNotes nach dem Meeting aus dem Transkript. In Texten werden {title} und {date} ersetzt.")
                     Spacer(minLength: 12)
-                    Text(saved ? "Gespeichert" : "Wird gespeichert …").foregroundStyle(.tertiary).fixedSize()
+                    (saved ? Text("Gespeichert") : Text("Wird gespeichert …")).foregroundStyle(.tertiary).fixedSize()
                 }
             }
         }
@@ -610,7 +610,7 @@ private struct TemplateEditor: View {
                 }
             }
         } label: {
-            Text(template.folders.isEmpty ? "Keine Ordner" : template.folders.map { $0.replacingOccurrences(of: "/", with: " › ") }.joined(separator: ", "))
+            Text(template.folders.isEmpty ? String(localized: "Keine Ordner") : template.folders.map { $0.replacingOccurrences(of: "/", with: " › ") }.joined(separator: ", "))
                 .lineLimit(1)
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -654,7 +654,7 @@ private struct BlockRow: View {
                 .opacity(hovering ? 1 : 0.35)
             }
             if block.kind == .heading || block.kind == .text {
-                TextField(block.kind == .heading ? "{title} · {date}" : "Markdown, z. B. ## Agenda", text: $block.text, axis: .vertical)
+                TextField(block.kind == .heading ? "{title} · {date}" : String(localized: "Markdown, z. B. ## Agenda"), text: $block.text, axis: .vertical)
                     .font(.system(.body, design: .monospaced))
                     .lineLimit(1...6)
                     .textFieldStyle(.roundedBorder)

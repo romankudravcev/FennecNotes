@@ -1,0 +1,96 @@
+{
+  "sourceLanguage" : "de",
+  "strings" : {
+    "NSAudioCaptureUsageDescription" : {
+      "comment" : "Privacy - NSAudioCaptureUsageDescription",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FennecNotes nimmt den Ton von Teams und Slack auf, um Meetings lokal zu transkribieren."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FennecNotes records the audio from Teams and Slack to transcribe meetings locally."
+          }
+        }
+      }
+    },
+    "NSCalendarsFullAccessUsageDescription" : {
+      "comment" : "Privacy - NSCalendarsFullAccessUsageDescription",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FennecNotes liest den laufenden Termin, um Meetings zu benennen und Teilnehmende einzutragen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FennecNotes reads the current event to name meetings and add participants."
+          }
+        }
+      }
+    },
+    "NSDesktopFolderUsageDescription" : {
+      "comment" : "Privacy - NSDesktopFolderUsageDescription",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FennecNotes speichert die Bibliothek in dem Ordner, den du auswählst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FennecNotes stores the library in the folder you choose."
+          }
+        }
+      }
+    },
+    "NSDocumentsFolderUsageDescription" : {
+      "comment" : "Privacy - NSDocumentsFolderUsageDescription",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FennecNotes speichert die Bibliothek in dem Ordner, den du auswählst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FennecNotes stores the library in the folder you choose."
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription" : {
+      "comment" : "Privacy - NSMicrophoneUsageDescription",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FennecNotes nimmt deine Stimme auf, um Meetings lokal zu transkribieren."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FennecNotes records your voice to transcribe meetings locally."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

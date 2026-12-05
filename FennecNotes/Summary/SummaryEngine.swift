@@ -48,8 +48,8 @@ final class AppleSummaryEngine {
 
     static var availabilityDescription: String {
         let availability = SystemLanguageModel.default.availability
-        if case .available = availability { return "verfügbar" }
-        return "nicht verfügbar (\(availability))"
+        if case .available = availability { return String(localized: "verfügbar") }
+        return String(localized: "nicht verfügbar (\(String(describing: availability)))")
     }
 
     static var isAvailable: Bool {
@@ -65,7 +65,7 @@ final class AppleSummaryEngine {
         if chunks.count > 1 {
             var partials: [String] = []
             for (index, chunk) in chunks.enumerated() {
-                progress("Fasse Abschnitt \(index + 1)/\(chunks.count) zusammen …")
+                progress(String(localized: "Fasse Abschnitt \(index + 1)/\(chunks.count) zusammen …"))
                 let session = LanguageModelSession(instructions: language.chunkInstructions)
                 let response = try await session.respond(to: chunk)
                 partials.append(response.content)
@@ -73,7 +73,7 @@ final class AppleSummaryEngine {
             material = partials.enumerated().map { "Teil \($0.offset + 1):\n\($0.element)" }.joined(separator: "\n\n")
         }
 
-        progress("Erstelle Zusammenfassung …")
+        progress(String(localized: "Erstelle Zusammenfassung …"))
         let session = LanguageModelSession(instructions: language.summaryInstructions)
         var prompt = "Transkript:\n\(material)"
         if !notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {

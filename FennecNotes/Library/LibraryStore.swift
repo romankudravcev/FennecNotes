@@ -6,10 +6,10 @@ enum AudioRetention: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var label: String {
         switch self {
-        case .immediately: return "Direkt löschen"
-        case .days7: return "Nach 7 Tagen"
-        case .days30: return "Nach 30 Tagen"
-        case .forever: return "Für immer behalten"
+        case .immediately: return String(localized: "Direkt löschen")
+        case .days7: return String(localized: "Nach 7 Tagen")
+        case .days30: return String(localized: "Nach 30 Tagen")
+        case .forever: return String(localized: "Für immer behalten")
         }
     }
     var days: Int? {
@@ -59,7 +59,7 @@ final class LibraryStore: ObservableObject {
         do {
             try prepare(url)
         } catch {
-            lastError = "Bibliothek konnte nicht geöffnet werden: \(error.localizedDescription)"
+            lastError = String(localized: "Bibliothek konnte nicht geöffnet werden: \(error.localizedDescription)")
         }
         reload()
         watcher = FileWatcher { [weak self] _ in
@@ -81,7 +81,7 @@ final class LibraryStore: ObservableObject {
             }
             open(newURL)
         } catch {
-            lastError = "Speicherort konnte nicht geändert werden: \(error.localizedDescription)"
+            lastError = String(localized: "Speicherort konnte nicht geändert werden: \(error.localizedDescription)")
         }
     }
 

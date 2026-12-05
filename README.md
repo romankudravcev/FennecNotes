@@ -27,6 +27,7 @@ Schema **FennecNotes**, **⌘R**. Unter *Signing & Capabilities* dein Team eintr
 - **Aufnahme:** Knopf oben rechts oder automatisch, sobald Teams/Slack das Mikro nutzt (Countdown, dann Start). Neue Meetings landen im ausgewählten Ordner, mit der Vorlage, die diesem Ordner zugeordnet ist.
 - **Einstellungen (⌘,):** Aufnahme, Speicherort & Sync, Darstellung (Themes, Farbverlauf mit Körnung), Vorlagen.
 - **Fenster › Diagnose:** das alte Test-Fenster aus Phase 0 (Audio-Prozesse, Pegel, Log).
+- **Sprache der Oberfläche:** Deutsch oder Englisch, nach der Systemsprache. Nur für FennecNotes umstellen: *Systemeinstellungen › Allgemein › Sprache & Region › Apps*. Die Sprache der Meetings (Transkript, Zusammenfassung) ist davon unabhängig. Das Diagnose-Fenster bleibt deutsch.
 
 ## Synchronisation
 
@@ -75,7 +76,8 @@ FennecNotes/
   Theme/          Themes aus den Design-Tokens (Resources/tokens.json)
   Editor/         Markdown-Editor (CodeMirror 6 im WKWebView)
   Views/          Oberfläche
-  Resources/      tokens.json, Editor/editor.html + editor.js (gebündelt)
+  Resources/      tokens.json, Editor/editor.html + editor.js (gebündelt),
+                  Localizable.xcstrings + InfoPlist.xcstrings (Deutsch als Ausgangssprache, Englisch)
 EditorSource/     Quellcode des Editors
 Packages/FluidAudioKit/  FluidAudio 0.18.5 ohne Sprachausgabe (Trait „TTS“ aus, wegen GPL-Daten)
 ```
@@ -85,6 +87,8 @@ Editor neu bauen (nach Änderungen an `EditorSource/editor.js`):
 ```bash
 cd EditorSource && npm install && npm run build
 ```
+
+Neue Texte schreibst du deutsch in den Code (`Text("…")`, `String(localized: "…")`); Xcode trägt sie beim Bauen in `Localizable.xcstrings` ein, dort fehlt dann die englische Übersetzung. Texte des Editors setzt `MarkdownEditor.swift` als `window.fennecText`.
 
 ## Noch offen
 

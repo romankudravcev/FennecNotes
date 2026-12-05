@@ -25,7 +25,7 @@ final class MicRecorder {
         }
 
         let format = input.outputFormat(forBus: 0)
-        guard format.sampleRate > 0 else { throw CoreAudioError.message("Kein Mikrofon gefunden") }
+        guard format.sampleRate > 0 else { throw CoreAudioError.message(String(localized: "Kein Mikrofon gefunden")) }
 
         let file = try AVAudioFile(forWriting: fileURL,
                                    settings: format.settings,

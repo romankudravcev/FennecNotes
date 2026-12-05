@@ -56,7 +56,7 @@ struct OverlayView: View {
         let text: String
         switch state {
         case let .processing(step): text = step
-        case .finished: text = "Fertig · klicken zum Öffnen"
+        case .finished: text = String(localized: "Fertig · klicken zum Öffnen")
         default: text = ""
         }
         return Text(text)
@@ -157,7 +157,7 @@ private struct MiniStatus: View {
         }
         .buttonStyle(.plain)
         .animation(.smooth(duration: 0.35), value: done)
-        .help(done ? "Meeting öffnen" : "Wird ausgewertet – klicken zum Öffnen")
+        .help(done ? LocalizedStringKey("Meeting öffnen") : "Wird ausgewertet – klicken zum Öffnen")
     }
 
     @ViewBuilder
@@ -182,17 +182,16 @@ private struct MiniStatus: View {
         }
     }
 
-    /// Reads "Transkribiere Mikrofon: 3/20" style steps into overall progress.
-    /// The mic track is the first half of transcribing, the meeting sound the second.
+    /// Reads "Transkribiere Mikrofon: 3/20" style steps (in the app's language) into overall progress:
+    /// the only step that ends in ": n/m". The mic track is the first half of transcribing, the meeting sound the second.
     static func progress(from step: String) -> Double? {
-        guard step.hasPrefix("Transkribiere"),
-              let slash = step.lastIndex(of: "/"),
-              let colon = step.lastIndex(of: ":") else { return nil }
-        let done = Double(step[step.index(after: colon)..<slash].trimmingCharacters(in: .whitespaces)) ?? 0
-        let total = Double(step[step.index(after: slash)...].trimmingCharacters(in: .whitespaces)) ?? 0
-        guard total > 0 else { return nil }
+        guard let slash = step.lastIndex(of: "/"),
+              let colon = step.lastIndex(of: ":"), colon < slash,
+              let done = Double(step[step.index(after: colon)..<slash].trimmingCharacters(in: .whitespaces)),
+              let total = Double(step[step.index(after: slash)...].trimmingCharacters(in: .whitespaces)),
+              total > 0 else { return nil }
         let part = min(1, done / total)
-        return step.contains("Mikrofon") ? 0.05 + 0.45 * part : 0.5 + 0.45 * part
+        return step.contains(String(localized: "Mikrofon")) ? 0.05 + 0.45 * part : 0.5 + 0.45 * part
     }
 }
 
@@ -310,7 +309,7 @@ private struct ExpandedContent: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 10) {
                 PulsingDot(color: theme.record)
-                Text(recording.meeting?.info.title ?? "Aufnahme").font(.inter(14, .semibold)).lineLimit(1)
+                Text(recording.meeting?.info.title ?? String(localized: "Aufnahme")).font(.inter(14, .semibold)).lineLimit(1)
                 Spacer(minLength: 8)
                 Waveform(levels: recording.levels, color: hud("hud-accent-text"), idle: hud("hud-dim"))
                     .frame(width: 34, height: 18)
@@ -372,7 +371,7 @@ private struct ExpandedContent: View {
         switch recording.meeting?.info.source {
         case "teams": return "Microsoft Teams"
         case "slack": return "Slack Huddle"
-        default: return "Mikrofon"
+        default: return String(localized: "Mikrofon")
         }
     }
 
@@ -612,7 +611,7 @@ private struct QuickNoteField: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
-            Text(saved.map { "Gespeichert: \($0)" } ?? "Schnelle Notiz, wird mit Zeitstempel eingefügt")
+            Text(saved.map { String(localized: "Gespeichert: \($0)") } ?? String(localized: "Schnelle Notiz, wird mit Zeitstempel eingefügt"))
                 .font(.inter(12))
                 .foregroundStyle(saved == nil ? theme.color("hud-muted") : theme.color("hud-accent-text"))
                 .lineLimit(1)

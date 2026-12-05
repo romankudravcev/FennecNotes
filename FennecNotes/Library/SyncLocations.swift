@@ -87,14 +87,14 @@ enum SyncLocations {
     static func detect() -> [LibraryLocation] {
         let fm = FileManager.default
         let home = realHome
-        var result = [LibraryLocation(kind: .local, name: "Nur auf diesem Mac", detail: "Keine Synchronisation", url: localDefault)]
+        var result = [LibraryLocation(kind: .local, name: String(localized: "Nur auf diesem Mac"), detail: String(localized: "Keine Synchronisation"), url: localDefault)]
 
         if isSandboxed {
             let iCloud = home.appending(path: "Library/Mobile Documents/com~apple~CloudDocs", directoryHint: .isDirectory)
             result.append(LibraryLocation(kind: .iCloud, name: "iCloud Drive", detail: "iCloud Drive › \(folderName)",
                                           url: iCloud.appending(path: folderName, directoryHint: .isDirectory), needsPick: true))
-            result.append(LibraryLocation(kind: .cloudStorage, name: "Google Drive, OneDrive, Dropbox …",
-                                          detail: "Ordner im jeweiligen Laufwerk wählen",
+            result.append(LibraryLocation(kind: .cloudStorage, name: String(localized: "Google Drive, OneDrive, Dropbox …"),
+                                          detail: String(localized: "Ordner im jeweiligen Laufwerk wählen"),
                                           url: home.appending(path: "Library/CloudStorage/\(folderName)", directoryHint: .isDirectory),
                                           needsPick: true))
             if !result.contains(where: { $0.url.standardizedFileURL == current.standardizedFileURL }) {
@@ -144,7 +144,7 @@ enum SyncLocations {
 
     static func describe(_ url: URL) -> LibraryLocation {
         if url.standardizedFileURL == localDefault.standardizedFileURL {
-            return LibraryLocation(kind: .local, name: "Nur auf diesem Mac", detail: "Keine Synchronisation", url: url)
+            return LibraryLocation(kind: .local, name: String(localized: "Nur auf diesem Mac"), detail: String(localized: "Keine Synchronisation"), url: url)
         }
         let path = url.path
         if path.contains("/Library/Mobile Documents/com~apple~CloudDocs") {
@@ -156,7 +156,7 @@ enum SyncLocations {
             return LibraryLocation(kind: .googleDrive, name: "Google Drive", detail: url.lastPathComponent, url: url)
         }
         if path.contains("/Library/CloudStorage/") {
-            return LibraryLocation(kind: .cloudStorage, name: "Cloud-Laufwerk", detail: url.lastPathComponent, url: url)
+            return LibraryLocation(kind: .cloudStorage, name: String(localized: "Cloud-Laufwerk"), detail: url.lastPathComponent, url: url)
         }
         if !isSandboxed, let match = detect().first(where: { $0.url.standardizedFileURL == url.standardizedFileURL }) {
             return match

@@ -64,7 +64,7 @@ final class ModelSetup: ObservableObject {
 /// same files.
 actor ModelPrefetch {
     static let shared = ModelPrefetch()
-    static let connecting = "Verbinde mit Hugging Face …"
+    static let connecting = String(localized: "Verbinde mit Hugging Face …")
 
     private var running: Task<Void, Error>?
 
@@ -74,10 +74,10 @@ actor ModelPrefetch {
         if let running { return try await running.value }
         let task = Task {
             try await AsrModels.download(
-                progressHandler: Self.report(to: progress, from: 0, to: 0.85, what: "Spracherkennung"))
+                progressHandler: Self.report(to: progress, from: 0, to: 0.85, what: String(localized: "Spracherkennung")))
             // Loads once to download and compile; the recording loads them again from disk.
             _ = try await OfflineDiarizerModels.load(
-                progressHandler: Self.report(to: progress, from: 0.85, to: 1, what: "Sprechererkennung"))
+                progressHandler: Self.report(to: progress, from: 0.85, to: 1, what: String(localized: "Sprechererkennung")))
         }
         running = task
         defer { running = nil }
@@ -96,9 +96,9 @@ actor ModelPrefetch {
             if case .listing = update.phase {
                 step = connecting
             } else if case .compiling = update.phase {
-                step = "Bereite die \(what) für deinen Mac vor …"
+                step = String(localized: "Bereite die \(what) für deinen Mac vor …")
             } else {
-                step = "Lade die \(what) …"
+                step = String(localized: "Lade die \(what) …")
             }
             let fraction = min(max(update.fractionCompleted, 0), 1)
             progress(start + (end - start) * fraction, step)

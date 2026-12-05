@@ -134,7 +134,7 @@ final class AppState: ObservableObject {
 
     func newNote() {
         do {
-            let ref = try library.createMeeting(title: "Neue Notiz", source: "manual", in: sidebarSelection?.folderURL)
+            let ref = try library.createMeeting(title: String(localized: "Neue Notiz"), source: "manual", in: sidebarSelection?.folderURL)
             open(ref, newTab: true)
         } catch {
             library.lastError = error.localizedDescription

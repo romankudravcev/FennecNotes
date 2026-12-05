@@ -26,18 +26,18 @@ actor ModelDownloadConsent {
         let granted = await task.value
         asking = nil
         guard granted else {
-            throw CoreAudioError.message("Ohne die Sprachmodelle ist keine Transkription möglich. Den Download kannst du bei der nächsten Aufnahme oder unter Einstellungen › Aufnahme erlauben.")
+            throw CoreAudioError.message(String(localized: "Ohne die Sprachmodelle ist keine Transkription möglich. Den Download kannst du bei der nächsten Aufnahme oder unter Einstellungen › Aufnahme erlauben."))
         }
         UserDefaults.standard.set(true, forKey: Self.defaultsKey)
     }
 
     /// What the user is told about the transfer to the USA, here and in the welcome tour.
-    static let transferNotice = """
+    static let transferNotice = String(localized: """
         Hugging Face, Inc. sitzt in den USA und erhält beim Download deine IP-Adresse. Für die USA besteht \
         in diesem Fall kein Angemessenheitsbeschluss der EU: US-Behörden könnten auf die Daten zugreifen, \
         ohne dass dir dieselben Rechtsbehelfe wie in der EU zustehen.
-        """
-    static let consentNotice = "Mit „Herunterladen“ willigst du in diese Übermittlung ein. Du kannst die Einwilligung unter Einstellungen › Aufnahme widerrufen."
+        """)
+    static let consentNotice = String(localized: "Mit „Herunterladen“ willigst du in diese Übermittlung ein. Du kannst die Einwilligung unter Einstellungen › Aufnahme widerrufen.")
 
     /// Stores the consent given by pressing „Herunterladen“ in the welcome tour.
     static func grant() {
@@ -46,17 +46,17 @@ actor ModelDownloadConsent {
 
     @MainActor private static func ask() -> Bool {
         let alert = NSAlert()
-        alert.messageText = "Sprachmodelle herunterladen?"
-        alert.informativeText = """
+        alert.messageText = String(localized: "Sprachmodelle herunterladen?")
+        alert.informativeText = String(localized: """
             Für Transkription und Sprechererkennung lädt FennecNotes einmalig Sprachmodelle (mehrere hundert MB) \
             von Hugging Face herunter. Inhalte aus der App werden dabei nicht gesendet.
 
             \(transferNotice)
 
             \(consentNotice) Mehr unter Hilfe › Datenschutzerklärung.
-            """
-        alert.addButton(withTitle: "Herunterladen")
-        alert.addButton(withTitle: "Nicht jetzt")
+            """)
+        alert.addButton(withTitle: String(localized: "Herunterladen"))
+        alert.addButton(withTitle: String(localized: "Nicht jetzt"))
         NSApp.activate()
         return alert.runModal() == .alertFirstButtonReturn
     }

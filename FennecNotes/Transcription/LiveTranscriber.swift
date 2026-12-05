@@ -155,7 +155,7 @@ final class LiveTrack {
             let result = try await manager.transcribe(padded, decoderState: &state)
             return result.text.trimmingCharacters(in: .whitespacesAndNewlines)
         } catch {
-            onError?("Live-Transkription (\(source == .mic ? "Mikrofon" : "Meeting")): \(error.localizedDescription)")
+            onError?(String(localized: "Live-Transkription (\(source == .mic ? String(localized: "Mikrofon") : "Meeting")): \(error.localizedDescription)"))
             return nil
         }
     }

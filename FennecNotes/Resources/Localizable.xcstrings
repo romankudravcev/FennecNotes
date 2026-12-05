@@ -1,0 +1,3803 @@
+{
+  "sourceLanguage" : "de",
+  "strings" : {
+    "\n| Spalte | Spalte |\n| --- | --- |\n|  |  |\n" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\n| Column | Column |\n| --- | --- |\n|  |  |\n"
+          }
+        }
+      }
+    },
+    " (Kopie)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " (copy)"
+          }
+        }
+      }
+    },
+    "## Blocker\n- " : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "## Blockers\n- "
+          }
+        }
+      }
+    },
+    "## Kapazität\n| Person | Fokus | Tage |\n| --- | --- | --- |\n|  |  |  |" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "## Capacity\n| Person | Focus | Days |\n| --- | --- | --- |\n|  |  |  |"
+          }
+        }
+      }
+    },
+    "## Was lief gut\n- \n\n## Was lief nicht gut\n- " : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "## What went well\n- \n\n## What didn't go well\n- "
+          }
+        }
+      }
+    },
+    "%@ + Mikrofon" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ + microphone"
+          }
+        }
+      }
+    },
+    "%@ gespeichert" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ saved"
+          }
+        }
+      }
+    },
+    "%@ ist %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is %@"
+          }
+        }
+      }
+    },
+    "%@-Meeting %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ meeting %@"
+          }
+        }
+      }
+    },
+    "%@-Meeting erkannt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ meeting detected"
+          }
+        }
+      }
+    },
+    "%lld Min" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min"
+          }
+        }
+      }
+    },
+    "%lld Personen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld people"
+          }
+        }
+      }
+    },
+    "%lld T." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld d"
+          }
+        }
+      }
+    },
+    "1 Person" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 person"
+          }
+        }
+      }
+    },
+    "10 Sekunden" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10 seconds"
+          }
+        }
+      }
+    },
+    "3 Sekunden" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 seconds"
+          }
+        }
+      }
+    },
+    "5 Sekunden" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5 seconds"
+          }
+        }
+      }
+    },
+    "ASR-Modell nicht geladen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speech recognition model not loaded"
+          }
+        }
+      }
+    },
+    "Ab %@ abspielen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play from %@"
+          }
+        }
+      }
+    },
+    "Abbrechen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        }
+      }
+    },
+    "Aktiv" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active"
+          }
+        }
+      }
+    },
+    "Aktueller Ordner" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current folder"
+          }
+        }
+      }
+    },
+    "Akzentfarbe" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accent colour"
+          }
+        }
+      }
+    },
+    "Alle Meetings" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All meetings"
+          }
+        }
+      }
+    },
+    "Alle Ordner zuklappen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collapse all folders"
+          }
+        }
+      }
+    },
+    "Alle Stimmen vergessen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forget all voices"
+          }
+        }
+      }
+    },
+    "Alle übrigen Meetings" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All other meetings"
+          }
+        }
+      }
+    },
+    "Alles wird lokal berechnet" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everything is processed locally"
+          }
+        }
+      }
+    },
+    "Andere Tabs schließen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close other tabs"
+          }
+        }
+      }
+    },
+    "Anderer Ordner … (Nextcloud, Syncthing, NAS)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other folder … (Nextcloud, Syncthing, NAS)"
+          }
+        }
+      }
+    },
+    "Anlegen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create"
+          }
+        }
+      }
+    },
+    "Ansicht" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View"
+          }
+        }
+      }
+    },
+    "Apple Intelligence fasst das Meeting zusammen: Überblick, Entscheidungen, Aufgaben und offene Fragen, direkt neben deinen Notizen in Markdown." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence sums up the meeting: overview, decisions, action items and open questions, right next to your notes in Markdown."
+          }
+        }
+      }
+    },
+    "Apple Intelligence ist %@. Es wurde keine Zusammenfassung erstellt." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence is %@. No summary was written."
+          }
+        }
+      }
+    },
+    "Audio" : {},
+    "Audio aufbewahren" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep audio"
+          }
+        }
+      }
+    },
+    "Audio dauerhaft behalten" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep audio permanently"
+          }
+        }
+      }
+    },
+    "Audio mitsynchronisieren" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sync audio too"
+          }
+        }
+      }
+    },
+    "Audio wird behalten" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audio is kept"
+          }
+        }
+      }
+    },
+    "Audio wird in %lld Tagen gelöscht" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audio will be deleted in %lld days"
+          }
+        }
+      }
+    },
+    "Audio wurde gemäß Einstellung gelöscht." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audio was deleted as set in Settings."
+          }
+        }
+      }
+    },
+    "Aufbau der Notizen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note layout"
+          }
+        }
+      }
+    },
+    "Aufgaben" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Action items"
+          }
+        }
+      }
+    },
+    "Aufgaben als Checkliste" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Action items as a checklist"
+          }
+        }
+      }
+    },
+    "Aufklappen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expand"
+          }
+        }
+      }
+    },
+    "Aufnahme" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recording"
+          }
+        }
+      }
+    },
+    "Aufnahme fehlgeschlagen: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recording failed: %@"
+          }
+        }
+      }
+    },
+    "Aufnahme starten" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start recording"
+          }
+        }
+      }
+    },
+    "Aufnahme starten · %@ (⇧⌘R)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start recording · %@ (⇧⌘R)"
+          }
+        }
+      }
+    },
+    "Aufnahme startet automatisch" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recording starts automatically"
+          }
+        }
+      }
+    },
+    "Aufnahme startet in %lld s" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recording starts in %lld s"
+          }
+        }
+      }
+    },
+    "Aufnahme stoppen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop recording"
+          }
+        }
+      }
+    },
+    "Aufnahme stoppen (⌘.)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop recording (⌘.)"
+          }
+        }
+      }
+    },
+    "Aufnahmen werden nicht mitsynchronisiert und nach 7 Tagen gelöscht. Beides lässt sich in den Einstellungen ändern." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recordings aren't synced and are deleted after 7 days. You can change both in Settings."
+          }
+        }
+      }
+    },
+    "Aufnahmen, Transkripte und Notizen gehen an niemanden, auch nicht an den Entwickler." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recordings, transcripts and notes go to no one, not even the developer."
+          }
+        }
+      }
+    },
+    "Aufnehmen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record"
+          }
+        }
+      }
+    },
+    "Aufnehmen, mitlesen, zusammenfassen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record, follow along, summarize"
+          }
+        }
+      }
+    },
+    "Aus: Aufnahmen bleiben nur auf diesem Mac, synchronisiert werden Notizen, Transkripte und Zusammenfassungen. Stimmprofile werden nie synchronisiert." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off: recordings stay on this Mac only; notes, transcripts and summaries are synced. Voice profiles are never synced."
+          }
+        }
+      }
+    },
+    "Automatisch aufnehmen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record automatically"
+          }
+        }
+      }
+    },
+    "Automatisch für" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatically for"
+          }
+        }
+      }
+    },
+    "Basis" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Base"
+          }
+        }
+      }
+    },
+    "Baustein hinzufügen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add block"
+          }
+        }
+      }
+    },
+    "Bausteine mit „automatisch“ füllt FennecNotes nach dem Meeting aus dem Transkript. In Texten werden {title} und {date} ersetzt." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FennecNotes fills blocks marked “automatic” from the transcript after the meeting. In texts, {title} and {date} are replaced."
+          }
+        }
+      }
+    },
+    "Bearbeiten" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit"
+          }
+        }
+      }
+    },
+    "Bearbeiten – zum Lesen klicken (⌘E)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editing – click to read (⌘E)"
+          }
+        }
+      }
+    },
+    "Bearbeiten …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit …"
+          }
+        }
+      }
+    },
+    "Begriffe konnten nicht gespeichert werden: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't save the terms: %@"
+          }
+        }
+      }
+    },
+    "Behalten" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep"
+          }
+        }
+      }
+    },
+    "Beim ersten Aufnehmen fragt macOS, ob FennecNotes dein Mikrofon und den Ton von Teams oder Slack verwenden darf." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The first time you record, macOS asks whether FennecNotes may use your microphone and the audio from Teams or Slack."
+          }
+        }
+      }
+    },
+    "Benennen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        }
+      }
+    },
+    "Bereit für dein erstes Meeting" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ready for your first meeting"
+          }
+        }
+      }
+    },
+    "Bereite Transkription vor …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparing transcription …"
+          }
+        }
+      }
+    },
+    "Bereite die %@ für deinen Mac vor …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparing %@ for your Mac …"
+          }
+        }
+      }
+    },
+    "Bibliothek (oberste Ebene)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Library (top level)"
+          }
+        }
+      }
+    },
+    "Bibliothek konnte nicht geöffnet werden: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't open the library: %@"
+          }
+        }
+      }
+    },
+    "Bibliothek nach „%@“ verlegen?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move the library to “%@”?"
+          }
+        }
+      }
+    },
+    "Bild einfügen (auch per ⌘V oder Drag & Drop)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insert image (also with ⌘V or drag and drop)"
+          }
+        }
+      }
+    },
+    "Bild konnte nicht gespeichert werden: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't save the image: %@"
+          }
+        }
+      }
+    },
+    "Bild nicht gefunden: " : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Image not found: "
+          }
+        }
+      }
+    },
+    "Checkliste" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checklist"
+          }
+        }
+      }
+    },
+    "Cloud-Laufwerk" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cloud drive"
+          }
+        }
+      }
+    },
+    "Code" : {},
+    "Countdown vor dem Start" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Countdown before starting"
+          }
+        }
+      }
+    },
+    "Darstellung" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appearance"
+          }
+        }
+      }
+    },
+    "Das Transkript läuft live mit. Nach dem Meeting ordnet FennecNotes jede Zeile einer Person zu. Gibst du jemandem einmal einen Namen, wird die Stimme beim nächsten Mal wiedererkannt." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The transcript runs live. After the meeting, FennecNotes assigns every line to a person. Name someone once, and their voice is recognized next time."
+          }
+        }
+      }
+    },
+    "Datenschutzerklärung" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy policy"
+          }
+        }
+      }
+    },
+    "Dauer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duration"
+          }
+        }
+      }
+    },
+    "Deine Dateien, dein Ordner" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your files, your folder"
+          }
+        }
+      }
+    },
+    "Der Download hat nicht geklappt: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The download didn't work: %@"
+          }
+        }
+      }
+    },
+    "Der Ton bleibt hier" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The audio stays here"
+          }
+        }
+      }
+    },
+    "Details" : {},
+    "Diagnose" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagnostics"
+          }
+        }
+      }
+    },
+    "Diagnose-Fenster öffnen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open diagnostics window"
+          }
+        }
+      }
+    },
+    "Die Lizenzhinweise fehlen in diesem Build." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The license notices are missing from this build."
+          }
+        }
+      }
+    },
+    "Die Modelle für Transkription und Sprechererkennung werden einmalig von Hugging Face (USA) geladen; Hugging Face erhält dabei deine IP-Adresse. Ausschalten widerruft die Einwilligung; FennecNotes fragt dann vor der nächsten Transkription erneut." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The models for transcription and speaker recognition are downloaded once from Hugging Face (USA); Hugging Face receives your IP address in the process. Turning this off withdraws your consent; FennecNotes then asks again before the next transcription."
+          }
+        }
+      }
+    },
+    "Die Notizen wurden gleichzeitig auf einem anderen Gerät geändert. Diese Version wurde als „%@“ im Meeting-Ordner gesichert." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The notes were changed on another device at the same time. This version was saved as “%@” in the meeting folder."
+          }
+        }
+      }
+    },
+    "Die Sprachmodelle sind bereit" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The speech models are ready"
+          }
+        }
+      }
+    },
+    "Die Sprachmodelle werden dann vor der ersten Transkription geladen, nach einer kurzen Rückfrage." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The speech models are then downloaded before the first transcription, after a short prompt."
+          }
+        }
+      }
+    },
+    "Die Standardvorlage gilt für alle Meetings, für deren Ordner keine andere Vorlage gewählt ist." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The standard template applies to every meeting whose folder has no other template."
+          }
+        }
+      }
+    },
+    "Die Stimme von „%@“ konnte nicht gelernt werden." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't learn the voice of “%@”."
+          }
+        }
+      }
+    },
+    "Die einzige Internetverbindung der App ist der einmalige Download der Sprachmodelle. Dazu gleich mehr." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app's only internet connection is the one-time download of the speech models. More on that in a moment."
+          }
+        }
+      }
+    },
+    "Diese Notiz hat kein Transkript." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This note has no transcript."
+          }
+        }
+      }
+    },
+    "Direkt löschen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete right away"
+          }
+        }
+      }
+    },
+    "Dort neu beginnen (alte bleiben, wo sie sind)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start fresh there (old ones stay where they are)"
+          }
+        }
+      }
+    },
+    "Download der Sprachmodelle von Hugging Face erlauben" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow downloading the speech models from Hugging Face"
+          }
+        }
+      }
+    },
+    "Du kannst schon weiterklicken, der Download läuft im Hintergrund weiter." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can carry on; the download continues in the background."
+          }
+        }
+      }
+    },
+    "Dunkel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dark"
+          }
+        }
+      }
+    },
+    "Eigene Begriffe" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Custom terms"
+          }
+        }
+      }
+    },
+    "Eigene Themes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Custom themes"
+          }
+        }
+      }
+    },
+    "Eigenes Theme" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Custom theme"
+          }
+        }
+      }
+    },
+    "Ein Begriff pro Zeile, z. B. Namen, Produkte, Abkürzungen. Die Spracherkennung schreibt sie dann richtig, wenn sie tatsächlich gesagt wurden. Gilt für das fertige Transkript, nicht für die Live-Anzeige. Beim ersten Mal wird ein kleines Prüfmodell (ca. 100 MB) geladen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One term per line, e.g. names, products, abbreviations. Speech recognition then spells them correctly when they were actually said. Applies to the final transcript, not the live view. The first time, a small checking model (about 100 MB) is downloaded."
+          }
+        }
+      }
+    },
+    "Ein einmaliger Download, und was dabei passiert" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A one-time download, and what happens during it"
+          }
+        }
+      }
+    },
+    "Ein paar Einstellungen und Kurzbefehle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A few settings and shortcuts"
+          }
+        }
+      }
+    },
+    "Einfügen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insert"
+          }
+        }
+      }
+    },
+    "Einführung zeigen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show introduction"
+          }
+        }
+      }
+    },
+    "Einmal laden, dann ohne Internet" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download once, then work offline"
+          }
+        }
+      }
+    },
+    "Einstellungen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
+          }
+        }
+      }
+    },
+    "Einstellungen (⌘,)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings (⌘,)"
+          }
+        }
+      }
+    },
+    "Elektro-Violett" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Electric Violet"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Entferne Echo …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removing echo …"
+          }
+        }
+      }
+    },
+    "Entfernen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove"
+          }
+        }
+      }
+    },
+    "Entscheidungen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decisions"
+          }
+        }
+      }
+    },
+    "Erneut versuchen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again"
+          }
+        }
+      }
+    },
+    "Erstelle Zusammenfassung …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Writing summary …"
+          }
+        }
+      }
+    },
+    "Erstellt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Created"
+          }
+        }
+      }
+    },
+    "Es wird nur ein Stimm-Fingerabdruck gespeichert, keine Aufnahme. Er liegt in der Bibliothek und wird mit ihr synchronisiert." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only a voice fingerprint is stored, not a recording. It lives in the library and syncs with it."
+          }
+        }
+      }
+    },
+    "Exportieren" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export"
+          }
+        }
+      }
+    },
+    "Farbverlauf mit Körnung" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gradient with grain"
+          }
+        }
+      }
+    },
+    "Fasse Abschnitt %lld/%lld zusammen …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Summarizing part %lld/%lld …"
+          }
+        }
+      }
+    },
+    "FennecNotes nimmt deine Meetings auf, schreibt live mit, erkennt, wer spricht, und fasst am Ende zusammen. Daneben schreibst du deine eigenen Notizen, so viel oder so wenig du willst." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FennecNotes records your meetings, transcribes them live, recognizes who is speaking and sums it all up at the end. Alongside, you write your own notes, as much or as little as you like."
+          }
+        }
+      }
+    },
+    "FennecNotes speichert alles als normale Dateien. Liegt der Ordner in iCloud Drive, Google Drive oder einem anderen synchronisierten Ordner, synchronisiert dieser Dienst deine Notizen zwischen deinen Geräten. Ordner in der App sind echte Ordner, jedes Meeting ist ein Ordner mit notes.md." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FennecNotes stores everything as ordinary files. If the folder is in iCloud Drive, Google Drive or another synced folder, that service syncs your notes between your devices. Folders in the app are real folders; every meeting is a folder with notes.md."
+          }
+        }
+      }
+    },
+    "FennecNotes-Support" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FennecNotes support"
+          }
+        }
+      }
+    },
+    "Fertig · klicken zum Öffnen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done · click to open"
+          }
+        }
+      }
+    },
+    "Fester Text" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fixed text"
+          }
+        }
+      }
+    },
+    "Fett (⌘B)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bold (⌘B)"
+          }
+        }
+      }
+    },
+    "Fügt den gerade gespielten (oder letzten) Transkript-Abschnitt als Zitat ein" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inserts the transcript section that's playing (or the last one) as a quote"
+          }
+        }
+      }
+    },
+    "Für Transkription und Sprechererkennung braucht FennecNotes Sprachmodelle, zusammen mehrere hundert MB. Sie werden einmalig von Hugging Face geladen. Inhalte aus der App werden dabei nicht gesendet." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For transcription and speaker recognition, FennecNotes needs speech models, several hundred MB in total. They're downloaded once from Hugging Face. No content from the app is sent."
+          }
+        }
+      }
+    },
+    "Für Transkription und Sprechererkennung lädt FennecNotes einmalig Sprachmodelle (mehrere hundert MB) von Hugging Face herunter. Inhalte aus der App werden dabei nicht gesendet.\n\n%@\n\n%@ Mehr unter Hilfe › Datenschutzerklärung." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For transcription and speaker recognition, FennecNotes downloads speech models (several hundred MB) from Hugging Face once. No content from the app is sent.\n\n%@\n\n%@ More under Help › Privacy policy."
+          }
+        }
+      }
+    },
+    "Für immer behalten" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep forever"
+          }
+        }
+      }
+    },
+    "Gespeichert" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved"
+          }
+        }
+      }
+    },
+    "Gespeichert: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved: %@"
+          }
+        }
+      }
+    },
+    "Gestern" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yesterday"
+          }
+        }
+      }
+    },
+    "Gilt für alle Abschnitte von „%@“ in diesem Meeting. Die Stimme wird gemerkt und in späteren Meetings automatisch erkannt." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Applies to every section by “%@” in this meeting. The voice is remembered and recognized automatically in later meetings."
+          }
+        }
+      }
+    },
+    "Gleich" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soon"
+          }
+        }
+      }
+    },
+    "Gleiche Mikrofon-Lautstärke an …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Levelling microphone volume …"
+          }
+        }
+      }
+    },
+    "Gleiche Spuren an …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aligning tracks …"
+          }
+        }
+      }
+    },
+    "Gleichzeitig bearbeitet" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edited at the same time"
+          }
+        }
+      }
+    },
+    "Google Drive, OneDrive, Dropbox …" : {},
+    "Graphite & Lime" : {},
+    "Graphite & Lime (hell)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Graphite & Lime (light)"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Hauptfenster öffnen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open main window"
+          }
+        }
+      }
+    },
+    "Hell" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Light"
+          }
+        }
+      }
+    },
+    "Herunterladen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download"
+          }
+        }
+      }
+    },
+    "Hier speichern" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save here"
+          }
+        }
+      }
+    },
+    "Hintergrund" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Background"
+          }
+        }
+      }
+    },
+    "Hinweis" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note"
+          }
+        }
+      }
+    },
+    "Hinweis zur Übermittlung in die USA" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notice on the transfer to the USA"
+          }
+        }
+      }
+    },
+    "Hugging Face, Inc. sitzt in den USA und erhält beim Download deine IP-Adresse. Für die USA besteht in diesem Fall kein Angemessenheitsbeschluss der EU: US-Behörden könnten auf die Daten zugreifen, ohne dass dir dieselben Rechtsbehelfe wie in der EU zustehen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hugging Face, Inc. is based in the USA and receives your IP address during the download. In this case, there is no EU adequacy decision for the USA: US authorities could access the data without you having the same legal remedies as in the EU."
+          }
+        }
+      }
+    },
+    "Im Finder zeigen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show in Finder"
+          }
+        }
+      }
+    },
+    "Impressum" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Legal notice"
+          }
+        }
+      }
+    },
+    "In %lld Min" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In %lld min"
+          }
+        }
+      }
+    },
+    "In den Papierkorb" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move to Trash"
+          }
+        }
+      }
+    },
+    "In einer Minute erklärt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explained in a minute"
+          }
+        }
+      }
+    },
+    "In neuem Tab öffnen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in new tab"
+          }
+        }
+      }
+    },
+    "Jetzt starten" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start now"
+          }
+        }
+      }
+    },
+    "Kalender-Teilnehmer und gemerkte Stimmen dazunehmen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Include calendar participants and remembered voices"
+          }
+        }
+      }
+    },
+    "Kein Audio auf diesem Gerät." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No audio on this device."
+          }
+        }
+      }
+    },
+    "Kein Konto, kein Server, kein Tracking" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No account, no server, no tracking"
+          }
+        }
+      }
+    },
+    "Kein Meeting ausgewählt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No meeting selected"
+          }
+        }
+      }
+    },
+    "Kein Mikrofon gefunden" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No microphone found"
+          }
+        }
+      }
+    },
+    "Kein Mikrofonzugriff. Bitte in Systemeinstellungen › Datenschutz › Mikrofon erlauben." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No microphone access. Please allow it in System Settings › Privacy & Security › Microphone."
+          }
+        }
+      }
+    },
+    "Kein Ordner zugewiesen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No folder assigned"
+          }
+        }
+      }
+    },
+    "Kein Ton von %@ gefunden, es wird nur das Mikrofon aufgenommen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No audio from %@ found; recording the microphone only."
+          }
+        }
+      }
+    },
+    "Keine Aufgaben erkannt." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No action items found."
+          }
+        }
+      }
+    },
+    "Keine Entscheidungen erkannt." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No decisions found."
+          }
+        }
+      }
+    },
+    "Keine Ordner" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No folders"
+          }
+        }
+      }
+    },
+    "Keine Sprache in %@ gefunden" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No speech found in %@"
+          }
+        }
+      }
+    },
+    "Keine Synchronisation" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No sync"
+          }
+        }
+      }
+    },
+    "Keine Treffer." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No results."
+          }
+        }
+      }
+    },
+    "Keine offenen Fragen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No open questions."
+          }
+        }
+      }
+    },
+    "Keiner davon" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None of them"
+          }
+        }
+      }
+    },
+    "Kontrast" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contrast"
+          }
+        }
+      }
+    },
+    "Konvertiere %@ …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Converting %@ …"
+          }
+        }
+      }
+    },
+    "Kunden" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Customers"
+          }
+        }
+      }
+    },
+    "Kundengespräch" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Customer call"
+          }
+        }
+      }
+    },
+    "Kursiv (⌘I)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Italic (⌘I)"
+          }
+        }
+      }
+    },
+    "Körnung" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grain"
+          }
+        }
+      }
+    },
+    "Lade Spracherkennung (%@) …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading speech recognition (%@) …"
+          }
+        }
+      }
+    },
+    "Lade Sprechererkennung …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading speaker recognition …"
+          }
+        }
+      }
+    },
+    "Lade die %@ …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloading %@ …"
+          }
+        }
+      }
+    },
+    "Lade eigene Begriffe …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading custom terms …"
+          }
+        }
+      }
+    },
+    "Lesemodus ein-/ausschalten" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toggle reading mode"
+          }
+        }
+      }
+    },
+    "Lesemodus – zum Bearbeiten klicken (⌘E)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading mode – click to edit (⌘E)"
+          }
+        }
+      }
+    },
+    "Lesen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read"
+          }
+        }
+      }
+    },
+    "Link" : {},
+    "Liste" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "List"
+          }
+        }
+      }
+    },
+    "Live-Transkript" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live transcript"
+          }
+        }
+      }
+    },
+    "Live-Transkription (%@): %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live transcription (%@): %@"
+          }
+        }
+      }
+    },
+    "Live-Transkription konnte nicht starten: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live transcription couldn't start: %@"
+          }
+        }
+      }
+    },
+    "Lizenzen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Licenses"
+          }
+        }
+      }
+    },
+    "Los geht’s" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Let’s go"
+          }
+        }
+      }
+    },
+    "Loslegen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get started"
+          }
+        }
+      }
+    },
+    "Läuft gerade" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Happening now"
+          }
+        }
+      }
+    },
+    "Löschen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        }
+      }
+    },
+    "Markdown, z. B. ## Agenda" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markdown, e.g. ## Agenda"
+          }
+        }
+      }
+    },
+    "Meeting umbenennen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename meeting"
+          }
+        }
+      }
+    },
+    "Meeting öffnen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open meeting"
+          }
+        }
+      }
+    },
+    "Meeting-Ton" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "meeting audio"
+          }
+        }
+      }
+    },
+    "Meetings, Personen, Text …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meetings, people, text …"
+          }
+        }
+      }
+    },
+    "Mein Theme" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My theme"
+          }
+        }
+      }
+    },
+    "Meine Notizen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My notes"
+          }
+        }
+      }
+    },
+    "Microsoft Teams" : {},
+    "Microsoft Teams + Mikrofon" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Microsoft Teams + microphone"
+          }
+        }
+      }
+    },
+    "Mikro" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mic"
+          }
+        }
+      }
+    },
+    "Mikrofon" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Microphone"
+          }
+        }
+      }
+    },
+    "Mit Countdown, den du jederzeit abbrechen kannst. Änderbar unter Einstellungen › Aufnahme." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "With a countdown you can cancel at any time. Change it under Settings › Recording."
+          }
+        }
+      }
+    },
+    "Mit „Herunterladen“ willigst du in diese Übermittlung ein. Du kannst die Einwilligung unter Einstellungen › Aufnahme widerrufen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By choosing “Download”, you consent to this transfer. You can withdraw your consent under Settings › Recording."
+          }
+        }
+      }
+    },
+    "Mitlesen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follow along"
+          }
+        }
+      }
+    },
+    "Nach 30 Tagen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After 30 days"
+          }
+        }
+      }
+    },
+    "Nach 7 Tagen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After 7 days"
+          }
+        }
+      }
+    },
+    "Nach oben" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move up"
+          }
+        }
+      }
+    },
+    "Nach unten" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move down"
+          }
+        }
+      }
+    },
+    "Name" : {},
+    "Neu erzeugen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regenerate"
+          }
+        }
+      }
+    },
+    "Neue Meetings in diesen Ordnern (und ihren Unterordnern) bekommen diese Vorlage." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New meetings in these folders (and their subfolders) get this template."
+          }
+        }
+      }
+    },
+    "Neue Notiz" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New note"
+          }
+        }
+      }
+    },
+    "Neue Notiz (⌘N)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New note (⌘N)"
+          }
+        }
+      }
+    },
+    "Neue Notiz hier" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New note here"
+          }
+        }
+      }
+    },
+    "Neue Notiz im ausgewählten Ordner (⌘N)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New note in the selected folder (⌘N)"
+          }
+        }
+      }
+    },
+    "Neue Notiz in neuem Tab (⌘T)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New note in new tab (⌘T)"
+          }
+        }
+      }
+    },
+    "Neue Vorlage" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New template"
+          }
+        }
+      }
+    },
+    "Neuer Ordner" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New folder"
+          }
+        }
+      }
+    },
+    "Neuer Ordner (Unterordner per Rechtsklick auf einen Ordner)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New folder (right-click a folder for a subfolder)"
+          }
+        }
+      }
+    },
+    "Neuer Ort: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New location: %@"
+          }
+        }
+      }
+    },
+    "Neuer Unterordner" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New subfolder"
+          }
+        }
+      }
+    },
+    "Neues Theme" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New theme"
+          }
+        }
+      }
+    },
+    "Nicht aufnehmen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Don't record"
+          }
+        }
+      }
+    },
+    "Nicht jetzt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not now"
+          }
+        }
+      }
+    },
+    "Noch kein Transkript." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No transcript yet."
+          }
+        }
+      }
+    },
+    "Noch keine Bausteine." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No blocks yet."
+          }
+        }
+      }
+    },
+    "Noch keine Meetings in diesem Ordner." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No meetings in this folder yet."
+          }
+        }
+      }
+    },
+    "Noch keine Notizen. Starte eine Aufnahme oder lege mit ⌘N eine Notiz an." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No notes yet. Start a recording or create a note with ⌘N."
+          }
+        }
+      }
+    },
+    "Noch keine Ordner angelegt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No folders created yet"
+          }
+        }
+      }
+    },
+    "Noch keine Stimmen gemerkt. Gib im Transkript einem Sprecher einen Namen, dann erkennt FennecNotes die Person in späteren Meetings wieder." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No voices remembered yet. Name a speaker in the transcript, and FennecNotes recognizes them in later meetings."
+          }
+        }
+      }
+    },
+    "Noch keine eigenen Themes. Eigene Themes werden in der Bibliothek gespeichert und synchronisieren mit." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No custom themes yet. Custom themes are stored in the library and sync with it."
+          }
+        }
+      }
+    },
+    "Noch nicht gefragt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not asked yet"
+          }
+        }
+      }
+    },
+    "Normale Dateien in einem Ordner. Ob er nur hier liegt oder über iCloud, Google Drive oder Nextcloud synchronisiert wird, entscheidest du." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordinary files in a folder. Whether it stays only here or syncs via iCloud, Google Drive or Nextcloud is up to you."
+          }
+        }
+      }
+    },
+    "Notiz" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note"
+          }
+        }
+      }
+    },
+    "Notiz %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note %@"
+          }
+        }
+      }
+    },
+    "Notiz hinzufügen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add note"
+          }
+        }
+      }
+    },
+    "Notiz umbenennen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename note"
+          }
+        }
+      }
+    },
+    "Notizen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notes"
+          }
+        }
+      }
+    },
+    "Notizen konnten nicht gespeichert werden: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't save the notes: %@"
+          }
+        }
+      }
+    },
+    "Notizen schreiben … Markdown wird unterstützt." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write notes … Markdown is supported."
+          }
+        }
+      }
+    },
+    "Nur Mikrofon" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Microphone only"
+          }
+        }
+      }
+    },
+    "Nur Schreibzugriff, FennecNotes braucht Lesezugriff." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Write-only access; FennecNotes needs read access."
+          }
+        }
+      }
+    },
+    "Nur auf diesem Mac" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only on this Mac"
+          }
+        }
+      }
+    },
+    "Nur lesend und nur der Termin, der gerade läuft. Teilnehmende werden in der Notiz-Vorlage „Teilnehmende“ eingetragen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read-only, and only the event happening right now. Participants are filled into the “Participants” block of the note template."
+          }
+        }
+      }
+    },
+    "OK" : {},
+    "Oberste Ebene" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Top level"
+          }
+        }
+      }
+    },
+    "Offene Fragen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open questions"
+          }
+        }
+      }
+    },
+    "Ohne Titel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Untitled"
+          }
+        }
+      }
+    },
+    "Ohne die Sprachmodelle ist keine Transkription möglich. Den Download kannst du bei der nächsten Aufnahme oder unter Einstellungen › Aufnahme erlauben." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transcription isn't possible without the speech models. You can allow the download at your next recording or under Settings › Recording."
+          }
+        }
+      }
+    },
+    "Ordner" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folder"
+          }
+        }
+      }
+    },
+    "Ordner im jeweiligen Laufwerk wählen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a folder in that drive"
+          }
+        }
+      }
+    },
+    "Ordner umbenennen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename folder"
+          }
+        }
+      }
+    },
+    "Ordner wählen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose folder"
+          }
+        }
+      }
+    },
+    "Ordner: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folders: %@"
+          }
+        }
+      }
+    },
+    "Pause" : {},
+    "Personen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "People"
+          }
+        }
+      }
+    },
+    "Privatsphäre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy"
+          }
+        }
+      }
+    },
+    "Quelle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source"
+          }
+        }
+      }
+    },
+    "Quelle: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source: %@"
+          }
+        }
+      }
+    },
+    "Rückgängig (⌘Z)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo (⌘Z)"
+          }
+        }
+      }
+    },
+    "Salbei" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sage"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Schnelle Notiz, wird mit Zeitstempel eingefügt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quick note, inserted with a timestamp"
+          }
+        }
+      }
+    },
+    "Schritt %lld: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Step %lld: %@"
+          }
+        }
+      }
+    },
+    "Schwebendes Overlay anzeigen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show floating overlay"
+          }
+        }
+      }
+    },
+    "Schön, dass du da bist" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Good to have you here"
+          }
+        }
+      }
+    },
+    "Seitenleiste ausblenden (⌃⌘S)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide sidebar (⌃⌘S)"
+          }
+        }
+      }
+    },
+    "Seitenleiste ein-/ausblenden" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show/hide sidebar"
+          }
+        }
+      }
+    },
+    "Seitenleiste einblenden (⌃⌘S)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show sidebar (⌃⌘S)"
+          }
+        }
+      }
+    },
+    "Seitenleiste und Tabs liegen auf einem weichen Verlauf in den Farben des Themes, die Notiz schwebt als Karte darüber. Mit „Transparenz reduzieren“ (Bedienungshilfen) bleibt der Rahmen schlicht." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The sidebar and tabs sit on a soft gradient in the theme's colours, with the note floating above it as a card. With “Reduce transparency” (Accessibility), the frame stays plain."
+          }
+        }
+      }
+    },
+    "Sichern" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        }
+      }
+    },
+    "Slack Huddle + Mikrofon" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slack Huddle + microphone"
+          }
+        }
+      }
+    },
+    "Slack Huddles" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slack huddles"
+          }
+        }
+      }
+    },
+    "Slack-Huddles automatisch aufnehmen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record Slack huddles automatically"
+          }
+        }
+      }
+    },
+    "So funktioniert’s" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How it works"
+          }
+        }
+      }
+    },
+    "Sobald Teams oder Slack dein Mikrofon nutzt, startet die Aufnahme nach einem kurzen Countdown. Oder du startest selbst, mit dem Knopf oben rechts oder ⇧⌘R." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As soon as Teams or Slack uses your microphone, recording starts after a short countdown. Or start it yourself, with the button at the top right or ⇧⌘R."
+          }
+        }
+      }
+    },
+    "Speichere Audio …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saving audio …"
+          }
+        }
+      }
+    },
+    "Speichern" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        }
+      }
+    },
+    "Speicherort & Sync" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Location & sync"
+          }
+        }
+      }
+    },
+    "Speicherort konnte nicht geändert werden: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't change the location: %@"
+          }
+        }
+      }
+    },
+    "Sprache" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Language"
+          }
+        }
+      }
+    },
+    "Spracherkennung" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "speech recognition"
+          }
+        }
+      }
+    },
+    "Sprachmodelle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speech models"
+          }
+        }
+      }
+    },
+    "Sprachmodelle herunterladen?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download speech models?"
+          }
+        }
+      }
+    },
+    "Sprecher benennen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name speaker"
+          }
+        }
+      }
+    },
+    "Sprecher erkennen (%@) …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recognizing speakers (%@) …"
+          }
+        }
+      }
+    },
+    "Sprechererkennung" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "speaker recognition"
+          }
+        }
+      }
+    },
+    "Sprechererkennung nicht geladen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speaker recognition not loaded"
+          }
+        }
+      }
+    },
+    "Sprint & Planung" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprint & planning"
+          }
+        }
+      }
+    },
+    "Sprint-Planung" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprint planning"
+          }
+        }
+      }
+    },
+    "Später" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Later"
+          }
+        }
+      }
+    },
+    "Standard" : {},
+    "Status" : {},
+    "Stimme von %@ vergessen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forget %@'s voice"
+          }
+        }
+      }
+    },
+    "Stimmen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voices"
+          }
+        }
+      }
+    },
+    "Stimmprofile konnten nicht gespeichert werden: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't save the voice profiles: %@"
+          }
+        }
+      }
+    },
+    "Stopp" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop"
+          }
+        }
+      }
+    },
+    "Suchergebnisse" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search results"
+          }
+        }
+      }
+    },
+    "Tab schließen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close tab"
+          }
+        }
+      }
+    },
+    "Tab schließen (⌘W)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close tab (⌘W)"
+          }
+        }
+      }
+    },
+    "Tabelle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Table"
+          }
+        }
+      }
+    },
+    "Teams-Meetings automatisch aufnehmen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record Teams meetings automatically"
+          }
+        }
+      }
+    },
+    "Teilnehmende" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Participants"
+          }
+        }
+      }
+    },
+    "Termin" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Event"
+          }
+        }
+      }
+    },
+    "Themes" : {},
+    "Tinte & Koralle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ink & Coral"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "Titel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Title"
+          }
+        }
+      }
+    },
+    "Titel und Teilnehmende aus dem Kalender übernehmen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take title and participants from the calendar"
+          }
+        }
+      }
+    },
+    "Transkribiere %@: %lld/%lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transcribing %@: %lld/%lld"
+          }
+        }
+      }
+    },
+    "Transkript" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transcript"
+          }
+        }
+      }
+    },
+    "Transkript ein-/ausblenden" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show/hide transcript"
+          }
+        }
+      }
+    },
+    "Transkript konnte nicht gespeichert werden: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't save the transcript: %@"
+          }
+        }
+      }
+    },
+    "Transkript schließen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close transcript"
+          }
+        }
+      }
+    },
+    "Transkript schließen – ziehen ändert die Breite (⌥⌘T)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close transcript – drag to change the width (⌥⌘T)"
+          }
+        }
+      }
+    },
+    "Transkript und Zusammenfassung sind fertig." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transcript and summary are ready."
+          }
+        }
+      }
+    },
+    "Transkript öffnen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open transcript"
+          }
+        }
+      }
+    },
+    "Transkript öffnen – oder herausziehen (⌥⌘T)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open transcript – or drag it out (⌥⌘T)"
+          }
+        }
+      }
+    },
+    "Transkript, Notizen und Zusammenfassung bleiben immer erhalten. Einzelne Meetings kannst du per Rechtsklick dauerhaft behalten." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transcript, notes and summary are always kept. Right-click a meeting to keep its audio permanently."
+          }
+        }
+      }
+    },
+    "Transkription und Sprechererkennung funktionieren ab jetzt ohne Internet." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From now on, transcription and speaker recognition work without the internet."
+          }
+        }
+      }
+    },
+    "Transkription und Sprechererkennung laufen auf der Neural Engine, die Zusammenfassung macht Apple Intelligence auf dem Mac. Dafür wird nichts hochgeladen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transcription and speaker recognition run on the Neural Engine; Apple Intelligence writes the summary on your Mac. Nothing is uploaded for this."
+          }
+        }
+      }
+    },
+    "Umbenennen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename"
+          }
+        }
+      }
+    },
+    "Umbenennen …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename …"
+          }
+        }
+      }
+    },
+    "Unbekannt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown"
+          }
+        }
+      }
+    },
+    "Verarbeitung fehlgeschlagen: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Processing failed: %@"
+          }
+        }
+      }
+    },
+    "Verbinde mit Hugging Face …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connecting to Hugging Face …"
+          }
+        }
+      }
+    },
+    "Verschieben nach" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move to"
+          }
+        }
+      }
+    },
+    "Verwenden" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use"
+          }
+        }
+      }
+    },
+    "Vorhandene Meetings mitnehmen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bring existing meetings along"
+          }
+        }
+      }
+    },
+    "Vorlage" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Template"
+          }
+        }
+      }
+    },
+    "Vorlage duplizieren" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duplicate template"
+          }
+        }
+      }
+    },
+    "Vorlage löschen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete template"
+          }
+        }
+      }
+    },
+    "Vorlagen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Templates"
+          }
+        }
+      }
+    },
+    "Vorschau" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview"
+          }
+        }
+      }
+    },
+    "Warte auf Sprache …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for speech …"
+          }
+        }
+      }
+    },
+    "Warum alles auf deinem Mac bleibt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Why everything stays on your Mac"
+          }
+        }
+      }
+    },
+    "Was aufnehmen?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What to record?"
+          }
+        }
+      }
+    },
+    "Was im Meeting gesagt wird, bleibt auf deinem Mac" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What's said in the meeting stays on your Mac"
+          }
+        }
+      }
+    },
+    "Weiter" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next"
+          }
+        }
+      }
+    },
+    "Wer ist " : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Who is "
+          }
+        }
+      }
+    },
+    "Wie FennecNotes deine Meetings mitschreibt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How FennecNotes takes notes in your meetings"
+          }
+        }
+      }
+    },
+    "Wiederholen (⇧⌘Z)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Redo (⇧⌘Z)"
+          }
+        }
+      }
+    },
+    "Willkommen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welcome"
+          }
+        }
+      }
+    },
+    "Wird ausgewertet – klicken zum Öffnen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Processing – click to open"
+          }
+        }
+      }
+    },
+    "Wird gespeichert …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saving …"
+          }
+        }
+      }
+    },
+    "Wird nach dem Meeting automatisch ausgefüllt." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filled in automatically after the meeting."
+          }
+        }
+      }
+    },
+    "Wo liegt deine Bibliothek?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Where is your library?"
+          }
+        }
+      }
+    },
+    "Wähle den Ordner für deine Bibliothek. Ist er nicht „%@“, legt FennecNotes darin einen an." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the folder for your library. If it isn't “%@”, FennecNotes creates one inside it."
+          }
+        }
+      }
+    },
+    "Wähle einen Ordner, den dein Sync-Dienst synchronisiert, z. B. in Nextcloud oder Syncthing." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a folder your sync service syncs, e.g. in Nextcloud or Syncthing."
+          }
+        }
+      }
+    },
+    "Wähle links ein Meeting, starte eine Aufnahme oder lege eine Notiz an." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick a meeting on the left, start a recording or create a note."
+          }
+        }
+      }
+    },
+    "Wähle links eine Vorlage" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick a template on the left"
+          }
+        }
+      }
+    },
+    "Zeigt Countdown, laufende Aufnahme mit den letzten Zeilen und ein Feld für schnelle Notizen über allen Apps. Das Overlay ist für Bildschirmfreigaben (Teams, Zoom, Slack) als privat markiert. Seit macOS 15 halten sich aber nicht alle Apps zuverlässig daran: vor einer Freigabe einmal testen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows the countdown, the running recording with its latest lines and a field for quick notes above all apps. The overlay is marked as private for screen sharing (Teams, Zoom, Slack). Since macOS 15, though, not every app reliably respects this: test it once before sharing."
+          }
+        }
+      }
+    },
+    "Zitat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quote"
+          }
+        }
+      }
+    },
+    "Zugriff anfragen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Request access"
+          }
+        }
+      }
+    },
+    "Zugriff erlaubt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Access granted"
+          }
+        }
+      }
+    },
+    "Zugriff verweigert. In Systemeinstellungen › Datenschutz › Kalender erlauben." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Access denied. Allow it in System Settings › Privacy & Security › Calendars."
+          }
+        }
+      }
+    },
+    "Zuklappen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collapse"
+          }
+        }
+      }
+    },
+    "Zum Umbenennen klicken" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click to rename"
+          }
+        }
+      }
+    },
+    "Zurück" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back"
+          }
+        }
+      }
+    },
+    "Zusammenfassen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Summarize"
+          }
+        }
+      }
+    },
+    "Zusammenfassung" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Summary"
+          }
+        }
+      }
+    },
+    "Zusammenfassung fehlgeschlagen: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Summary failed: %@"
+          }
+        }
+      }
+    },
+    "Zusammenfassung neu erstellen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rewrite summary"
+          }
+        }
+      }
+    },
+    "anhören" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "listen"
+          }
+        }
+      }
+    },
+    "aus %lld Meetings" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "from %lld meetings"
+          }
+        }
+      }
+    },
+    "aus 1 Meeting" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "from 1 meeting"
+          }
+        }
+      }
+    },
+    "automatisch" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "automatic"
+          }
+        }
+      }
+    },
+    "bleiben auf diesem Mac" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "stay on this Mac"
+          }
+        }
+      }
+    },
+    "einmalig · mehrere hundert MB" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "once · several hundred MB"
+          }
+        }
+      }
+    },
+    "gut lesbar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "easy to read"
+          }
+        }
+      }
+    },
+    "nicht verfügbar (%@)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "not available (%@)"
+          }
+        }
+      }
+    },
+    "unter 1 min" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "under 1 min"
+          }
+        }
+      }
+    },
+    "verfügbar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "available"
+          }
+        }
+      }
+    },
+    "z. B. Release-Termin prüfen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "e.g. check release date"
+          }
+        }
+      }
+    },
+    "zu schwach" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "too weak"
+          }
+        }
+      }
+    },
+    "Öffnen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open"
+          }
+        }
+      }
+    },
+    "Überschrift" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heading"
+          }
+        }
+      }
+    },
+    "Überspringen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip"
+          }
+        }
+      }
+    },
+    "„%@“ entfernen (Ordner fehlt)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove “%@” (folder missing)"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
