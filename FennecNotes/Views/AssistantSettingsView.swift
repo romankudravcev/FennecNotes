@@ -1,52 +1,41 @@
 import AppKit
 import SwiftUI
 
-/// Einstellungen › Assistent: which model answers questions about the meetings, whether it is
-/// ready, what it costs, how much it reads and where the data goes.
+/// Einstellungen › Assistent. Built top-down like a decision: pick who answers (a plain list),
+/// set that one up right below (status, access, how much it reads, where data goes, a test),
+/// then choose the concrete model. Numbers are rounded and said in everyday units.
 struct AssistantSettingsView: View {
     @EnvironmentObject private var assistant: AssistantStore
-    @Environment(\.theme) private var theme
     @State private var keyInput = ""
     @State private var copiedCommand: String?
 
     var body: some View {
         Form {
             Section {
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
-                    ForEach(AssistantProvider.allCases) { provider in
-                        ProviderCard(provider: provider, selected: assistant.provider == provider) {
-                            withAnimation(.smooth(duration: 0.2)) { assistant.provider = provider }
-                        }
+                ForEach(AssistantProvider.allCases) { provider in
+                    ProviderRow(provider: provider, selected: assistant.provider == provider) {
+                        withAnimation(.smooth(duration: 0.2)) { assistant.provider = provider }
                     }
                 }
-                .padding(.vertical, 4)
             } header: {
                 Text("Wer beantwortet deine Fragen?")
             } footer: {
-                Text("Fragen stellst du in der Schublade rechts neben einer Notiz unter „Fragen“: zu diesem Meeting, seinem Ordner oder allen Meetings.")
+                Text("Fragen stellst du in der Schublade rechts neben einer Notiz, unter „Fragen“.")
             }
 
-            Section {
-                statusRow
-            } header: {
-                Text("Status")
-            }
+            setupSection
 
             switch assistant.provider {
-            case .apple: appleSections
-            case .ollama: ollamaSections
-            case .localServer: localServerSections
-            case .claude: claudeSections
+            case .apple:
+                EmptyView()
+            case .ollama:
+                ollamaModelSection
+                downloadSection
+            case .localServer:
+                localServerModelSection
+            case .claude:
+                claudeModelSection
             }
-
-            Section {
-                CapacityView(minutes: assistant.minutesPerQuestion, provider: assistant.provider)
-            } header: {
-                Text("Wie viel pro Frage gelesen wird")
-            }
-
-            privacySection
-            trialSection
         }
         .formStyle(.grouped)
         // Local servers are asked right away; Anthropic only when the user presses the button.
@@ -55,188 +44,57 @@ struct AssistantSettingsView: View {
         }
     }
 
-    // MARK: Status
+    // MARK: Setup of the chosen provider
 
-    private var statusRow: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Group {
-                switch assistant.connection {
-                case .checking: ProgressView().controlSize(.small)
-                case .ready: Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
-                case .problem: Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
-                case .unknown: Image(systemName: "questionmark.circle").foregroundStyle(.secondary)
-                }
+    private var setupSection: some View {
+        Section {
+            StatusRow()
+
+            switch assistant.provider {
+            case .apple:
+                EmptyView()
+            case .ollama:
+                TextField("Adresse", text: $assistant.ollamaURL)
+                    .onSubmit { Task { await assistant.checkConnection() } }
+            case .localServer:
+                TextField("Adresse", text: $assistant.localServerURL)
+                    .onSubmit { Task { await assistant.checkConnection() } }
+            case .claude:
+                keyRow
+                Toggle("Fragen an Anthropic senden", isOn: $assistant.claudeConsent)
             }
-            .frame(width: 18)
-            Group {
-                switch assistant.connection {
-                case .checking: Text("Wird geprüft …")
-                case .ready(let text): Text(text)
-                case .problem(let text): Text(text)
-                case .unknown:
-                    assistant.provider == .claude
-                        ? Text("Noch nicht geprüft. „Prüfen“ fragt bei Anthropic nach, ob der Schlüssel gilt; aus deinen Meetings wird dabei nichts gesendet.")
-                        : Text("Noch nicht geprüft.")
-                }
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 8)
-            Button {
-                Task { await assistant.checkConnection() }
-            } label: {
-                assistant.provider == .claude ? Text("Prüfen") : Text("Erneut prüfen")
-            }
-            .disabled(assistant.connection == .checking || (assistant.provider == .claude && !assistant.hasClaudeKey))
+
+            readingRow
+            privacyRow
+            TrialRow()
+        } header: {
+            Text(assistant.provider.label)
+        } footer: {
+            setupFooter
         }
     }
-
-    // MARK: Apple
 
     @ViewBuilder
-    private var appleSections: some View {
-        Section {
-            LabeledContent("Modell", value: String(localized: "Apples Sprachmodell auf dem Gerät"))
-            LabeledContent("Kontextfenster", value: String(localized: "ca. 4.000 Tokens"))
-            LabeledContent("Kosten", value: String(localized: "keine"))
-        } header: {
-            Text("Apple Intelligence")
-        } footer: {
-            Text("Braucht einen Mac mit Apple-Chip und eingeschaltetes Apple Intelligence (Systemeinstellungen › Apple Intelligence & Siri). Das Modell ist klein: Es beantwortet Fragen zu einem Meeting gut, über viele Meetings hinweg sieht es aber nur wenige Ausschnitte. Dafür eignen sich Ollama oder Claude besser.")
-        }
-    }
-
-    // MARK: Ollama
-
-    @ViewBuilder
-    private var ollamaSections: some View {
-        Section {
-            TextField("Adresse", text: $assistant.ollamaURL)
-                .onSubmit { Task { await assistant.checkConnection() } }
-            if assistant.ollamaModels.isEmpty {
-                TextField("Modell", text: $assistant.ollamaModel, prompt: Text(verbatim: "qwen3:8b"))
-            } else {
-                ForEach(assistant.ollamaModels) { model in
-                    LocalModelRow(model: model, selected: assistant.ollamaModel == model.id) { assistant.ollamaModel = model.id }
+    private var keyRow: some View {
+        if assistant.hasClaudeKey {
+            LabeledContent("API-Schlüssel") {
+                HStack(spacing: 8) {
+                    Label("Im Schlüsselbund", systemImage: "key.fill")
+                        .foregroundStyle(.secondary)
+                    Button("Entfernen", role: .destructive) { assistant.setClaudeKey("") }
+                        .controlSize(.small)
                 }
             }
-        } header: {
-            Text("Installierte Modelle")
-        } footer: {
-            Text("Ollama gibt es kostenlos auf ollama.com. Nach der Installation läuft es im Hintergrund; FennecNotes findet es unter der Adresse oben.")
-        }
-
-        contextSection(maxContext: nil)
-
-        Section {
-            ForEach(AssistantStore.suggestions) { suggestion in
-                SuggestionRow(suggestion: suggestion,
-                              installed: assistant.ollamaModels.contains { $0.id == suggestion.id || $0.id == suggestion.id + ":latest" },
-                              copied: copiedCommand == suggestion.id) {
-                    NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString("ollama pull \(suggestion.id)", forType: .string)
-                    copiedCommand = suggestion.id
-                }
-            }
-            HStack {
-                Link(destination: URL(string: "https://ollama.com/download")!) {
-                    Label("Ollama herunterladen", systemImage: "arrow.down.circle")
-                }
-                Spacer()
-                Link(destination: URL(string: "https://ollama.com/library")!) {
-                    Label("Alle Modelle", systemImage: "square.grid.2x2")
-                }
-            }
-        } header: {
-            Text("Empfohlene Modelle")
-        } footer: {
-            Text("Dein Mac hat \(AssistantStore.memoryGB) GB Arbeitsspeicher. Befehl kopieren, im Terminal einfügen, danach oben „Erneut prüfen“.")
-        }
-    }
-
-    // MARK: LM Studio & co.
-
-    @ViewBuilder
-    private var localServerSections: some View {
-        Section {
-            TextField("Adresse", text: $assistant.localServerURL)
-                .onSubmit { Task { await assistant.checkConnection() } }
-            if assistant.localServerModels.isEmpty {
-                TextField("Modell", text: $assistant.localServerModel, prompt: Text("leer = das geladene Modell"))
-            } else {
-                ForEach(assistant.localServerModels) { model in
-                    LocalModelRow(model: model, selected: assistant.localServerModel == model.id) { assistant.localServerModel = model.id }
-                }
-            }
-        } header: {
-            Text("Server und Modell")
-        } footer: {
-            VStack(alignment: .leading, spacing: 6) {
-                Text("In LM Studio: ein Modell laden, dann unter „Developer“ den Server starten. Geht auch mit llama.cpp, Jan oder mlx-lm, solange der Server die OpenAI-Schnittstelle anbietet.")
-                Link("LM Studio herunterladen", destination: URL(string: "https://lmstudio.ai")!)
-            }
-        }
-
-        contextSection(maxContext: assistant.localServerModels.first { $0.id == assistant.localServerModel }?.maxContext)
-    }
-
-    /// Context length for Ollama and local servers, with what it means.
-    private func contextSection(maxContext: Int?) -> some View {
-        Section {
-            Picker("Kontext", selection: $assistant.localContextTokens) {
-                ForEach(AssistantStore.contextChoices, id: \.self) { tokens in
-                    Text(verbatim: "\(tokens / 1024)k").tag(tokens)
-                }
-            }
-            .pickerStyle(.segmented)
-            if let maxContext, maxContext < assistant.localContextTokens {
-                Label("Das Modell kann höchstens \(maxContext / 1024)k Tokens. Wähle weniger, sonst schneidet der Server ab.",
-                      systemImage: "exclamationmark.triangle")
-                    .foregroundStyle(.orange)
-            }
-        } header: {
-            Text("Kontextlänge")
-        } footer: {
-            Text("Mehr Kontext: mehr Transkript passt in eine Frage, aber das Modell braucht mehr Arbeitsspeicher und antwortet langsamer. 16k sind ein guter Start, 32k und mehr ab 32 GB Arbeitsspeicher. Bei LM Studio muss der Wert zu dem passen, mit dem das Modell geladen ist.")
-        }
-    }
-
-    // MARK: Claude
-
-    @ViewBuilder
-    private var claudeSections: some View {
-        Section {
-            if assistant.hasClaudeKey {
-                LabeledContent("API-Schlüssel") {
-                    HStack {
-                        Label("Im Schlüsselbund", systemImage: "key.fill").foregroundStyle(.secondary)
-                        Button("Entfernen", role: .destructive) { assistant.setClaudeKey("") }
-                    }
-                }
-            } else {
-                HStack {
+        } else {
+            LabeledContent("API-Schlüssel") {
+                HStack(spacing: 8) {
                     SecureField("API-Schlüssel", text: $keyInput, prompt: Text(verbatim: "sk-ant-…"))
+                        .labelsHidden()
                         .onSubmit(saveKey)
                     Button("Speichern", action: saveKey)
                         .disabled(keyInput.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             }
-        } header: {
-            Text("Zugang")
-        } footer: {
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Den Schlüssel erstellst du in der Claude Console unter „API Keys“ und lädst dort Guthaben auf. Abgerechnet wird über dein Anthropic-Konto, nicht über FennecNotes.")
-                Link("Claude Console öffnen", destination: URL(string: "https://platform.claude.com")!)
-            }
-        }
-
-        Section {
-            ForEach(ClaudeModel.all) { model in
-                ClaudeModelRow(model: model, selected: assistant.claudeModel == model.id) { assistant.claudeModel = model.id }
-            }
-        } header: {
-            Text("Modell")
-        } footer: {
-            Text("Geschätzt für ein einstündiges Meeting (etwa 18.000 Tokens) und für Fragen über alle Meetings, bei denen höchstens etwa 70.000 Tokens gelesen werden. Nachfragen kosten weniger, weil Anthropic den Text kurz zwischenspeichert. Lehnt ein Schutzfilter bei Opus oder Sonnet eine Frage ab, antwortet automatisch ein anderes Claude-Modell.")
         }
     }
 
@@ -246,32 +104,67 @@ struct AssistantSettingsView: View {
         keyInput = ""
     }
 
-    // MARK: Privacy
+    /// How much one question reads; for local models this is where the context size is chosen.
+    @ViewBuilder
+    private var readingRow: some View {
+        switch assistant.provider {
+        case .ollama, .localServer:
+            Picker("Liest pro Frage", selection: $assistant.localContextTokens) {
+                ForEach(AssistantStore.contextChoices, id: \.self) { tokens in
+                    let minutes = MaterialBudget.local(contextTokens: tokens) / MaterialBudget.charactersPerMinute
+                    Text(verbatim: "\(AssistantStore.contextName(tokens)) · \(AssistantStore.transcriptLength(minutes: minutes))")
+                        .tag(tokens)
+                }
+            }
+            if assistant.provider == .localServer,
+               let limit = assistant.localServerModels.first(where: { $0.id == assistant.localServerModel })?.maxContext,
+               limit < assistant.localContextTokens {
+                Label("Das gewählte Modell schafft nicht so viel. Wähle eine kleinere Stufe.", systemImage: "exclamationmark.triangle.fill")
+                    .foregroundStyle(.orange)
+                    .font(.callout)
+            }
+        case .apple, .claude:
+            LabeledContent("Liest pro Frage", value: AssistantStore.transcriptLength(minutes: assistant.minutesPerQuestion))
+        }
+    }
 
-    private var privacySection: some View {
-        Section {
+    private var privacyRow: some View {
+        LabeledContent("Deine Daten") {
             switch assistant.provider {
             case .apple:
-                Label("Fragen und Meetings bleiben auf diesem Mac.", systemImage: "lock.fill")
+                Label("Bleiben auf diesem Mac", systemImage: "lock.fill")
             case .ollama, .localServer:
-                let address = assistant.provider == .ollama ? assistant.ollamaURL : assistant.localServerURL
-                if Self.isOnThisMac(address) {
-                    Label("Fragen und Meetings bleiben auf diesem Mac.", systemImage: "lock.fill")
+                if Self.isOnThisMac(assistant.provider == .ollama ? assistant.ollamaURL : assistant.localServerURL) {
+                    Label("Bleiben auf diesem Mac", systemImage: "lock.fill")
                 } else {
-                    Label("Die Adresse zeigt auf einen anderen Rechner. Fragen und Ausschnitte aus deinen Meetings gehen dorthin.",
-                          systemImage: "network")
+                    Label("Gehen an den Rechner unter dieser Adresse", systemImage: "network")
                         .foregroundStyle(.orange)
                 }
             case .claude:
-                Label {
-                    Text(AssistantStore.claudeTransferNotice)
-                } icon: {
-                    Image(systemName: "icloud.and.arrow.up")
-                }
-                Toggle("Senden an Anthropic erlauben", isOn: $assistant.claudeConsent)
+                Label("Ausschnitte gehen an Anthropic (USA)", systemImage: "icloud.and.arrow.up")
+                    .foregroundStyle(.orange)
             }
-        } header: {
-            Text("Datenschutz")
+        }
+    }
+
+    @ViewBuilder
+    private var setupFooter: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(assistant.provider.strength)
+            switch assistant.provider {
+            case .apple:
+                Text("Braucht einen Mac mit Apple-Chip und eingeschaltetes Apple Intelligence (Systemeinstellungen › Apple Intelligence & Siri). Über viele Meetings hinweg sieht das kleine Modell nur einzelne Ausschnitte.")
+            case .ollama:
+                Text("Ollama ist kostenlos. Nach der Installation läuft es im Hintergrund und FennecNotes findet es von selbst.")
+                Link("Ollama herunterladen", destination: URL(string: "https://ollama.com/download")!)
+            case .localServer:
+                Text("In LM Studio ein Modell laden und unter „Developer“ den Server starten. Andere Server gehen auch, wenn sie die OpenAI-Schnittstelle anbieten.")
+                Link("LM Studio herunterladen", destination: URL(string: "https://lmstudio.ai")!)
+            case .claude:
+                Text(AssistantStore.claudeTransferNotice)
+                Text("Den API-Schlüssel erstellst du in der Claude Console, dort lädst du auch Guthaben auf.")
+                Link("Claude Console öffnen", destination: URL(string: "https://platform.claude.com")!)
+            }
         }
     }
 
@@ -280,189 +173,272 @@ struct AssistantSettingsView: View {
         return ["localhost", "127.0.0.1", "::1", "[::1]"].contains(host)
     }
 
-    // MARK: Trial
+    // MARK: Concrete model
 
-    private var trialSection: some View {
+    private var ollamaModelSection: some View {
         Section {
-            HStack(spacing: 10) {
-                Button("Testfrage senden") { Task { await assistant.runTrial() } }
-                    .disabled(assistant.trial == .running)
-                if assistant.trial == .running {
-                    ProgressView().controlSize(.small)
-                    Text("Wartet auf die Antwort …").foregroundStyle(.secondary)
+            if assistant.ollamaModels.isEmpty {
+                TextField("Modell", text: $assistant.ollamaModel, prompt: Text(verbatim: "qwen3:8b"))
+            } else {
+                ForEach(assistant.ollamaModels) { model in
+                    LocalModelRow(model: model, selected: assistant.ollamaModel == model.id) { assistant.ollamaModel = model.id }
                 }
-                Spacer()
-            }
-            switch assistant.trial {
-            case .answered(let text, let firstWord, let total):
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(verbatim: "„\(text)“").italic().textSelection(.enabled)
-                    Text("Erstes Wort nach \(Self.seconds(firstWord)), fertig nach \(Self.seconds(total)).")
-                        .font(.caption).foregroundStyle(.secondary)
-                }
-            case .failed(let message):
-                Label(message, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
-            case .idle, .running:
-                EmptyView()
             }
         } header: {
-            Text("Ausprobieren")
-        } footer: {
-            Text("Schickt nur „Hallo!“, nichts aus deinen Meetings. Ein lokales Modell wird beim ersten Mal erst in den Arbeitsspeicher geladen, das kann einige Sekunden dauern.")
+            Text("Modell")
         }
     }
 
-    private static func seconds(_ value: Double) -> String {
-        value.formatted(.number.precision(.fractionLength(1))) + " s"
+    private var localServerModelSection: some View {
+        Section {
+            if assistant.localServerModels.isEmpty {
+                TextField("Modell", text: $assistant.localServerModel, prompt: Text("leer = das geladene Modell"))
+            } else {
+                ForEach(assistant.localServerModels) { model in
+                    LocalModelRow(model: model, selected: assistant.localServerModel == model.id) { assistant.localServerModel = model.id }
+                }
+            }
+        } header: {
+            Text("Modell")
+        }
+    }
+
+    private var claudeModelSection: some View {
+        Section {
+            ForEach(ClaudeModel.all) { model in
+                ClaudeModelRow(model: model, selected: assistant.claudeModel == model.id) { assistant.claudeModel = model.id }
+            }
+        } header: {
+            Text("Modell")
+        } footer: {
+            Text("Kosten geschätzt für eine Frage zu einem einstündigen Meeting. Fragen über alle Meetings kosten bis zu viermal so viel, Nachfragen weniger. Anthropic rechnet in US-Dollar über dein Konto ab.")
+        }
+    }
+
+    private var downloadSection: some View {
+        Section {
+            ForEach(AssistantStore.suggestions) { suggestion in
+                SuggestionRow(suggestion: suggestion,
+                              recommended: suggestion.id == AssistantStore.recommendedSuggestion?.id,
+                              installed: assistant.ollamaModels.contains { $0.id == suggestion.id || $0.id == suggestion.id + ":latest" },
+                              copied: copiedCommand == suggestion.id) {
+                    NSPasteboard.general.clearContents()
+                    NSPasteboard.general.setString("ollama pull \(suggestion.id)", forType: .string)
+                    copiedCommand = suggestion.id
+                }
+            }
+        } header: {
+            Text("Weitere Modelle")
+        } footer: {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Dein Mac hat \(AssistantStore.memoryGB) GB Arbeitsspeicher. Befehl kopieren, im Terminal einfügen und danach oben auf „Prüfen“ klicken.")
+                Link("Alle Modelle auf ollama.com", destination: URL(string: "https://ollama.com/library")!)
+            }
+        }
     }
 }
 
-// MARK: Provider card
+// MARK: Provider list
 
-private struct ProviderCard: View {
+/// One choice in the list: icon, name, where it runs and what it costs, a radio mark.
+private struct ProviderRow: View {
     let provider: AssistantProvider
     let selected: Bool
     let action: () -> Void
     @Environment(\.theme) private var theme
-    @State private var hovering = false
 
     var body: some View {
         Button(action: action) {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(alignment: .top) {
-                    Image(systemName: provider.symbol)
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(selected ? theme.accentText : theme.textSecondary)
-                        .frame(width: 32, height: 32)
-                        .background(selected ? theme.surfaceAccent : theme.bgSubtle, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                    Spacer()
-                    Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                        .font(.system(size: 15))
-                        .foregroundStyle(selected ? theme.accentText : theme.textMuted)
-                }
+            HStack(spacing: 12) {
+                Image(systemName: provider.symbol)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(selected ? theme.onAccent : theme.textSecondary)
+                    .frame(width: 30, height: 30)
+                    .background(selected ? theme.accent : theme.bgSubtle, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(provider.label).font(.inter(13.5, .semibold)).foregroundStyle(theme.text)
-                    Text(provider.tagline).font(.inter(12)).foregroundStyle(theme.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                    Text(provider.label)
+                        .fontWeight(selected ? .semibold : .regular)
+                    Text(provider.facts)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
-                HStack(spacing: 5) {
-                    switch provider {
-                    case .apple:
-                        Badge(symbol: "lock.fill", text: Text("Lokal"), tint: .green)
-                        Badge(symbol: "gift", text: Text("Kostenlos"))
-                        Badge(symbol: "text.alignleft", text: Text("≈ 6 Min."))
-                    case .ollama, .localServer:
-                        Badge(symbol: "lock.fill", text: Text("Lokal"), tint: .green)
-                        Badge(symbol: "gift", text: Text("Kostenlos"))
-                        Badge(symbol: "text.alignleft", text: Text("bis ≈ 5 Std."))
-                    case .claude:
-                        Badge(symbol: "icloud", text: Text("Cloud, USA"), tint: .orange)
-                        Badge(symbol: "creditcard", text: Text("Pro Frage"))
-                        Badge(symbol: "text.alignleft", text: Text("≈ 4 Std."))
-                    }
-                }
+                Spacer(minLength: 8)
+                Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                    .font(.system(size: 16))
+                    .foregroundStyle(selected ? theme.accentText : Color.secondary.opacity(0.5))
             }
-            .padding(12)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background(hovering && !selected ? theme.bgSubtle : theme.surface, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .strokeBorder(selected ? theme.accent : theme.border, lineWidth: selected ? 2 : 1))
+            .padding(.vertical, 3)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .onHover { hovering = $0 }
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 
-private struct Badge: View {
-    var symbol: String?
-    let text: Text
-    var tint: Color?
-    @Environment(\.theme) private var theme
+// MARK: Status and test
+
+private struct StatusRow: View {
+    @EnvironmentObject private var assistant: AssistantStore
 
     var body: some View {
-        let color = tint ?? theme.textSecondary
-        HStack(spacing: 3) {
-            if let symbol { Image(systemName: symbol).font(.system(size: 8.5, weight: .semibold)) }
-            text
+        HStack(alignment: .center, spacing: 10) {
+            indicator.frame(width: 12)
+            VStack(alignment: .leading, spacing: 2) {
+                switch assistant.connection {
+                case .checking:
+                    Text("Wird geprüft …")
+                case .ready(let text):
+                    Text(text)
+                case .problem(let text):
+                    Text("Nicht bereit")
+                    Text(text).font(.caption).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                case .unknown:
+                    Text("Noch nicht geprüft")
+                    if assistant.provider == .claude {
+                        Text("Beim Prüfen fragt FennecNotes Anthropic, ob der Schlüssel gilt. Aus deinen Meetings wird nichts gesendet.")
+                            .font(.caption).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+            Spacer(minLength: 8)
+            Button("Prüfen") { Task { await assistant.checkConnection() } }
+                .controlSize(.small)
+                .disabled(assistant.connection == .checking || (assistant.provider == .claude && !assistant.hasClaudeKey))
         }
-        .font(.inter(10.5, .semibold))
-        .lineLimit(1)
-        .padding(.horizontal, 6).padding(.vertical, 2.5)
-        .foregroundStyle(color)
-        .background(color.opacity(0.12), in: Capsule())
+    }
+
+    @ViewBuilder
+    private var indicator: some View {
+        switch assistant.connection {
+        case .checking: ProgressView().controlSize(.mini)
+        case .ready: Circle().fill(.green).frame(width: 9, height: 9)
+        case .problem: Circle().fill(.orange).frame(width: 9, height: 9)
+        case .unknown: Circle().strokeBorder(.secondary, lineWidth: 1.5).frame(width: 9, height: 9)
+        }
+    }
+}
+
+/// "Testfrage senden": a hello without meeting content, with the reply and how long it took.
+private struct TrialRow: View {
+    @EnvironmentObject private var assistant: AssistantStore
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            LabeledContent("Ausprobieren") {
+                HStack(spacing: 8) {
+                    if assistant.trial == .running { ProgressView().controlSize(.small) }
+                    Button("Testfrage senden") { Task { await assistant.runTrial() } }
+                        .controlSize(.small)
+                        .disabled(assistant.trial == .running)
+                }
+            }
+            switch assistant.trial {
+            case .answered(let text, _, let total):
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Image(systemName: "text.bubble").foregroundStyle(.secondary)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: "„\(text)“").italic().textSelection(.enabled)
+                        Text("Antwort in \(Self.seconds(total))").font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+            case .failed(let message):
+                Label(message, systemImage: "exclamationmark.triangle.fill")
+                    .font(.callout)
+                    .foregroundStyle(.orange)
+            case .idle, .running:
+                EmptyView()
+            }
+        }
+    }
+
+    /// "0,8 s", "2,3 s", "14 s".
+    private static func seconds(_ value: Double) -> String {
+        let digits = value < 10 ? 1 : 0
+        return value.formatted(.number.precision(.fractionLength(digits))) + " s"
     }
 }
 
 // MARK: Model rows
 
-/// An installed model with what its server tells about it; click to use it.
+private struct Pill: View {
+    let text: Text
+    var tint: Color = .secondary
+
+    var body: some View {
+        text
+            .font(.caption2.weight(.semibold))
+            .padding(.horizontal, 6).padding(.vertical, 1.5)
+            .foregroundStyle(tint)
+            .background(tint.opacity(0.14), in: Capsule())
+    }
+}
+
+/// An installed model; click to use it. The technical details are in the tooltip.
 private struct LocalModelRow: View {
     let model: LocalModel
     let selected: Bool
     let action: () -> Void
     @Environment(\.theme) private var theme
 
-    private var details: String {
-        var parts: [String] = []
-        if let parameters = model.parameterSize { parts.append(parameters) }
-        if let quantization = model.quantization { parts.append(quantization) }
-        if let size = model.sizeBytes { parts.append(ByteCountFormatter.string(fromByteCount: size, countStyle: .file)) }
-        if let family = model.family { parts.append(family) }
-        if let context = model.maxContext { parts.append(String(localized: "bis \(context / 1024)k Kontext")) }
-        return parts.joined(separator: " · ")
+    private var size: String? {
+        model.sizeBytes.map { ByteCountFormatter.string(fromByteCount: $0, countStyle: .file) }
+    }
+
+    private var technical: String {
+        [model.family, model.parameterSize, model.quantization].compactMap { $0 }.joined(separator: " · ")
     }
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 10) {
                 Image(systemName: selected ? "largecircle.fill.circle" : "circle")
-                    .foregroundStyle(selected ? theme.accentText : .secondary)
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 6) {
-                        Text(model.id).fontWeight(selected ? .semibold : .regular)
-                        if model.loaded == true { Badge(text: Text("geladen"), tint: .green) }
-                    }
-                    if !details.isEmpty {
-                        Text(details).font(.caption).foregroundStyle(.secondary)
-                    }
-                }
+                    .foregroundStyle(selected ? theme.accentText : Color.secondary.opacity(0.6))
+                Text(model.id).fontWeight(selected ? .semibold : .regular)
+                if model.loaded == true { Pill(text: Text("geladen"), tint: .green) }
                 Spacer()
+                if let size { Text(size).foregroundStyle(.secondary).monospacedDigit() }
             }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .help(technical)
     }
 }
 
-/// A model worth downloading: whether it fits this Mac, and the command to get it.
+/// A model worth downloading, whether it suits this Mac, and the command to get it.
 private struct SuggestionRow: View {
     let suggestion: AssistantStore.Suggestion
+    let recommended: Bool
     let installed: Bool
     let copied: Bool
     let copy: () -> Void
 
-    private var fits: Bool { AssistantStore.memoryGB >= suggestion.neededMemoryGB }
+    private var fits: Bool { AssistantStore.memoryGB >= suggestion.minMemoryGB }
 
     var body: some View {
-        HStack(alignment: .center, spacing: 10) {
-            VStack(alignment: .leading, spacing: 2) {
+        HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
-                    Text(suggestion.name).fontWeight(.medium)
+                    Text(verbatim: suggestion.name).fontWeight(.medium)
                     if installed {
-                        Badge(symbol: "checkmark", text: Text("installiert"), tint: .green)
-                    } else if fits {
-                        Badge(text: Text("passt zu deinem Mac"), tint: .green)
-                    } else {
-                        Badge(text: Text("braucht \(suggestion.neededMemoryGB) GB"), tint: .orange)
+                        Pill(text: Text("installiert"), tint: .green)
+                    } else if recommended {
+                        Pill(text: Text("Empfohlen"), tint: .accentColor)
                     }
                 }
                 Text(suggestion.note).font(.caption).foregroundStyle(.secondary)
-                Text("\(suggestion.downloadGB.formatted(.number.precision(.fractionLength(1)))) GB Download · ab \(suggestion.neededMemoryGB) GB Arbeitsspeicher")
-                    .font(.caption).foregroundStyle(.secondary)
+                HStack(spacing: 0) {
+                    Text("ca. \(suggestion.downloadGB) GB Download")
+                    Text(verbatim: " · ")
+                    Text("für Macs ab \(suggestion.minMemoryGB) GB")
+                        .foregroundStyle(fits ? Color.secondary : Color.orange)
+                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
             }
-            Spacer()
+            Spacer(minLength: 8)
             if !installed {
                 Button(action: copy) {
                     Label {
@@ -471,109 +447,39 @@ private struct SuggestionRow: View {
                         Image(systemName: copied ? "checkmark" : "doc.on.doc")
                     }
                 }
+                .controlSize(.small)
                 .help(Text(verbatim: "ollama pull \(suggestion.id)"))
             }
         }
+        .opacity(fits || installed ? 1 : 0.7)
     }
 }
 
-/// A Claude model with prices and what a question costs.
+/// A Claude model: what it's good at and about what a question costs.
 private struct ClaudeModelRow: View {
     let model: ClaudeModel
     let selected: Bool
     let action: () -> Void
     @Environment(\.theme) private var theme
 
-    private func money(_ value: Double) -> String {
-        value.formatted(.currency(code: "USD").precision(.fractionLength(value < 0.01 ? 3 : 2)))
-    }
-
     var body: some View {
         Button(action: action) {
-            HStack(alignment: .top, spacing: 10) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
                 Image(systemName: selected ? "largecircle.fill.circle" : "circle")
-                    .foregroundStyle(selected ? theme.accentText : .secondary)
-                    .padding(.top, 1)
-                VStack(alignment: .leading, spacing: 3) {
-                    HStack(spacing: 6) {
-                        Text(model.name).fontWeight(selected ? .semibold : .medium)
-                        Badge(text: Text(model.note))
-                    }
+                    .foregroundStyle(selected ? theme.accentText : Color.secondary.opacity(0.6))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: model.name).fontWeight(selected ? .semibold : .regular)
                     Text(model.detail).font(.caption).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text("≈ \(money(model.cost(characters: 60 * MaterialBudget.charactersPerMinute))) pro Frage zu einem Meeting · ≈ \(money(model.cost(characters: MaterialBudget.claude))) über alle Meetings")
-                        .font(.caption).foregroundStyle(theme.textSecondary)
-                    Text("\(money(model.inputPrice)) / \(money(model.outputPrice)) pro Million Tokens (lesen / schreiben)")
-                        .font(.caption2).foregroundStyle(.tertiary)
                 }
-                Spacer()
+                Spacer(minLength: 8)
+                Text(model.costPerMeetingQuestion)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
             }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-    }
-}
-
-// MARK: Capacity
-
-/// How much transcript one question can read, on a bar from minutes to hours.
-private struct CapacityView: View {
-    let minutes: Int
-    let provider: AssistantProvider
-    @Environment(\.theme) private var theme
-
-    /// Square-root scale up to five hours, so a few minutes still show.
-    private static let maxMinutes = 300.0
-    private static func position(_ minutes: Double) -> Double { min(1, (minutes / maxMinutes).squareRoot()) }
-    private struct Tick: Identifiable {
-        let minutes: Double
-        let label: String
-        var id: Double { minutes }
-    }
-    private static let ticks = [
-        Tick(minutes: 15, label: String(localized: "15 Min.")), Tick(minutes: 60, label: String(localized: "1 Std.")),
-        Tick(minutes: 120, label: String(localized: "2 Std.")), Tick(minutes: 240, label: String(localized: "4 Std.")),
-    ]
-
-    private var durationText: String {
-        minutes >= 90
-            ? String(localized: "≈ \((Double(minutes) / 60).formatted(.number.precision(.fractionLength(0...1)))) Std. Transkript pro Frage")
-            : String(localized: "≈ \(minutes) Min. Transkript pro Frage")
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(durationText).font(.inter(15, .semibold)).foregroundStyle(theme.text)
-
-            GeometryReader { proxy in
-                let width = proxy.size.width
-                ZStack(alignment: .leading) {
-                    Capsule().fill(theme.bgSubtle)
-                    Capsule().fill(theme.accent)
-                        .frame(width: max(8, width * Self.position(Double(minutes))))
-                    ForEach(Self.ticks) { tick in
-                        Rectangle().fill(theme.border).frame(width: 1, height: 10)
-                            .offset(x: width * Self.position(tick.minutes))
-                    }
-                }
-                .frame(height: 10)
-                .overlay(alignment: .topLeading) {
-                    ForEach(Self.ticks) { tick in
-                        Text(tick.label).font(.inter(10.5)).foregroundStyle(theme.textMuted)
-                            .fixedSize()
-                            .offset(x: width * Self.position(tick.minutes) - 14, y: 14)
-                    }
-                }
-            }
-            .frame(height: 30)
-            .animation(.smooth(duration: 0.3), value: minutes)
-
-            (minutes >= 60
-                 ? Text("Ein einstündiges Meeting liest das Modell ganz. Bei Fragen über viele Meetings sucht FennecNotes die passendsten Abschnitte heraus.")
-                 : Text("Längere Meetings liest das Modell nicht ganz: FennecNotes sucht für jede Frage die passendsten Abschnitte aus Zusammenfassung, Notizen und Transkript heraus."))
-                .font(.caption).foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(.vertical, 4)
     }
 }

@@ -11,7 +11,7 @@ enum AssistantProvider: String, CaseIterable, Identifiable {
         switch self {
         case .apple: "Apple Intelligence"
         case .ollama: "Ollama"
-        case .localServer: String(localized: "LM Studio & andere lokale Server")
+        case .localServer: String(localized: "LM Studio & Co.")
         case .claude: "Claude (Anthropic)"
         }
     }
@@ -28,13 +28,23 @@ enum AssistantProvider: String, CaseIterable, Identifiable {
     /// Everything except Claude runs on this Mac (or on a server the user runs themselves).
     var isLocal: Bool { self != .claude }
 
-    /// One line under the name on the settings card.
-    var tagline: String {
+    /// Where it runs and what it costs, under the name in the settings.
+    var facts: String {
         switch self {
-        case .apple: String(localized: "Eingebaut, nichts einzurichten")
-        case .ollama: String(localized: "Freie Modelle auf deinem Mac")
-        case .localServer: String(localized: "Jeder Server mit OpenAI-Schnittstelle")
-        case .claude: String(localized: "Die besten Antworten, über die Cloud")
+        case .apple: String(localized: "Auf diesem Mac · kostenlos · nichts einzurichten")
+        case .ollama: String(localized: "Auf diesem Mac · kostenlos · freie Modelle")
+        case .localServer: String(localized: "Auf diesem Mac · LM Studio, llama.cpp, Jan …")
+        case .claude: String(localized: "Cloud (USA) · kostet pro Frage")
+        }
+    }
+
+    /// What it is good for, in one sentence.
+    var strength: String {
+        switch self {
+        case .apple: String(localized: "Gut für Fragen zu einem Meeting.")
+        case .ollama: String(localized: "Auch für Fragen über viele Meetings, wenn dein Mac genug Arbeitsspeicher hat.")
+        case .localServer: String(localized: "Für alle, die ihre Modelle schon in LM Studio oder einem anderen Server haben.")
+        case .claude: String(localized: "Die genauesten Antworten, auch über alle Meetings.")
         }
     }
 }
@@ -65,6 +75,13 @@ struct ClaudeModel: Identifiable, Hashable {
     func cost(characters: Int) -> Double {
         let input = Double(characters) / 3.3 + 1_500
         return (input * inputPrice + 1_000 * outputPrice) / 1_000_000
+    }
+
+    /// "ca. 10 Cent pro Frage", rounded so it reads like an estimate. Anthropic bills in US dollars.
+    var costPerMeetingQuestion: String {
+        let cents = cost(characters: 60 * MaterialBudget.charactersPerMinute) * 100
+        if cents < 1 { return String(localized: "unter 1 Cent pro Frage") }
+        return String(localized: "ca. \(Int(cents.rounded())) Cent pro Frage")
     }
     static let fallback = all[0]
 
@@ -128,29 +145,42 @@ final class AssistantStore: ObservableObject {
         case failed(String)
     }
 
-    /// Models worth downloading for Ollama, with about how much memory they need.
+    /// Models worth downloading for Ollama. Sizes are rounded; the memory is the Mac size
+    /// (8, 16, 24, 32 GB …) on which the model runs comfortably next to other apps.
     struct Suggestion: Identifiable {
         let id: String          // the name for `ollama pull`
         let name: String
-        let downloadGB: Double
+        let downloadGB: Int
+        let minMemoryGB: Int
         let note: String
-        /// Memory the Mac should have so the model, a long context and the rest of the system fit.
-        var neededMemoryGB: Int { Int((downloadGB * 1.6 + 8).rounded(.up)) }
     }
 
     static let suggestions: [Suggestion] = [
-        Suggestion(id: "gemma3:4b", name: "Gemma 3 4B", downloadGB: 3.3,
-                   note: String(localized: "Klein und schnell, für Macs mit 8–16 GB.")),
-        Suggestion(id: "qwen3:8b", name: "Qwen 3 8B", downloadGB: 5.2,
+        Suggestion(id: "gemma3:4b", name: "Gemma 3 · 4B", downloadGB: 3, minMemoryGB: 8,
+                   note: String(localized: "Klein und schnell.")),
+        Suggestion(id: "qwen3:8b", name: "Qwen 3 · 8B", downloadGB: 5, minMemoryGB: 16,
                    note: String(localized: "Guter Allrounder, versteht Deutsch gut.")),
-        Suggestion(id: "gemma3:12b", name: "Gemma 3 12B", downloadGB: 8.1,
+        Suggestion(id: "gemma3:12b", name: "Gemma 3 · 12B", downloadGB: 8, minMemoryGB: 24,
                    note: String(localized: "Genauer, schreibt sehr gutes Deutsch.")),
-        Suggestion(id: "qwen3:14b", name: "Qwen 3 14B", downloadGB: 9.3,
-                   note: String(localized: "Für längere Fragen über mehrere Meetings.")),
+        Suggestion(id: "qwen3:14b", name: "Qwen 3 · 14B", downloadGB: 9, minMemoryGB: 32,
+                   note: String(localized: "Am stärksten bei Fragen über mehrere Meetings.")),
     ]
 
     /// This Mac's memory, in GB.
     static let memoryGB = Int((Double(ProcessInfo.processInfo.physicalMemory) / 1_073_741_824).rounded())
+
+    /// The largest suggestion that fits this Mac: the one to recommend.
+    static var recommendedSuggestion: Suggestion? {
+        suggestions.last { $0.minMemoryGB <= memoryGB } ?? suggestions.first
+    }
+
+    /// "ca. 30 Min. Transkript": rounded to 5 minutes, then 15 minutes, then half hours.
+    static func transcriptLength(minutes: Int) -> String {
+        if minutes < 15 { return String(localized: "ca. \(max(5, Int((Double(minutes) / 5).rounded()) * 5)) Min. Transkript") }
+        if minutes < 60 { return String(localized: "ca. \(Int((Double(minutes) / 15).rounded()) * 15) Min. Transkript") }
+        let hours = (Double(minutes) / 30).rounded() / 2
+        return String(localized: "ca. \(hours.formatted(.number.precision(.fractionLength(0...1)))) Std. Transkript")
+    }
 
     /// Told before the first question goes to Claude, and in the settings.
     static let claudeTransferNotice = String(localized: """
@@ -161,6 +191,16 @@ final class AssistantStore: ObservableObject {
         """)
 
     static let contextChoices = [8_192, 16_384, 32_768, 65_536, 131_072]
+
+    static func contextName(_ tokens: Int) -> String {
+        switch tokens {
+        case ..<16_384: String(localized: "Kompakt")
+        case ..<32_768: String(localized: "Normal")
+        case ..<65_536: String(localized: "Groß")
+        case ..<131_072: String(localized: "Sehr groß")
+        default: String(localized: "Maximal")
+        }
+    }
     private static let claudeKeyAccount = "anthropic-api-key"
 
     private var chats: [UUID: AssistantChat] = [:]
@@ -219,22 +259,18 @@ final class AssistantStore: ObservableObject {
         switch provider {
         case .apple:
             result = AppleSummaryEngine.isAvailable
-                ? .ready(String(localized: "Apple Intelligence ist bereit."))
+                ? .ready(String(localized: "Bereit"))
                 : .problem(String(localized: "Apple Intelligence ist \(AppleSummaryEngine.availabilityDescription). Einschalten unter Systemeinstellungen › Apple Intelligence & Siri."))
         case .ollama:
             await refreshModels()
             if let error = modelListError {
                 result = .problem(error)
             } else {
-                var running: String?
-                if let url = URL(string: ollamaURL) { running = await OllamaChatBackend.version(at: url) }
                 let count = ollamaModels.count
                 if count == 0 {
                     result = .problem(String(localized: "Ollama läuft, hat aber noch kein Modell. Lade unten eines herunter."))
-                } else if let running {
-                    result = .ready(String(localized: "Ollama \(running) läuft, \(count) Modelle installiert."))
                 } else {
-                    result = .ready(String(localized: "Ollama läuft, \(count) Modelle installiert."))
+                    result = .ready(count == 1 ? String(localized: "Verbunden · 1 Modell") : String(localized: "Verbunden · \(count) Modelle"))
                 }
             }
         case .localServer:
@@ -244,16 +280,14 @@ final class AssistantStore: ObservableObject {
             } else if localServerModels.isEmpty {
                 result = .problem(String(localized: "Der Server läuft, bietet aber kein Modell an. Lade in LM Studio ein Modell."))
             } else {
-                let loaded = localServerModels.filter { $0.loaded == true }.count
-                result = .ready(loaded > 0
-                    ? String(localized: "Server läuft, \(localServerModels.count) Modelle, \(loaded) davon geladen.")
-                    : String(localized: "Server läuft, \(localServerModels.count) Modelle."))
+                let count = localServerModels.count
+                result = .ready(count == 1 ? String(localized: "Verbunden · 1 Modell") : String(localized: "Verbunden · \(count) Modelle"))
             }
         case .claude:
             if let key = Keychain.read(account: Self.claudeKeyAccount) {
                 do {
                     try await ClaudeChatBackend.checkKey(key)
-                    result = .ready(String(localized: "Der Schlüssel funktioniert."))
+                    result = .ready(String(localized: "Schlüssel funktioniert"))
                 } catch {
                     result = .problem(error.localizedDescription)
                 }
