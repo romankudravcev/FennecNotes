@@ -91,8 +91,10 @@ struct MainView: View {
             }
         }
         .onChange(of: app.sidebarToggleRequests) { _, _ in toggleSidebar() }
-        // Picking a note in the overlay closes it.
+        // Picking a note (or a settings page) in the overlay closes it.
         .onChange(of: app.selectedMeetingID) { _, _ in overlayOpen = false }
+        .onChange(of: app.settingsPage) { _, _ in overlayOpen = false }
+        .animation(.smooth(duration: 0.2), value: app.settingsPage == nil)
         .background { if framed { FrameBackground(theme: theme, grain: themes.frameGrain) } else { theme.bgApp } }
         .background(TrafficLights(barHeight: WindowChrome.barHeight, leading: WindowChrome.lightsLeading))
         .ignoresSafeArea(.container, edges: .top)
@@ -133,7 +135,11 @@ struct MainView: View {
     private func sidebar(_ chrome: SidebarChrome) -> some View {
         VStack(spacing: 0) {
             SidebarTopBar(chrome: chrome)
-            SidebarView()
+            if app.settingsPage != nil {
+                SettingsSidebar()
+            } else {
+                SidebarView()
+            }
         }
         .background(chromeTheme.bgSidebar)
         .environment(\.theme, chromeTheme)
@@ -141,10 +147,21 @@ struct MainView: View {
 
     private func detail(_ chrome: SidebarChrome, width: CGFloat) -> some View {
         VStack(spacing: 0) {
-            TabBar(chrome: chrome)
-                .environment(\.theme, chromeTheme)
+            Group {
+                if let page = app.settingsPage {
+                    SettingsBar(chrome: chrome, page: page)
+                } else {
+                    TabBar(chrome: chrome)
+                }
+            }
+            .environment(\.theme, chromeTheme)
             ZStack(alignment: .top) {
-                if let document = app.document {
+                if let page = app.settingsPage {
+                    SettingsView(page: page)
+                        .frame(maxWidth: 820)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .id(page)
+                } else if let document = app.document {
                     NoteWorkspace(document: document, compact: width < 640)
                         .id(document.info.id)
                 } else {
@@ -225,6 +242,41 @@ private struct TabBar: View {
         .background(theme.bgSidebar)
         .overlay(alignment: .bottom) {
             // On the gradient frame the note card below makes its own edge.
+            if !theme.isOnFrame { Rectangle().fill(theme.border).frame(height: 1) }
+        }
+    }
+}
+
+/// In place of the tabs while the settings are open: the page's name and a button back to the notes.
+private struct SettingsBar: View {
+    let chrome: SidebarChrome
+    let page: SettingsPage
+    @EnvironmentObject private var app: AppState
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        HStack(spacing: 8) {
+            if !chrome.inline {
+                Color.clear.frame(width: WindowChrome.lightsWidth - 10, height: 1)
+                ChromeButton(symbol: "sidebar.left", help: "Seitenleiste einblenden (⌃⌘S)", action: chrome.toggle)
+            }
+            Image(systemName: page.symbol)
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(theme.accentText)
+                .padding(.leading, chrome.inline ? 8 : 0)
+            Text(page.title)
+                .font(.display(15))
+                .foregroundStyle(theme.text)
+                .lineLimit(1)
+            Spacer(minLength: 12)
+            ChromeButton(symbol: "xmark", help: "Einstellungen schließen (esc)") { app.closeSettings() }
+                .keyboardShortcut(.cancelAction)
+        }
+        .padding(.leading, 8).padding(.trailing, 12)
+        .frame(height: WindowChrome.barHeight)
+        .background(WindowDragArea())
+        .background(theme.bgSidebar)
+        .overlay(alignment: .bottom) {
             if !theme.isOnFrame { Rectangle().fill(theme.border).frame(height: 1) }
         }
     }

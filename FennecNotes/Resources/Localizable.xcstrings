@@ -1524,6 +1524,26 @@
         }
       }
     },
+    "Einstellungen schließen (esc)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close settings (esc)"
+          }
+        }
+      }
+    },
+    "Einstellungen …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings…"
+          }
+        }
+      }
+    },
     "Elektro-Violett" : {
       "localizations" : {
         "en" : {
@@ -4614,6 +4634,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Back to automatic"
+          }
+        }
+      }
+    },
+    "Zurück zu den Notizen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back to notes"
           }
         }
       }

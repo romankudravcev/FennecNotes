@@ -90,7 +90,7 @@ struct AssistantPane: View {
                 }
                 .pickerStyle(.inline)
                 Divider()
-                SettingsLink { Text("Assistent einrichten …") }
+                Button("Assistent einrichten …") { app.openSettings(.assistant) }
             } label: {
                 Label(compact ? "" : assistant.modelDescription, systemImage: assistant.provider.symbol)
                     .font(.inter(12))

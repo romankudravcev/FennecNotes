@@ -168,7 +168,7 @@ struct SidebarView: View {
             Rectangle().fill(theme.border).frame(height: 1)
             HStack(spacing: 6) {
                 RecordControl()
-                SettingsLink {
+                Button { app.openSettings() } label: {
                     Image(systemName: "gearshape")
                         .font(.system(size: 14))
                         .foregroundStyle(theme.textMuted)

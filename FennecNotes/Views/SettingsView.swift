@@ -1,16 +1,121 @@
 import AppKit
 import SwiftUI
 
-struct SettingsView: View {
-    var body: some View {
-        TabView {
-            RecordingSettings().tabItem { Label("Aufnahme", systemImage: "record.circle") }
-            StorageSettings().tabItem { Label("Speicherort & Sync", systemImage: "icloud") }
-            AppearanceSettings().tabItem { Label("Darstellung", systemImage: "paintpalette") }
-            TemplateSettings().tabItem { Label("Vorlagen", systemImage: "doc.text") }
-            AssistantSettingsView().tabItem { Label("Assistent", systemImage: "sparkles") }
+/// The settings pages. They open in the main window in place of the notes (⌘, or the gear
+/// bottom left), with the list of pages in the sidebar.
+enum SettingsPage: String, CaseIterable, Identifiable {
+    case recording, storage, appearance, templates, assistant
+
+    var id: String { rawValue }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .recording: "Aufnahme"
+        case .storage: "Speicherort & Sync"
+        case .appearance: "Darstellung"
+        case .templates: "Vorlagen"
+        case .assistant: "Assistent"
         }
-        .frame(width: 760, height: 560)
+    }
+
+    var symbol: String {
+        switch self {
+        case .recording: "record.circle"
+        case .storage: "icloud"
+        case .appearance: "paintpalette"
+        case .templates: "doc.text"
+        case .assistant: "sparkles"
+        }
+    }
+}
+
+/// One settings page, shown in the main window.
+struct SettingsView: View {
+    let page: SettingsPage
+
+    var body: some View {
+        Group {
+            switch page {
+            case .recording: RecordingSettings()
+            case .storage: StorageSettings()
+            case .appearance: AppearanceSettings()
+            case .templates: TemplateSettings()
+            case .assistant: AssistantSettingsView()
+            }
+        }
+        // The window's own background instead of the grey of a settings window.
+        .scrollContentBackground(.hidden)
+    }
+}
+
+/// The sidebar while the settings are open: back to the notes, then the pages.
+struct SettingsSidebar: View {
+    @EnvironmentObject private var app: AppState
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 1) {
+            SettingsSidebarRow(symbol: "chevron.left", title: "Zurück zu den Notizen", selected: false) {
+                app.closeSettings()
+            }
+            .help("Einstellungen schließen (esc)")
+
+            Text("Einstellungen")
+                .groupLabel(theme.textMuted)
+                .padding(.horizontal, 10).padding(.top, 16).padding(.bottom, 6)
+
+            ForEach(SettingsPage.allCases) { page in
+                SettingsSidebarRow(symbol: page.symbol, title: page.title, selected: app.settingsPage == page) {
+                    app.settingsPage = page
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 12).padding(.top, 2).padding(.bottom, 12)
+    }
+}
+
+/// A row in the settings sidebar, styled like a note in the file tree.
+private struct SettingsSidebarRow: View {
+    let symbol: String
+    let title: LocalizedStringKey
+    let selected: Bool
+    let action: () -> Void
+    @Environment(\.theme) private var theme
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                Image(systemName: symbol)
+                    .font(.system(size: 12, weight: selected ? .semibold : .regular))
+                    .foregroundStyle(selected ? theme.accentText : theme.textMuted)
+                    .frame(width: 18)
+                Text(title)
+                    .font(.inter(13, selected ? .semibold : .regular))
+                    .foregroundStyle(selected ? theme.text : theme.textSecondary)
+                    .lineLimit(1)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 8)
+            .frame(height: 30)
+            .contentShape(Rectangle())
+            .background {
+                if selected {
+                    RoundedRectangle(cornerRadius: 7, style: .continuous)
+                        .fill(theme.surface)
+                        .shadow(color: .black.opacity(0.06), radius: 2, y: 1)
+                        .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).stroke(theme.border))
+                        .overlay(alignment: .leading) {
+                            Capsule().fill(theme.accent).frame(width: 3).padding(.vertical, 8).padding(.leading, 3)
+                        }
+                } else if hovering {
+                    RoundedRectangle(cornerRadius: 7, style: .continuous).fill(theme.bgSubtle)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
     }
 }
 
