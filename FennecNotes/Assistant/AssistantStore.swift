@@ -174,12 +174,14 @@ final class AssistantStore: ObservableObject {
         suggestions.last { $0.minMemoryGB <= memoryGB } ?? suggestions.first
     }
 
-    /// "ca. 30 Min. Transkript": rounded to 5 minutes, then 15 minutes, then half hours.
+    /// How long a meeting may be for the model to read all of it in one question:
+    /// "ganze Meetings bis ca. 30 Min.", rounded to 5 minutes, then 15 minutes, then half hours.
+    /// Not a time it takes: answers come in seconds either way.
     static func transcriptLength(minutes: Int) -> String {
-        if minutes < 15 { return String(localized: "ca. \(max(5, Int((Double(minutes) / 5).rounded()) * 5)) Min. Transkript") }
-        if minutes < 60 { return String(localized: "ca. \(Int((Double(minutes) / 15).rounded()) * 15) Min. Transkript") }
+        if minutes < 15 { return String(localized: "ganze Meetings bis ca. \(max(5, Int((Double(minutes) / 5).rounded()) * 5)) Min.") }
+        if minutes < 60 { return String(localized: "ganze Meetings bis ca. \(Int((Double(minutes) / 15).rounded()) * 15) Min.") }
         let hours = (Double(minutes) / 30).rounded() / 2
-        return String(localized: "ca. \(hours.formatted(.number.precision(.fractionLength(0...1)))) Std. Transkript")
+        return String(localized: "ganze Meetings bis ca. \(hours.formatted(.number.precision(.fractionLength(0...1)))) Std.")
     }
 
     /// Told before the first question goes to Claude, and in the settings.

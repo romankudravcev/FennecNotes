@@ -109,12 +109,14 @@ struct AssistantSettingsView: View {
     private var readingRow: some View {
         switch assistant.provider {
         case .ollama, .localServer:
-            Picker("Liest pro Frage", selection: $assistant.localContextTokens) {
+            Picker(selection: $assistant.localContextTokens) {
                 ForEach(AssistantStore.contextChoices, id: \.self) { tokens in
                     let minutes = MaterialBudget.local(contextTokens: tokens) / MaterialBudget.charactersPerMinute
                     Text(verbatim: "\(AssistantStore.contextName(tokens)) · \(AssistantStore.transcriptLength(minutes: minutes))")
                         .tag(tokens)
                 }
+            } label: {
+                readingLabel
             }
             if assistant.provider == .localServer,
                let limit = assistant.localServerModels.first(where: { $0.id == assistant.localServerModel })?.maxContext,
@@ -124,7 +126,22 @@ struct AssistantSettingsView: View {
                     .font(.callout)
             }
         case .apple, .claude:
-            LabeledContent("Liest pro Frage", value: AssistantStore.transcriptLength(minutes: assistant.minutesPerQuestion))
+            LabeledContent {
+                Text(AssistantStore.transcriptLength(minutes: assistant.minutesPerQuestion))
+            } label: {
+                readingLabel
+            }
+        }
+    }
+
+    /// Says plainly that this is an amount of text, not a waiting time.
+    private var readingLabel: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("Liest auf einmal")
+            Text("Wie viel Meeting pro Frage ins Modell passt, nicht die Wartezeit. Bei längeren Meetings sucht FennecNotes die passenden Stellen heraus.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 

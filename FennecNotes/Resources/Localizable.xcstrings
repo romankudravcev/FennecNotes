@@ -1132,16 +1132,6 @@
         }
       }
     },
-    "ca. %@ Std. Transkript" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "about %@ h of transcript"
-          }
-        }
-      }
-    },
     "ca. %lld Cent pro Frage" : {
       "localizations" : {
         "en" : {
@@ -1158,16 +1148,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "about %lld GB download"
-          }
-        }
-      }
-    },
-    "ca. %lld Min. Transkript" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "about %lld min of transcript"
           }
         }
       }
@@ -2195,6 +2175,26 @@
         }
       }
     },
+    "ganze Meetings bis ca. %@ Std." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "whole meetings up to about %@ h"
+          }
+        }
+      }
+    },
+    "ganze Meetings bis ca. %lld Min." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "whole meetings up to about %lld min"
+          }
+        }
+      }
+    },
     "Gedämpfter Text" : {
       "localizations" : {
         "en" : {
@@ -3018,22 +3018,22 @@
         }
       }
     },
+    "Liest auf einmal" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reads at once"
+          }
+        }
+      }
+    },
     "Liest die Meetings …" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reading the meetings…"
-          }
-        }
-      }
-    },
-    "Liest pro Frage" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reads per question"
           }
         }
       }
@@ -5044,6 +5044,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "How FennecNotes takes notes in your meetings"
+          }
+        }
+      }
+    },
+    "Wie viel Meeting pro Frage ins Modell passt, nicht die Wartezeit. Bei längeren Meetings sucht FennecNotes die passenden Stellen heraus." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How much of a meeting fits into the model per question, not the waiting time. For longer meetings, FennecNotes picks out the relevant parts."
           }
         }
       }
