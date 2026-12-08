@@ -40,6 +40,8 @@ Schema **FennecNotes**, **⌘R**. Unter *Signing & Capabilities* dein Team eintr
 | LM Studio & Co. | auf dem Mac | wie Ollama; jeder Server mit OpenAI-Schnittstelle (LM Studio, llama.cpp, Jan, mlx-lm). |
 | Claude (Anthropic) | Cloud, eigener API-Schlüssel | die besten Antworten, auch über die ganze Bibliothek. Frage und Ausschnitte gehen an Anthropic (USA); vor dem ersten Senden fragt die App nach. Kosten über dein Anthropic-Konto. |
 
+Die Seite *Einstellungen › Assistent* zeigt die Modelle als Karten, prüft, ob das gewählte Modell erreichbar ist (bei Claude nur auf Knopfdruck), listet die installierten Ollama-/LM-Studio-Modelle mit Größe und Quantisierung, empfiehlt Modelle passend zum Arbeitsspeicher des Macs (Befehl zum Kopieren), schätzt die Kosten pro Frage bei Claude, zeigt, wie viele Minuten Transkript pro Frage gelesen werden, und schickt auf Wunsch eine Testfrage („Hallo!“, ohne Meeting-Inhalte) mit Zeitmessung.
+
 So funktioniert es: Passt alles ins Kontextfenster des Modells, liest es das ganze Meeting (bzw. alle Meetings). Sonst sucht FennecNotes per Stichwortsuche (BM25, Wortanfänge zählen mit) die passendsten Abschnitte aus Zusammenfassungen, Notizen und Transkript heraus. Unter jeder Antwort steht, wie viel davon gelesen wurde. Der Claude-Schlüssel liegt im Schlüsselbund.
 
 ## Synchronisation

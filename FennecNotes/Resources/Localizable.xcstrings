@@ -61,6 +61,26 @@
         }
       }
     },
+    "%@ / %@ pro Million Tokens (lesen / schreiben)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ / %2$@ per million tokens (read / write)"
+          }
+        }
+      }
+    },
+    "%@ GB Download · ab %lld GB Arbeitsspeicher" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ GB download · from %2$lld GB of memory"
+          }
+        }
+      }
+    },
     "%@ gespeichert" : {
       "localizations" : {
         "en" : {
@@ -171,16 +191,6 @@
         }
       }
     },
-    "%lldk Tokens" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lldk tokens"
-          }
-        }
-      }
-    },
     "1 Hinweis" : {
       "localizations" : {
         "en" : {
@@ -201,6 +211,16 @@
         }
       }
     },
+    "1 Std." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 hr"
+          }
+        }
+      }
+    },
     "10 Sekunden" : {
       "localizations" : {
         "en" : {
@@ -211,12 +231,42 @@
         }
       }
     },
+    "15 Min." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "15 min"
+          }
+        }
+      }
+    },
+    "2 Std." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 hrs"
+          }
+        }
+      }
+    },
     "3 Sekunden" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "3 seconds"
+          }
+        }
+      }
+    },
+    "4 Std." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4 hrs"
           }
         }
       }
@@ -241,12 +291,32 @@
         }
       }
     },
+    "Adresse" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Address"
+          }
+        }
+      }
+    },
     "Akzenttext" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Accent text"
+          }
+        }
+      }
+    },
+    "Alle Modelle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All models"
           }
         }
       }
@@ -311,12 +381,42 @@
         }
       }
     },
+    "Apple Intelligence ist %@. Einschalten unter Systemeinstellungen › Apple Intelligence & Siri." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence is %@. Turn it on in System Settings › Apple Intelligence & Siri."
+          }
+        }
+      }
+    },
     "Apple Intelligence ist auf diesem Mac %@. Wähle unter Einstellungen › Assistent ein anderes Modell." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple Intelligence is %@ on this Mac. Choose another model in Settings › Assistant."
+          }
+        }
+      }
+    },
+    "Apple Intelligence ist bereit." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence is ready."
+          }
+        }
+      }
+    },
+    "Apples Sprachmodell auf dem Gerät" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple's on-device language model"
           }
         }
       }
@@ -742,6 +842,16 @@
         }
       }
     },
+    "Ausprobieren" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try it"
+          }
+        }
+      }
+    },
     "Automatisch" : {
       "localizations" : {
         "en" : {
@@ -828,6 +938,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Edit …"
+          }
+        }
+      }
+    },
+    "Befehl kopieren" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy command"
           }
         }
       }
@@ -972,12 +1092,72 @@
         }
       }
     },
+    "bis %lldk Kontext" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "up to %lldk context"
+          }
+        }
+      }
+    },
+    "bis ≈ 5 Std." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "up to ≈ 5 hrs"
+          }
+        }
+      }
+    },
+    "braucht %lld GB" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "needs %lld GB"
+          }
+        }
+      }
+    },
+    "Braucht einen Mac mit Apple-Chip und eingeschaltetes Apple Intelligence (Systemeinstellungen › Apple Intelligence & Siri). Das Modell ist klein: Es beantwortet Fragen zu einem Meeting gut, über viele Meetings hinweg sieht es aber nur wenige Ausschnitte. Dafür eignen sich Ollama oder Claude besser." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Needs a Mac with Apple silicon and Apple Intelligence turned on (System Settings › Apple Intelligence & Siri). The model is small: it answers questions about one meeting well, but across many meetings it only sees a few excerpts. Ollama or Claude are better for that."
+          }
+        }
+      }
+    },
+    "ca. 4.000 Tokens" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "about 4,000 tokens"
+          }
+        }
+      }
+    },
     "Checkliste" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Checklist"
+          }
+        }
+      }
+    },
+    "Claude Console öffnen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Claude Console"
           }
         }
       }
@@ -998,6 +1178,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Claude can't be reached. Are you connected to the internet?"
+          }
+        }
+      }
+    },
+    "Cloud, USA" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cloud, USA"
           }
         }
       }
@@ -1033,6 +1223,16 @@
         }
       }
     },
+    "Das Modell kann höchstens %lldk Tokens. Wähle weniger, sonst schneidet der Server ab." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The model handles at most %lldk tokens. Choose less, or the server cuts the text off."
+          }
+        }
+      }
+    },
     "Das Senden an Anthropic ist nicht erlaubt. Du kannst es unter Einstellungen › Assistent erlauben." : {
       "localizations" : {
         "en" : {
@@ -1049,6 +1249,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The transcript runs live. After the meeting, FennecNotes assigns every line to a person. Name someone once, and their voice is recognized next time."
+          }
+        }
+      }
+    },
+    "Datenschutz" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy"
           }
         }
       }
@@ -1073,6 +1283,16 @@
         }
       }
     },
+    "Dein Mac hat %lld GB Arbeitsspeicher. Befehl kopieren, im Terminal einfügen, danach oben „Erneut prüfen“." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Mac has %lld GB of memory. Copy the command, paste it into Terminal, then click “Check again” above."
+          }
+        }
+      }
+    },
     "Deine Dateien, dein Ordner" : {
       "localizations" : {
         "en" : {
@@ -1083,12 +1303,12 @@
         }
       }
     },
-    "Den Schlüssel erstellst du in der Claude Console (platform.claude.com) unter „API Keys“. Die Kosten rechnet Anthropic über dein Konto ab: eine Frage zu einem Meeting kostet etwa 0,2 Cent (Haiku) bis 8 Cent (Opus), über alle Meetings bis etwa 30 Cent; Nachfragen sind günstiger. Der Schlüssel liegt im Schlüsselbund dieses Macs." : {
+    "Den Schlüssel erstellst du in der Claude Console unter „API Keys“ und lädst dort Guthaben auf. Abgerechnet wird über dein Anthropic-Konto, nicht über FennecNotes." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Create the key in the Claude Console (platform.claude.com) under “API Keys”. Anthropic bills your account: a question about one meeting costs about 0.2 cents (Haiku) to 8 cents (Opus), across all meetings up to about 30 cents; follow-up questions cost less. The key is kept in this Mac's keychain."
+            "value" : "Create the key in the Claude Console under “API Keys” and add credit there. Anthropic bills your account, not FennecNotes."
           }
         }
       }
@@ -1143,12 +1363,32 @@
         }
       }
     },
+    "Der Schlüssel funktioniert." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The key works."
+          }
+        }
+      }
+    },
     "Der Server antwortet mit Fehler %lld." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "The server responded with error %lld."
+          }
+        }
+      }
+    },
+    "Der Server läuft, bietet aber kein Modell an. Lade in LM Studio ein Modell." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server is running but offers no model. Load a model in LM Studio."
           }
         }
       }
@@ -1204,22 +1444,32 @@
         }
       }
     },
+    "Die Adresse zeigt auf einen anderen Rechner. Fragen und Ausschnitte aus deinen Meetings gehen dorthin." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The address points to another computer. Questions and excerpts from your meetings go there."
+          }
+        }
+      }
+    },
+    "Die besten Antworten, über die Cloud" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The best answers, via the cloud"
+          }
+        }
+      }
+    },
     "Die Frage passt mit den Ausschnitten nicht in das Kontextfenster des Modells." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "The question and its excerpts don't fit into the model's context window."
-          }
-        }
-      }
-    },
-    "Die Kontextlänge hier muss zu der passen, mit der das Modell im Server geladen ist." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The context length here must match the one the model is loaded with in the server."
           }
         }
       }
@@ -1454,6 +1704,16 @@
         }
       }
     },
+    "Ein einstündiges Meeting liest das Modell ganz. Bei Fragen über viele Meetings sucht FennecNotes die passendsten Abschnitte heraus." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The model reads a one-hour meeting in full. For questions across many meetings, FennecNotes picks the best-matching passages."
+          }
+        }
+      }
+    },
     "Ein paar Einstellungen und Kurzbefehle" : {
       "localizations" : {
         "en" : {
@@ -1490,6 +1750,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show introduction"
+          }
+        }
+      }
+    },
+    "Eingebaut, nichts einzurichten" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Built in, nothing to set up"
           }
         }
       }
@@ -1555,6 +1825,16 @@
       },
       "extractionState" : "manual"
     },
+    "Empfohlene Modelle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recommended models"
+          }
+        }
+      }
+    },
     "Entferne Echo …" : {
       "localizations" : {
         "en" : {
@@ -1585,6 +1865,16 @@
         }
       }
     },
+    "Erneut prüfen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check again"
+          }
+        }
+      }
+    },
     "Erneut versuchen" : {
       "localizations" : {
         "en" : {
@@ -1611,6 +1901,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Created"
+          }
+        }
+      }
+    },
+    "Erstes Wort nach %@, fertig nach %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First word after %1$@, done after %2$@."
           }
         }
       }
@@ -1805,12 +2105,42 @@
         }
       }
     },
+    "Fragen stellst du in der Schublade rechts neben einer Notiz unter „Fragen“: zu diesem Meeting, seinem Ordner oder allen Meetings." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask questions in the drawer to the right of a note, under “Ask”: about that meeting, its folder or all meetings."
+          }
+        }
+      }
+    },
+    "Fragen und Meetings bleiben auf diesem Mac." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questions and meetings stay on this Mac."
+          }
+        }
+      }
+    },
     "Fragen zu diesem Meeting oder allen Meetings stellen" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ask questions about this meeting or all meetings"
+          }
+        }
+      }
+    },
+    "Freie Modelle auf deinem Mac" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free models on your Mac"
           }
         }
       }
@@ -1835,12 +2165,22 @@
         }
       }
     },
-    "Für LM Studio: Modell laden, dann unter „Developer“ den Server starten (Adresse http://localhost:1234/v1). Geht auch mit llama.cpp, Jan oder mlx-lm, solange der Server die OpenAI-Schnittstelle anbietet." : {
+    "Für längere Fragen über mehrere Meetings." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "For LM Studio: load a model, then start the server under “Developer” (address http://localhost:1234/v1). Also works with llama.cpp, Jan or mlx-lm, as long as the server offers the OpenAI interface."
+            "value" : "For longer questions across several meetings."
+          }
+        }
+      }
+    },
+    "Für schnelle Fragen zu einzelnen Meetings; kostet fast nichts." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For quick questions about single meetings; costs almost nothing."
           }
         }
       }
@@ -1881,6 +2221,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Muted text"
+          }
+        }
+      }
+    },
+    "geladen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "loaded"
+          }
+        }
+      }
+    },
+    "Genauer, schreibt sehr gutes Deutsch." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More accurate, writes very good German."
+          }
+        }
+      }
+    },
+    "Geschätzt für ein einstündiges Meeting (etwa 18.000 Tokens) und für Fragen über alle Meetings, bei denen höchstens etwa 70.000 Tokens gelesen werden. Nachfragen kosten weniger, weil Anthropic den Text kurz zwischenspeichert. Lehnt ein Schutzfilter bei Opus oder Sonnet eine Frage ab, antwortet automatisch ein anderes Claude-Modell." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimated for a one-hour meeting (about 18,000 tokens) and for questions across all meetings, which read at most about 70,000 tokens. Follow-up questions cost less because Anthropic caches the text briefly. If a safety filter declines a question on Opus or Sonnet, another Claude model answers automatically."
           }
         }
       }
@@ -1994,6 +2364,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Base colour"
+          }
+        }
+      }
+    },
+    "Guter Allrounder, versteht Deutsch gut." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Good all-rounder, understands German well."
           }
         }
       }
@@ -2128,12 +2508,12 @@
         }
       }
     },
-    "Im Notizfenster öffnest du die Schublade am rechten Rand und wählst „Fragen“. Gesucht wird im Meeting, im Ordner oder in allen Meetings." : {
+    "Im Schlüsselbund" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In the notes window, open the drawer on the right edge and choose “Ask”. It searches the meeting, its folder or all meetings."
+            "value" : "In the keychain"
           }
         }
       }
@@ -2178,12 +2558,52 @@
         }
       }
     },
+    "In LM Studio: ein Modell laden, dann unter „Developer“ den Server starten. Geht auch mit llama.cpp, Jan oder mlx-lm, solange der Server die OpenAI-Schnittstelle anbietet." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In LM Studio: load a model, then start the server under “Developer”. Also works with llama.cpp, Jan or mlx-lm, as long as the server offers the OpenAI interface."
+          }
+        }
+      }
+    },
     "In neuem Tab öffnen" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open in new tab"
+          }
+        }
+      }
+    },
+    "installiert" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "installed"
+          }
+        }
+      }
+    },
+    "Installierte Modelle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installed models"
+          }
+        }
+      }
+    },
+    "Jeder Server mit OpenAI-Schnittstelle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Any server with an OpenAI interface"
           }
         }
       }
@@ -2288,6 +2708,16 @@
         }
       }
     },
+    "keine" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "none"
+          }
+        }
+      }
+    },
     "Keine Aufgaben erkannt." : {
       "localizations" : {
         "en" : {
@@ -2368,6 +2798,16 @@
         }
       }
     },
+    "Klein und schnell, für Macs mit 8–16 GB." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Small and fast, for Macs with 8–16 GB."
+          }
+        }
+      }
+    },
     "Knöpfe" : {
       "localizations" : {
         "en" : {
@@ -2388,6 +2828,26 @@
         }
       }
     },
+    "Kontextfenster" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Context window"
+          }
+        }
+      }
+    },
+    "Kontextlänge" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Context length"
+          }
+        }
+      }
+    },
     "Kontrast" : {
       "localizations" : {
         "en" : {
@@ -2404,6 +2864,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Converting %@ …"
+          }
+        }
+      }
+    },
+    "Kopiert" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copied"
+          }
+        }
+      }
+    },
+    "Kosten" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cost"
+          }
+        }
+      }
+    },
+    "Kostenlos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free"
           }
         }
       }
@@ -2488,6 +2978,16 @@
         }
       }
     },
+    "leer = das geladene Modell" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "empty = the loaded model"
+          }
+        }
+      }
+    },
     "Lesbarkeit" : {
       "localizations" : {
         "en" : {
@@ -2524,6 +3024,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Read"
+          }
+        }
+      }
+    },
+    "Liest am genauesten, auch über viele Meetings hinweg. Etwas langsamer." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reads most accurately, even across many meetings. A little slower."
           }
         }
       }
@@ -2599,6 +3109,26 @@
         }
       }
     },
+    "LM Studio herunterladen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download LM Studio"
+          }
+        }
+      }
+    },
+    "Lokal" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local"
+          }
+        }
+      }
+    },
     "Lokaler Server" : {
       "localizations" : {
         "en" : {
@@ -2629,12 +3159,12 @@
         }
       }
     },
-    "Läuft auf deinem Mac und braucht nichts weiter. Das Modell ist aber klein und kann nur wenig Text auf einmal lesen: pro Frage passen nur einige Ausschnitte hinein. Gut für Fragen zu einem Meeting, für Fragen über viele Meetings eher Ollama oder Claude." : {
+    "Längere Meetings liest das Modell nicht ganz: FennecNotes sucht für jede Frage die passendsten Abschnitte aus Zusammenfassung, Notizen und Transkript heraus." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Runs on your Mac and needs nothing else. But the model is small and can only read a little text at once: only a few excerpts fit into each question. Good for questions about one meeting; for questions across many meetings, Ollama or Claude work better."
+            "value" : "The model doesn't read longer meetings in full: for each question, FennecNotes picks the best-matching passages from summary, notes and transcript."
           }
         }
       }
@@ -2645,16 +3175,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Runs on your Mac. Nothing leaves the device."
-          }
-        }
-      }
-    },
-    "Läuft auf deinem Mac. Ollama von ollama.com installieren und ein Modell laden, z. B. im Terminal: `ollama pull qwen3:8b` (etwa 5 GB, gut ab 16 GB Arbeitsspeicher) oder `ollama pull gemma3:12b` (ab 24 GB)." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Runs on your Mac. Install Ollama from ollama.com and download a model, e.g. in Terminal: `ollama pull qwen3:8b` (about 5 GB, good from 16 GB of memory) or `ollama pull gemma3:12b` (from 24 GB)."
           }
         }
       }
@@ -2729,12 +3249,12 @@
         }
       }
     },
-    "Mehr Kontext heißt: mehr vom Transkript passt in eine Frage, aber das Modell braucht mehr Arbeitsspeicher und antwortet langsamer." : {
+    "Mehr Kontext: mehr Transkript passt in eine Frage, aber das Modell braucht mehr Arbeitsspeicher und antwortet langsamer. 16k sind ein guter Start, 32k und mehr ab 32 GB Arbeitsspeicher. Bei LM Studio muss der Wert zu dem passen, mit dem das Modell geladen ist." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "More context means more of the transcript fits into a question, but the model needs more memory and answers more slowly."
+            "value" : "More context: more transcript fits into a question, but the model needs more memory and answers more slowly. 16k is a good start, 32k and more from 32 GB of memory. With LM Studio, the value must match the one the model is loaded with."
           }
         }
       }
@@ -2826,16 +3346,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Model"
-          }
-        }
-      }
-    },
-    "Modelle neu laden" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reload models"
           }
         }
       }
@@ -3031,6 +3541,16 @@
         }
       }
     },
+    "Noch kein API-Schlüssel eingetragen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No API key entered yet."
+          }
+        }
+      }
+    },
     "Noch kein Transkript." : {
       "localizations" : {
         "en" : {
@@ -3107,6 +3627,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not asked yet"
+          }
+        }
+      }
+    },
+    "Noch nicht geprüft." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not checked yet."
+          }
+        }
+      }
+    },
+    "Noch nicht geprüft. „Prüfen“ fragt bei Anthropic nach, ob der Schlüssel gilt; aus deinen Meetings wird dabei nichts gesendet." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not checked yet. “Check” asks Anthropic whether the key is valid; nothing from your meetings is sent."
           }
         }
       }
@@ -3292,12 +3832,62 @@
         }
       }
     },
+    "Ollama %@ läuft, %lld Modelle installiert." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama %1$@ is running, %2$lld models installed."
+          }
+        }
+      }
+    },
     "Ollama antwortet nicht unter %@. Läuft Ollama?" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ollama isn't answering at %@. Is Ollama running?"
+          }
+        }
+      }
+    },
+    "Ollama gibt es kostenlos auf ollama.com. Nach der Installation läuft es im Hintergrund; FennecNotes findet es unter der Adresse oben." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama is free at ollama.com. Once installed it runs in the background; FennecNotes finds it at the address above."
+          }
+        }
+      }
+    },
+    "Ollama herunterladen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download Ollama"
+          }
+        }
+      }
+    },
+    "Ollama läuft, %lld Modelle installiert." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama is running, %lld models installed."
+          }
+        }
+      }
+    },
+    "Ollama läuft, hat aber noch kein Modell. Lade unten eines herunter." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama is running but has no model yet. Download one below."
           }
         }
       }
@@ -3362,6 +3952,16 @@
         }
       }
     },
+    "passt zu deinem Mac" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fits your Mac"
+          }
+        }
+      }
+    },
     "Pause" : {},
     "Person 2" : {
       "localizations" : {
@@ -3409,6 +4009,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Privacy"
+          }
+        }
+      }
+    },
+    "Pro Frage" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per question"
+          }
+        }
+      }
+    },
+    "Prüfen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check"
           }
         }
       }
@@ -3464,6 +4084,16 @@
       },
       "extractionState" : "manual"
     },
+    "Schickt nur „Hallo!“, nichts aus deinen Meetings. Ein lokales Modell wird beim ersten Mal erst in den Arbeitsspeicher geladen, das kann einige Sekunden dauern." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sends only “Hello!”, nothing from your meetings. A local model is loaded into memory the first time, which can take a few seconds."
+          }
+        }
+      }
+    },
     "Schnelle Notiz, wird mit Zeitstempel eingefügt" : {
       "localizations" : {
         "en" : {
@@ -3510,6 +4140,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Good to have you here"
+          }
+        }
+      }
+    },
+    "Sehr gute Antworten zum halben Preis von Opus." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Very good answers at half the price of Opus."
           }
         }
       }
@@ -3580,6 +4220,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Allow sending to Anthropic"
+          }
+        }
+      }
+    },
+    "Server läuft, %lld Modelle, %lld davon geladen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server is running, %1$lld models, %2$lld of them loaded."
+          }
+        }
+      }
+    },
+    "Server läuft, %lld Modelle." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server is running, %lld models."
+          }
+        }
+      }
+    },
+    "Server und Modell" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server and model"
           }
         }
       }
@@ -3922,6 +4592,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Event"
+          }
+        }
+      }
+    },
+    "Testfrage senden" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send test question"
           }
         }
       }
@@ -4278,6 +4958,16 @@
         }
       }
     },
+    "Wartet auf die Antwort …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting for the answer…"
+          }
+        }
+      }
+    },
     "Warum alles auf deinem Mac bleibt" : {
       "localizations" : {
         "en" : {
@@ -4408,6 +5098,16 @@
         }
       }
     },
+    "Wie viel pro Frage gelesen wird" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How much is read per question"
+          }
+        }
+      }
+    },
     "Wiederholen (⇧⌘Z)" : {
       "localizations" : {
         "en" : {
@@ -4434,6 +5134,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Processing – click to open"
+          }
+        }
+      }
+    },
+    "Wird geprüft …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking…"
           }
         }
       }
@@ -4564,6 +5274,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Too many requests, or credit used up. Try again in a moment."
+          }
+        }
+      }
+    },
+    "Zugang" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Access"
           }
         }
       }
@@ -4854,6 +5574,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remove “%@” (folder missing)"
+          }
+        }
+      }
+    },
+    "≈ %@ pro Frage zu einem Meeting · ≈ %@ über alle Meetings" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "≈ %1$@ per question about one meeting · ≈ %2$@ across all meetings"
+          }
+        }
+      }
+    },
+    "≈ %@ Std. Transkript pro Frage" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "≈ %@ hrs of transcript per question"
+          }
+        }
+      }
+    },
+    "≈ %lld Min. Transkript pro Frage" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "≈ %lld min of transcript per question"
+          }
+        }
+      }
+    },
+    "≈ 4 Std." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "≈ 4 hrs"
+          }
+        }
+      }
+    },
+    "≈ 6 Min." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "≈ 6 min"
           }
         }
       }

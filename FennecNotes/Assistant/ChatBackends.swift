@@ -20,6 +20,29 @@ enum AssistantError: LocalizedError {
     }
 }
 
+/// How much meeting material each kind of model reads per question, in characters.
+enum MaterialBudget {
+    static let apple = 6_000
+    static let claude = 240_000
+    /// About 2.5 characters per token for German and English, minus room for instructions, conversation and answer.
+    static func local(contextTokens: Int) -> Int { max(3_000, (contextTokens - 3_000) * 5 / 2) }
+    /// One minute of transcript: about 120 words plus timestamps and speaker names.
+    static let charactersPerMinute = 1_000
+}
+
+/// A model a local server offers, with what it tells about it.
+struct LocalModel: Identifiable, Hashable, Sendable {
+    var id: String
+    var sizeBytes: Int64?
+    var parameterSize: String?
+    var quantization: String?
+    var family: String?
+    /// LM Studio: whether the model is in memory right now.
+    var loaded: Bool?
+    /// LM Studio: the longest context the model supports.
+    var maxContext: Int?
+}
+
 /// A language model that answers with streamed text.
 protocol ChatBackend: Sendable {
     /// Characters of meeting material that fit next to the instructions, the conversation and the answer.
@@ -36,7 +59,7 @@ protocol ChatBackend: Sendable {
 /// Apple's on-device model. Its context window is small (about 4,000 tokens for everything),
 /// so only a handful of excerpts fit in and the conversation is cut short.
 struct AppleChatBackend: ChatBackend {
-    var materialBudget: Int { 6_000 }
+    var materialBudget: Int { MaterialBudget.apple }
     var historyTurns: Int { 2 }
 
     func stream(instructions: String, material: String, messages: [ChatMessage]) -> AsyncThrowingStream<String, Error> {
@@ -81,8 +104,7 @@ struct OllamaChatBackend: ChatBackend {
     let model: String
     let contextTokens: Int
 
-    /// About 2.5 characters per token for German and English, minus room for instructions, conversation and answer.
-    var materialBudget: Int { max(3_000, (contextTokens - 3_000) * 5 / 2) }
+    var materialBudget: Int { MaterialBudget.local(contextTokens: contextTokens) }
     var historyTurns: Int { 6 }
 
     func stream(instructions: String, material: String, messages: [ChatMessage]) -> AsyncThrowingStream<String, Error> {
@@ -107,12 +129,28 @@ struct OllamaChatBackend: ChatBackend {
         }
     }
 
-    static func models(at baseURL: URL) async throws -> [String] {
+    static func models(at baseURL: URL) async throws -> [LocalModel] {
         let url = baseURL.appending(path: "api/tags")
         let data = try await HTTPLines.get(url, unreachable: String(localized: "Ollama antwortet nicht unter \(baseURL.absoluteString). Läuft Ollama?"))
         let json = try JSONSerialization.jsonObject(with: data) as? [String: Any]
         let models = json?["models"] as? [[String: Any]] ?? []
-        return models.compactMap { $0["name"] as? String }.sorted()
+        return models.compactMap { entry -> LocalModel? in
+            guard let name = entry["name"] as? String else { return nil }
+            let details = entry["details"] as? [String: Any]
+            return LocalModel(id: name,
+                              sizeBytes: (entry["size"] as? NSNumber)?.int64Value,
+                              parameterSize: details?["parameter_size"] as? String,
+                              quantization: details?["quantization_level"] as? String,
+                              family: details?["family"] as? String)
+        }
+        .sorted { $0.id < $1.id }
+    }
+
+    /// "0.12.3", or nil when Ollama doesn't answer.
+    static func version(at baseURL: URL) async -> String? {
+        guard let data = try? await HTTPLines.get(baseURL.appending(path: "api/version"), unreachable: ""),
+              let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return nil }
+        return json["version"] as? String
     }
 }
 
@@ -123,7 +161,7 @@ struct OpenAICompatibleChatBackend: ChatBackend {
     let model: String
     let contextTokens: Int
 
-    var materialBudget: Int { max(3_000, (contextTokens - 3_000) * 5 / 2) }
+    var materialBudget: Int { MaterialBudget.local(contextTokens: contextTokens) }
     var historyTurns: Int { 6 }
 
     func stream(instructions: String, material: String, messages: [ChatMessage]) -> AsyncThrowingStream<String, Error> {
@@ -153,12 +191,30 @@ struct OpenAICompatibleChatBackend: ChatBackend {
         }
     }
 
-    static func models(at baseURL: URL) async throws -> [String] {
+    /// LM Studio tells more (loaded or not, context, quantisation) under /api/v0; other servers only list names.
+    static func models(at baseURL: URL) async throws -> [LocalModel] {
+        var root = baseURL.absoluteString
+        if root.hasSuffix("/") { root.removeLast() }
+        if root.hasSuffix("/v1") { root.removeLast(3) }
+        if let lmStudio = URL(string: root + "/api/v0/models"),
+           let data = try? await HTTPLines.get(lmStudio, unreachable: ""),
+           let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+           let entries = json["data"] as? [[String: Any]] {
+            return entries.compactMap { entry -> LocalModel? in
+                guard let id = entry["id"] as? String, entry["type"] as? String != "embeddings" else { return nil }
+                return LocalModel(id: id,
+                                  quantization: entry["quantization"] as? String,
+                                  family: entry["arch"] as? String,
+                                  loaded: (entry["state"] as? String).map { $0 == "loaded" },
+                                  maxContext: (entry["max_context_length"] as? NSNumber)?.intValue)
+            }
+            .sorted { $0.id < $1.id }
+        }
         let data = try await HTTPLines.get(baseURL.appending(path: "models"),
                                            unreachable: String(localized: "Kein Server unter \(baseURL.absoluteString). Ist der Server in LM Studio gestartet?"))
         let json = try JSONSerialization.jsonObject(with: data) as? [String: Any]
         let models = json?["data"] as? [[String: Any]] ?? []
-        return models.compactMap { $0["id"] as? String }.sorted()
+        return models.compactMap { ($0["id"] as? String).map { LocalModel(id: $0) } }.sorted { $0.id < $1.id }
     }
 }
 
@@ -172,8 +228,16 @@ struct ClaudeChatBackend: ChatBackend {
 
     /// Claude's window (1M tokens) takes whole transcripts. The cap keeps a question across the
     /// whole library to roughly 60–70k tokens, so it stays affordable.
-    var materialBudget: Int { 240_000 }
+    var materialBudget: Int { MaterialBudget.claude }
     var historyTurns: Int { 10 }
+
+    /// Checks the key by listing the models (free, sends nothing from the meetings).
+    static func checkKey(_ key: String) async throws {
+        var request = URLRequest(url: URL(string: "https://api.anthropic.com/v1/models")!)
+        request.setValue(key, forHTTPHeaderField: "x-api-key")
+        request.setValue("2026-10-21", forHTTPHeaderField: "anthropic-version")
+        _ = try await HTTPLines.get(request, unreachable: String(localized: "Claude ist nicht erreichbar. Besteht eine Internetverbindung?"))
+    }
 
     func stream(instructions: String, material: String, messages: [ChatMessage]) -> AsyncThrowingStream<String, Error> {
         var request = URLRequest(url: URL(string: "https://api.anthropic.com/v1/messages")!)
@@ -259,12 +323,21 @@ private enum HTTPLines {
     }
 
     static func get(_ url: URL, unreachable: String) async throws -> Data {
-        var request = URLRequest(url: url)
+        try await get(URLRequest(url: url), unreachable: unreachable)
+    }
+
+    static func get(_ request: URLRequest, unreachable: String) async throws -> Data {
+        var request = request
         request.timeoutInterval = 10
         do {
             let (data, response) = try await URLSession.shared.data(for: request)
             if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
-                throw AssistantError.message(String(localized: "Der Server antwortet mit Fehler \(http.statusCode)."))
+                switch http.statusCode {
+                case 401, 403:
+                    throw AssistantError.message(String(localized: "Der API-Schlüssel wurde abgelehnt. Prüfe ihn unter Einstellungen › Assistent."))
+                default:
+                    throw AssistantError.message(String(localized: "Der Server antwortet mit Fehler \(http.statusCode)."))
+                }
             }
             return data
         } catch let error as URLError {
