@@ -12,6 +12,16 @@ enum AudioRetention: String, CaseIterable, Identifiable {
         case .forever: return String(localized: "Für immer behalten")
         }
     }
+    /// Short, for the segmented control in the settings.
+    var shortLabel: String {
+        switch self {
+        case .immediately: return String(localized: "Nicht")
+        case .days7: return String(localized: "7 Tage")
+        case .days30: return String(localized: "30 Tage")
+        case .forever: return String(localized: "Immer")
+        }
+    }
+
     var days: Int? {
         switch self {
         case .immediately: return 0

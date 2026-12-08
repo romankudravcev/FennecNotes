@@ -108,6 +108,8 @@ struct OverlayView: View {
         switch state {
         case let .countdown(app, seconds):
             CountdownContent(app: app, seconds: seconds, total: max(recording.countdownSeconds, 1))
+        case let .rehearsal(seconds):
+            RehearsalContent(seconds: seconds) { controller.endRehearsal() }
         case let .pill(since):
             PillContent(controller: controller, since: since)
         case let .expanded(since):
@@ -224,6 +226,44 @@ private struct CountdownContent: View {
                     .buttonStyle(HUDButtonStyle(kind: .secondary))
                 Button("Jetzt starten") { recording.recordNow() }
                     .buttonStyle(HUDButtonStyle(kind: .accent))
+            }
+        }
+        .padding(16)
+        .frame(width: 340)
+    }
+}
+
+/// "Probelauf" from the settings: looks like the countdown card, records nothing.
+private struct RehearsalContent: View {
+    let seconds: Int
+    let close: () -> Void
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 12) {
+                AnimatedFennecMark(active: true)
+                    .frame(width: 22, height: 22)
+                    .foregroundStyle(theme.onAccent)
+                    .padding(7)
+                    .background(theme.accent, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Probelauf").font(.inter(14, .semibold))
+                    Text("Starte jetzt eine Bildschirmfreigabe: Sehen die anderen dieses Fenster?")
+                        .font(.inter(12))
+                        .foregroundStyle(theme.color("hud-muted"))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 12)
+                CountdownRing(seconds: seconds, total: OverlayController.rehearsalSeconds)
+            }
+            HStack(spacing: 8) {
+                Text("Es wird nichts aufgenommen.")
+                    .font(.inter(12))
+                    .foregroundStyle(theme.color("hud-muted"))
+                Spacer(minLength: 8)
+                Button("Beenden", action: close)
+                    .buttonStyle(HUDButtonStyle(kind: .secondary))
             }
         }
         .padding(16)

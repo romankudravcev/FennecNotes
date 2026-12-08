@@ -64,6 +64,8 @@ enum OverlayAnchor: String, CaseIterable {
 enum OverlayState: Equatable {
     case hidden
     case countdown(MeetingApp, Int)
+    /// "Probelauf" from the settings: the countdown card without a meeting, to try screen sharing.
+    case rehearsal(Int)
     case pill(Date)
     case expanded(Date)
     case processing(String)
@@ -73,7 +75,7 @@ enum OverlayState: Equatable {
     var layoutKey: String {
         switch self {
         case .hidden: return "hidden"
-        case .countdown: return "countdown"
+        case .countdown, .rehearsal: return "countdown"
         case .pill: return "pill"
         case .expanded: return "expanded"
         case .processing: return "processing"
@@ -87,6 +89,11 @@ enum OverlayState: Equatable {
 final class OverlayController: ObservableObject {
     @Published var expanded = false
     @Published var finished: MeetingRef?
+    /// Seconds left of a rehearsal ("Probelauf" in the settings); nil when none runs.
+    @Published private(set) var rehearsal: Int?
+    /// Length of a rehearsal: long enough to start a screen share and look.
+    static let rehearsalSeconds = 20
+    private var rehearsalTimer: Timer?
     /// The card's frame inside the panel (top-left origin), reported by the view. Used for click-through.
     var cardFrame: CGRect = .zero
     /// Where the recording card docks (moved by dragging; magnetic to corners and top/bottom middle).
@@ -129,6 +136,8 @@ final class OverlayController: ObservableObject {
             .sink { [weak self] phase in
                 guard let self else { return }
                 if case .recording = phase { self.lastMeeting = self.app.recording.meeting }
+                // A real meeting replaces a rehearsal.
+                if case .idle = phase {} else if self.rehearsal != nil { self.endRehearsal() }
                 if case .idle = phase, let meeting = self.lastMeeting, self.panel?.isVisible == true {
                     self.lastMeeting = nil
                     self.showFinished(meeting)
@@ -141,6 +150,7 @@ final class OverlayController: ObservableObject {
     var state: OverlayState {
         guard enabled else { return .hidden }
         if let finished { return .finished(finished) }
+        if let rehearsal, case .idle = app.recording.phase { return .rehearsal(rehearsal) }
         switch app.recording.phase {
         case .idle: return .hidden
         case let .countdown(app, seconds): return .countdown(app, seconds)
@@ -279,6 +289,34 @@ final class OverlayController: ObservableObject {
         finishedTimer = Timer.scheduledTimer(withTimeInterval: 8, repeats: false) { [weak self] _ in
             Task { @MainActor in self?.dismissFinished() }
         }
+        update()
+    }
+
+    // MARK: Rehearsal
+
+    /// Shows the countdown card for a while, so the user can check whether their screen
+    /// sharing app leaves it out. Nothing is recorded.
+    func startRehearsal() {
+        guard enabled, case .idle = app.recording.phase else { return }
+        finished = nil
+        rehearsal = Self.rehearsalSeconds
+        rehearsalTimer?.invalidate()
+        rehearsalTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+            Task { @MainActor in self?.tickRehearsal() }
+        }
+        update()
+    }
+
+    private func tickRehearsal() {
+        guard let left = rehearsal else { return }
+        if left <= 1 { endRehearsal() } else { rehearsal = left - 1 }
+    }
+
+    func endRehearsal() {
+        rehearsalTimer?.invalidate()
+        rehearsalTimer = nil
+        guard rehearsal != nil else { return }
+        rehearsal = nil
         update()
     }
 

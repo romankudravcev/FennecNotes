@@ -93,8 +93,8 @@ struct MainView: View {
         .onChange(of: app.sidebarToggleRequests) { _, _ in toggleSidebar() }
         // Picking a note (or a settings page) in the overlay closes it.
         .onChange(of: app.selectedMeetingID) { _, _ in overlayOpen = false }
-        .onChange(of: app.settingsPage) { _, _ in overlayOpen = false }
-        .animation(.smooth(duration: 0.2), value: app.settingsPage == nil)
+        .onChange(of: app.showsSettings) { _, _ in overlayOpen = false }
+        .animation(.smooth(duration: 0.2), value: app.showsSettings)
         .background { if framed { FrameBackground(theme: theme, grain: themes.frameGrain) } else { theme.bgApp } }
         .background(TrafficLights(barHeight: WindowChrome.barHeight, leading: WindowChrome.lightsLeading))
         .ignoresSafeArea(.container, edges: .top)
@@ -143,20 +143,12 @@ struct MainView: View {
 
     private func detail(_ chrome: SidebarChrome, width: CGFloat) -> some View {
         VStack(spacing: 0) {
-            Group {
-                if let page = app.settingsPage {
-                    SettingsBar(chrome: chrome, page: page)
-                } else {
-                    TabBar(chrome: chrome)
-                }
-            }
-            .environment(\.theme, chromeTheme)
+            TabBar(chrome: chrome)
+                .environment(\.theme, chromeTheme)
             ZStack(alignment: .top) {
-                if let page = app.settingsPage {
-                    SettingsView(page: page)
-                        .frame(maxWidth: 820)
+                if app.showsSettings {
+                    SettingsView()
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .id(page)
                 } else if let document = app.document {
                     NoteWorkspace(document: document, compact: width < 640)
                         .id(document.info.id)
@@ -219,8 +211,14 @@ private struct TabBar: View {
                             .frame(minWidth: app.activeTab == id ? 96 : 44, idealWidth: 190, maxWidth: 190)
                     }
                 }
+                if app.settingsTabOpen {
+                    SettingsTabItem(active: app.showsSettings)
+                        .frame(minWidth: app.showsSettings ? 120 : 44, idealWidth: 170, maxWidth: 170)
+                        .transition(.opacity.combined(with: .scale(scale: 0.9, anchor: .leading)))
+                }
             }
             .animation(.spring(response: 0.3, dampingFraction: 0.85), value: app.tabs)
+            .animation(.spring(response: 0.3, dampingFraction: 0.85), value: app.settingsTabOpen)
             // The tabs sit in the window's title bar area, where macOS moves the window on any
             // drag. While the pointer is over the tabs the window is held still, so dragging a
             // tab reorders it instead. The empty bar space still moves the window.
@@ -243,84 +241,49 @@ private struct TabBar: View {
     }
 }
 
-/// In place of the note tabs while the settings are open: one tab per settings page, and a
-/// button back to the notes. Narrow windows show the tabs as icons only.
-private struct SettingsBar: View {
-    let chrome: SidebarChrome
-    let page: SettingsPage
-    @EnvironmentObject private var app: AppState
-    @Environment(\.theme) private var theme
-
-    var body: some View {
-        HStack(spacing: 4) {
-            if !chrome.inline {
-                Color.clear.frame(width: WindowChrome.lightsWidth - 10, height: 1)
-                ChromeButton(symbol: "sidebar.left", help: "Seitenleiste einblenden (⌃⌘S)", action: chrome.toggle)
-            }
-            ViewThatFits(in: .horizontal) {
-                tabs(titles: true)
-                tabs(titles: false)
-            }
-            Spacer(minLength: 12)
-            ChromeButton(symbol: "xmark", help: "Einstellungen schließen (esc)") { app.closeSettings() }
-                .keyboardShortcut(.cancelAction)
-        }
-        .padding(.leading, 8).padding(.trailing, 12)
-        .frame(height: WindowChrome.barHeight)
-        .clipped()
-        .background(WindowDragArea())
-        .background(theme.bgSidebar)
-        .overlay(alignment: .bottom) {
-            if !theme.isOnFrame { Rectangle().fill(theme.border).frame(height: 1) }
-        }
-    }
-
-    private func tabs(titles: Bool) -> some View {
-        HStack(spacing: 2) {
-            ForEach(SettingsPage.allCases) { item in
-                SettingsTab(page: item, active: item == page, showsTitle: titles) {
-                    app.settingsPage = item
-                }
-            }
-        }
-        .fixedSize()
-    }
-}
-
-/// One settings page in the bar, styled like a note tab.
-private struct SettingsTab: View {
-    let page: SettingsPage
+/// The settings as a tab next to the notes: gear, title, close button. There is at most one;
+/// ⌘, or the gear in the sidebar opens it or brings it to the front.
+private struct SettingsTabItem: View {
     let active: Bool
-    let showsTitle: Bool
-    let action: () -> Void
+    @EnvironmentObject private var app: AppState
     @Environment(\.theme) private var theme
     @State private var hovering = false
 
     var body: some View {
-        Button(action: action) {
-            HStack(spacing: 6) {
-                Image(systemName: page.symbol)
-                    .font(.system(size: 11, weight: active ? .semibold : .regular))
-                    .foregroundStyle(active ? theme.color("accent-text-strong") : theme.textMuted)
-                if showsTitle {
-                    Text(page.title)
-                        .font(.inter(12.5, active ? .semibold : .regular))
-                        .foregroundStyle(active ? theme.text : theme.textSecondary)
-                        .lineLimit(1)
-                }
+        HStack(spacing: 6) {
+            Image(systemName: "gearshape")
+                .font(.system(size: 11, weight: active ? .semibold : .regular))
+                .foregroundStyle(active ? theme.color("accent-text-strong") : theme.textMuted)
+            Text("Einstellungen")
+                .font(.inter(12.5, active ? .semibold : .regular))
+                .foregroundStyle(active ? theme.text : theme.textSecondary)
+                .lineLimit(1)
+            Spacer(minLength: 0)
+            Button { app.closeSettings() } label: {
+                Image(systemName: "xmark")
+                    .font(.system(size: 8.5, weight: .bold))
+                    .foregroundStyle(theme.textMuted)
+                    .frame(width: 18, height: 18)
+                    .background(hovering ? theme.bgSubtle : .clear, in: RoundedRectangle(cornerRadius: 5))
+                    .contentShape(Rectangle())
             }
-            .padding(.horizontal, showsTitle ? 10 : 8)
-            .frame(height: 30)
-            .background(active ? theme.bgApp : (hovering ? theme.bgSubtle : .clear),
-                        in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(active ? theme.border : .clear))
-            .contentShape(Rectangle())
+            .buttonStyle(.plain)
+            .opacity(active || hovering ? 1 : 0)
+            .help("Einstellungen schließen (⌘W)")
         }
-        .buttonStyle(.plain)
+        .padding(.leading, 10).padding(.trailing, 5)
+        .frame(height: 30)
+        .background(active ? theme.bgApp : (hovering ? theme.bgSubtle : .clear),
+                    in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(active ? theme.border : .clear))
+        .contentShape(Rectangle())
+        .onTapGesture { app.selectSettingsTab() }
         .onHover { hovering = $0 }
-        .help(Text(page.title))
-        .accessibilityLabel(Text(page.title))
+        .help(Text("Einstellungen (⌘,)"))
         .accessibilityAddTraits(active ? .isSelected : [])
+        .contextMenu {
+            Button("Einstellungen schließen") { app.closeSettings() }
+        }
     }
 }
 
