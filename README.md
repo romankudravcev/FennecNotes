@@ -24,11 +24,23 @@ Schema **FennecNotes**, **⌘R**. Unter *Signing & Capabilities* dein Team eintr
 - **Links:** Ordner. Der Ordner-Knopf oben legt einen Ordner auf oberster Ebene an, Rechtsklick auf einen Ordner für Unterordner, Umbenennen, Papierkorb. Notizen und Ordner per Drag & Drop auf einen Ordner verschieben; auf „Notizen“ oder die freie Fläche darunter ziehen holt sie auf die oberste Ebene.
 - **Mitte:** Meetings des Ordners, nach Tagen gruppiert, mit Suche.
 - **Rechts:** Notizen (Markdown). Das Transkript liegt in einer Schublade am rechten Rand: Griff mit dem Mikro-Symbol in der Mitte anklicken oder herausziehen (⌥⌘T), ziehen ändert die Breite, nach rechts schieben schließt sie. Rechts neben dem Namen schaltest du zwischen Bearbeiten (Markdown) und Lesen (gerendert) um (⌘E); in Ruhe zeigt der Schalter nur das Icon des aktuellen Modus, beim Darüberfahren klappt er auf. Abschnitte mit dem Play-Knopf neben dem Namen abspielen, Sprecher per Klick auf den Chip benennen, Transkript-Zeilen in die Notizen ziehen (werden als Zitat mit Zeitstempel-Link eingefügt).
+- **Fragen:** In der Transkript-Schublade oben auf „Fragen“ umschalten und fragen, z. B. „Was wurde entschieden?“. Oben links wählst du, wo gesucht wird: dieses Meeting, sein Ordner oder alle Meetings. Zeitstempel in der Antwort sind Links und spielen die Stelle ab (bei anderen Meetings wird es erst geöffnet). Die Unterhaltung bleibt, solange die App läuft. Welches Modell antwortet, stellst du unter *Einstellungen › Assistent* ein (siehe unten).
 - **Aufnahme:** Knopf oben rechts oder automatisch, sobald Teams/Slack das Mikro nutzt (Countdown, dann Start). Neue Meetings landen im ausgewählten Ordner, mit der Vorlage, die diesem Ordner zugeordnet ist.
-- **Einstellungen (⌘,):** Aufnahme, Speicherort & Sync, Darstellung (Themes, Farbverlauf mit Körnung), Vorlagen.
+- **Einstellungen (⌘,):** Aufnahme, Speicherort & Sync, Darstellung (Themes, Farbverlauf mit Körnung), Vorlagen, Assistent.
 - **Eigene Themes** (*Darstellung › Neues Theme*, oder Stift auf einem eigenen Theme): Basis als Mini-Fenster wählen, Akzentfarbe, den Farbverlauf direkt auf einer Verlaufsfläche (Farbpunkte an den vier Ecken, darunter Vorschläge: Automatisch, Einfarbig, Ähnlich, Kontrast), Knöpfe, Aufnahme, Sprecherfarben und Hintergrund-Tönung. Ein Klick auf einen Farbpunkt öffnet das Farbfenster, Rechtsklick setzt ihn zurück; gestrichelt = automatisch (folgt Basis und Akzentfarbe). Rechts eine Live-Vorschau mit Verlauf und eine Lesbarkeits-Prüfung (Kontrast ≥ 4,5 : 1). „Neues Theme“ startet vom gerade aktiven Theme.
 - **Fenster › Diagnose:** das alte Test-Fenster aus Phase 0 (Audio-Prozesse, Pegel, Log).
 - **Sprache der Oberfläche:** Deutsch oder Englisch, nach der Systemsprache. Nur für FennecNotes umstellen: *Systemeinstellungen › Allgemein › Sprache & Region › Apps*. Die Sprache der Meetings (Transkript, Zusammenfassung) ist davon unabhängig. Das Diagnose-Fenster bleibt deutsch.
+
+## Fragen an die Meetings: Modelle
+
+| Modell | Wo es läuft | Gut für |
+| --- | --- | --- |
+| Apple Intelligence (Standard) | auf dem Mac, nichts einzurichten | Fragen zu einem Meeting. Das Kontextfenster ist klein (~4.000 Tokens), pro Frage passen nur einige Ausschnitte hinein. |
+| Ollama | auf dem Mac (oder einem Rechner im Netz) | Fragen über viele Meetings, ohne dass etwas den Mac verlässt. `ollama pull qwen3:8b` (ab 16 GB RAM) oder `gemma3:12b` (ab 24 GB). Kontext in den Einstellungen wählbar (8k–128k Tokens). |
+| LM Studio & Co. | auf dem Mac | wie Ollama; jeder Server mit OpenAI-Schnittstelle (LM Studio, llama.cpp, Jan, mlx-lm). |
+| Claude (Anthropic) | Cloud, eigener API-Schlüssel | die besten Antworten, auch über die ganze Bibliothek. Frage und Ausschnitte gehen an Anthropic (USA); vor dem ersten Senden fragt die App nach. Kosten über dein Anthropic-Konto. |
+
+So funktioniert es: Passt alles ins Kontextfenster des Modells, liest es das ganze Meeting (bzw. alle Meetings). Sonst sucht FennecNotes per Stichwortsuche (BM25, Wortanfänge zählen mit) die passendsten Abschnitte aus Zusammenfassungen, Notizen und Transkript heraus. Unter jeder Antwort steht, wie viel davon gelesen wurde. Der Claude-Schlüssel liegt im Schlüsselbund.
 
 ## Synchronisation
 
@@ -74,6 +86,7 @@ FennecNotes/
   Audio/          Mikrofon, Process Tap, Meeting-Erkennung, Player
   Transcription/  Parakeet (FluidAudio), Live-Transkription, Sprechertrennung
   Summary/        Apple Foundation Models
+  Assistant/      Fragen an die Meetings: Modelle (Apple, Ollama, OpenAI-kompatibel, Claude), Suche, Chat
   Theme/          Themes aus den Design-Tokens (Resources/tokens.json)
   Editor/         Markdown-Editor (CodeMirror 6 im WKWebView)
   Views/          Oberfläche
@@ -95,5 +108,6 @@ Neue Texte schreibst du deutsch in den Code (`Text("…")`, `String(localized: "
 
 - Schwebendes Overlay über anderen Apps (die Meeting-Erkennung erscheint vorerst im Fenster)
 - Sprechernamen aus Teams/Slack und Kalender, Stimmprofile über Meetings hinweg
-- Volltextsuche in Notizen und Transkripten
+- Volltextsuche in Notizen und Transkripten (der Assistent sucht schon per Stichworten, die Meeting-Liste noch nicht)
+- Assistent: Bedeutungssuche (Embeddings) zusätzlich zu Stichworten, Unterhaltungen speichern, Datumsangaben wie „letzte Woche“ als Filter
 - Direkte Anbindung ohne Sync-Client (Google-Drive-API, WebDAV)

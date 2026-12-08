@@ -8,6 +8,7 @@ struct SettingsView: View {
             StorageSettings().tabItem { Label("Speicherort & Sync", systemImage: "icloud") }
             AppearanceSettings().tabItem { Label("Darstellung", systemImage: "paintpalette") }
             TemplateSettings().tabItem { Label("Vorlagen", systemImage: "doc.text") }
+            AssistantSettingsView().tabItem { Label("Assistent", systemImage: "sparkles") }
         }
         .frame(width: 760, height: 560)
     }

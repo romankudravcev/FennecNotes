@@ -374,7 +374,10 @@ private struct TranscriptPane: View {
     var compact: Bool
     @EnvironmentObject private var recording: RecordingController
     @EnvironmentObject private var player: MeetingAudioPlayer
+    @EnvironmentObject private var assistant: AssistantStore
     @Environment(\.theme) private var theme
+    /// The drawer shows the questions chat instead of the transcript.
+    @AppStorage("drawerAsks") private var asking = false
     @State private var renamingSpeaker: String?
     @State private var nameInput = ""
 
@@ -390,14 +393,28 @@ private struct TranscriptPane: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 8) {
-                (isLive ? Text("Live-Transkript") : Text("Transkript")).font(.display(16)).foregroundStyle(theme.text)
-                    .lineLimit(1)
-                if isLive { Circle().fill(theme.record).frame(width: 8, height: 8) }
+            HStack(spacing: 16) {
+                Button { asking = false } label: {
+                    HStack(spacing: 8) {
+                        (isLive ? Text("Live-Transkript") : Text("Transkript")).lineLimit(1)
+                        if isLive { Circle().fill(theme.record).frame(width: 8, height: 8) }
+                    }
+                }
+                .buttonStyle(DrawerTabStyle(selected: !asking))
+                Button { asking = true } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "sparkles").font(.system(size: 13, weight: .semibold))
+                        Text("Fragen").lineLimit(1)
+                    }
+                }
+                .buttonStyle(DrawerTabStyle(selected: asking))
+                .help("Fragen zu diesem Meeting oder allen Meetings stellen")
                 Spacer()
             }
 
-            if isLive {
+            if asking {
+                AssistantPane(document: document, chat: assistant.chat(for: document.info.id), compact: compact)
+            } else if isLive {
                 LiveTextBox(title: LanguageRegistry.fallback.meLabel, color: theme.color("speaker-me"), feed: recording.feed, mic: true)
                 if case .recording(.app, _) = recording.phase {
                     LiveTextBox(title: "Meeting", color: theme.color("speaker-2"), feed: recording.feed, mic: false)
@@ -510,6 +527,32 @@ private struct TranscriptPane: View {
         case 1: return (theme.color("speaker-3"), theme.color("speaker-3-bg"))
         default: return (theme.color("speaker-4"), theme.color("speaker-4-border").opacity(0.35))
         }
+    }
+}
+
+/// "Transkript | Fragen" at the top of the drawer: the chosen one in full color, the other muted.
+private struct DrawerTabStyle: ButtonStyle {
+    var selected: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        DrawerTabLabel(label: configuration.label, pressed: configuration.isPressed, selected: selected)
+    }
+}
+
+private struct DrawerTabLabel<Content: View>: View {
+    let label: Content
+    let pressed: Bool
+    let selected: Bool
+    @Environment(\.theme) private var theme
+    @State private var hovering = false
+
+    var body: some View {
+        label
+            .font(.display(16))
+            .foregroundStyle(selected ? theme.text : (hovering ? theme.textSecondary : theme.textMuted))
+            .opacity(pressed ? 0.7 : 1)
+            .contentShape(Rectangle())
+            .onHover { hovering = $0 }
     }
 }
 

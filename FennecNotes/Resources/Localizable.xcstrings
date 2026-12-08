@@ -81,6 +81,36 @@
         }
       }
     },
+    "%@ · %lld Meetings ganz gelesen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · read %2$lld meetings in full"
+          }
+        }
+      }
+    },
+    "%@ · %lld von %lld Abschnitten" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$lld of %3$lld passages"
+          }
+        }
+      }
+    },
+    "%@ · ganzes Meeting gelesen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · read the whole meeting"
+          }
+        }
+      }
+    },
     "%@-Meeting %@" : {
       "localizations" : {
         "en" : {
@@ -141,6 +171,16 @@
         }
       }
     },
+    "%lldk Tokens" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lldk tokens"
+          }
+        }
+      }
+    },
     "1 Hinweis" : {
       "localizations" : {
         "en" : {
@@ -191,6 +231,16 @@
         }
       }
     },
+    "Abgebrochen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopped."
+          }
+        }
+      }
+    },
     "Akzenttext" : {
       "localizations" : {
         "en" : {
@@ -207,6 +257,66 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Everything readable"
+          }
+        }
+      }
+    },
+    "am schnellsten und günstigsten" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fastest and cheapest"
+          }
+        }
+      }
+    },
+    "Anhalten" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop"
+          }
+        }
+      }
+    },
+    "Antwort kopieren" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy answer"
+          }
+        }
+      }
+    },
+    "API-Schlüssel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API key"
+          }
+        }
+      }
+    },
+    "Apple Intelligence hat die Antwort wegen seiner Schutzfilter abgelehnt. Formuliere die Frage anders oder wähle ein anderes Modell." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence declined to answer because of its safety filters. Rephrase the question or choose another model."
+          }
+        }
+      }
+    },
+    "Apple Intelligence ist auf diesem Mac %@. Wähle unter Einstellungen › Assistent ein anderes Modell." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence is %@ on this Mac. Choose another model in Settings › Assistant."
           }
         }
       }
@@ -377,6 +487,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple Intelligence is %@. No summary was written."
+          }
+        }
+      }
+    },
+    "Assistent" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assistant"
+          }
+        }
+      }
+    },
+    "Assistent einrichten …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set up assistant…"
           }
         }
       }
@@ -772,6 +902,16 @@
         }
       }
     },
+    "beste Antworten" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "best answers"
+          }
+        }
+      }
+    },
     "Bibliothek (oberste Ebene)" : {
       "localizations" : {
         "en" : {
@@ -842,6 +982,26 @@
         }
       }
     },
+    "Claude hat diese Frage abgelehnt." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude declined this question."
+          }
+        }
+      }
+    },
+    "Claude ist nicht erreichbar. Besteht eine Internetverbindung?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude can't be reached. Are you connected to the internet?"
+          }
+        }
+      }
+    },
     "Cloud-Laufwerk" : {
       "localizations" : {
         "en" : {
@@ -869,6 +1029,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Appearance"
+          }
+        }
+      }
+    },
+    "Das Senden an Anthropic ist nicht erlaubt. Du kannst es unter Einstellungen › Assistent erlauben." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sending to Anthropic is not allowed. You can allow it in Settings › Assistant."
           }
         }
       }
@@ -913,6 +1083,36 @@
         }
       }
     },
+    "Den Schlüssel erstellst du in der Claude Console (platform.claude.com) unter „API Keys“. Die Kosten rechnet Anthropic über dein Konto ab: eine Frage zu einem Meeting kostet etwa 0,2 Cent (Haiku) bis 8 Cent (Opus), über alle Meetings bis etwa 30 Cent; Nachfragen sind günstiger. Der Schlüssel liegt im Schlüsselbund dieses Macs." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create the key in the Claude Console (platform.claude.com) under “API Keys”. Anthropic bills your account: a question about one meeting costs about 0.2 cents (Haiku) to 8 cents (Opus), across all meetings up to about 30 cents; follow-up questions cost less. The key is kept in this Mac's keychain."
+          }
+        }
+      }
+    },
+    "Denkt nach …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thinking…"
+          }
+        }
+      }
+    },
+    "Der API-Schlüssel wurde abgelehnt. Prüfe ihn unter Einstellungen › Assistent." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The API key was rejected. Check it in Settings › Assistant."
+          }
+        }
+      }
+    },
     "Der Download hat nicht geklappt: %@" : {
       "localizations" : {
         "en" : {
@@ -929,6 +1129,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The gradient is turned off. Turn it on under Appearance › Background."
+          }
+        }
+      }
+    },
+    "Der lokale Server meldet einen Fehler." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The local server reported an error."
+          }
+        }
+      }
+    },
+    "Der Server antwortet mit Fehler %lld." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server responded with error %lld."
           }
         }
       }
@@ -960,6 +1180,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open diagnostics window"
+          }
+        }
+      }
+    },
+    "Die Adresse des lokalen Servers ist ungültig." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The local server's address is invalid."
+          }
+        }
+      }
+    },
+    "Die Adresse von Ollama ist ungültig." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Ollama address is invalid."
+          }
+        }
+      }
+    },
+    "Die Frage passt mit den Ausschnitten nicht in das Kontextfenster des Modells." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The question and its excerpts don't fit into the model's context window."
+          }
+        }
+      }
+    },
+    "Die Kontextlänge hier muss zu der passen, mit der das Modell im Server geladen ist." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The context length here must match the one the model is loaded with in the server."
           }
         }
       }
@@ -1050,6 +1310,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This note has no transcript."
+          }
+        }
+      }
+    },
+    "Dieses Meeting" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This meeting"
           }
         }
       }
@@ -1455,12 +1725,102 @@
         }
       }
     },
+    "Frag etwas zu deinen Meetings." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask something about your meetings."
+          }
+        }
+      }
+    },
+    "Frag etwas zu diesem Meeting." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask something about this meeting."
+          }
+        }
+      }
+    },
+    "Frage an Claude senden?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send question to Claude?"
+          }
+        }
+      }
+    },
+    "Frage stellen …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask a question…"
+          }
+        }
+      }
+    },
+    "Frage und passende Ausschnitte gehen an Anthropic (USA)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The question and matching excerpts go to Anthropic (USA)."
+          }
+        }
+      }
+    },
+    "Fragen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask"
+          }
+        }
+      }
+    },
+    "Fragen zu diesem Meeting oder allen Meetings stellen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask questions about this meeting or all meetings"
+          }
+        }
+      }
+    },
     "Fügt den gerade gespielten (oder letzten) Transkript-Abschnitt als Zitat ein" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inserts the transcript section that's playing (or the last one) as a quote"
+          }
+        }
+      }
+    },
+    "Für die Antwort schickt FennecNotes deine Frage und passende Ausschnitte aus Transkripten, Notizen und Zusammenfassungen über deinen API-Schlüssel an Anthropic, PBC (USA). Darin stehen oft Namen und Aussagen anderer Personen: Kläre, ob du diese Inhalte weitergeben darfst. Was Anthropic damit macht, regeln die Bedingungen deines Anthropic-Kontos." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To answer, FennecNotes sends your question and matching excerpts from transcripts, notes and summaries to Anthropic, PBC (USA) using your API key. They often contain names and statements of other people: make sure you may share this content. What Anthropic does with it is governed by the terms of your Anthropic account."
+          }
+        }
+      }
+    },
+    "Für LM Studio: Modell laden, dann unter „Developer“ den Server starten (Adresse http://localhost:1234/v1). Geht auch mit llama.cpp, Jan oder mlx-lm, solange der Server die OpenAI-Schnittstelle anbietet." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For LM Studio: load a model, then start the server under “Developer” (address http://localhost:1234/v1). Also works with llama.cpp, Jan or mlx-lm, as long as the server offers the OpenAI interface."
           }
         }
       }
@@ -1648,6 +2008,16 @@
         }
       }
     },
+    "Hier gibt es keine Meetings, in denen gesucht werden kann." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There are no meetings to search here."
+          }
+        }
+      }
+    },
     "Hier speichern" : {
       "localizations" : {
         "en" : {
@@ -1734,6 +2104,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show in Finder"
+          }
+        }
+      }
+    },
+    "Im Notizfenster öffnest du die Schublade am rechten Rand und wählst „Fragen“. Gesucht wird im Meeting, im Ordner oder in allen Meetings." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the notes window, open the drawer on the right edge and choose “Ask”. It searches the meeting, its folder or all meetings."
           }
         }
       }
@@ -1868,6 +2248,16 @@
         }
       }
     },
+    "Kein Server unter %@. Ist der Server in LM Studio gestartet?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No server at %@. Is the server started in LM Studio?"
+          }
+        }
+      }
+    },
     "Kein Ton von %@ gefunden, es wird nur das Mikrofon aufgenommen." : {
       "localizations" : {
         "en" : {
@@ -1964,6 +2354,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buttons"
+          }
+        }
+      }
+    },
+    "Kontext" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Context"
           }
         }
       }
@@ -2108,6 +2508,16 @@
         }
       }
     },
+    "Liest die Meetings …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading the meetings…"
+          }
+        }
+      }
+    },
     "Link" : {},
     "Liste" : {
       "localizations" : {
@@ -2159,6 +2569,26 @@
         }
       }
     },
+    "LM Studio & andere lokale Server" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LM Studio & other local servers"
+          }
+        }
+      }
+    },
+    "Lokaler Server" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local server"
+          }
+        }
+      }
+    },
     "Los geht’s" : {
       "localizations" : {
         "en" : {
@@ -2175,6 +2605,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Get started"
+          }
+        }
+      }
+    },
+    "Läuft auf deinem Mac und braucht nichts weiter. Das Modell ist aber klein und kann nur wenig Text auf einmal lesen: pro Frage passen nur einige Ausschnitte hinein. Gut für Fragen zu einem Meeting, für Fragen über viele Meetings eher Ollama oder Claude." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runs on your Mac and needs nothing else. But the model is small and can only read a little text at once: only a few excerpts fit into each question. Good for questions about one meeting; for questions across many meetings, Ollama or Claude work better."
+          }
+        }
+      }
+    },
+    "Läuft auf deinem Mac. Nichts verlässt das Gerät." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runs on your Mac. Nothing leaves the device."
+          }
+        }
+      }
+    },
+    "Läuft auf deinem Mac. Ollama von ollama.com installieren und ein Modell laden, z. B. im Terminal: `ollama pull qwen3:8b` (etwa 5 GB, gut ab 16 GB Arbeitsspeicher) oder `ollama pull gemma3:12b` (ab 24 GB)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runs on your Mac. Install Ollama from ollama.com and download a model, e.g. in Terminal: `ollama pull qwen3:8b` (about 5 GB, good from 16 GB of memory) or `ollama pull gemma3:12b` (from 24 GB)."
           }
         }
       }
@@ -2245,6 +2705,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Meetings, people, text …"
+          }
+        }
+      }
+    },
+    "Mehr Kontext heißt: mehr vom Transkript passt in eine Frage, aber das Modell braucht mehr Arbeitsspeicher und antwortet langsamer." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More context means more of the transcript fits into a question, but the model needs more memory and answers more slowly."
           }
         }
       }
@@ -2326,6 +2796,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Follow along"
+          }
+        }
+      }
+    },
+    "Modell" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model"
+          }
+        }
+      }
+    },
+    "Modelle neu laden" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reload models"
           }
         }
       }
@@ -2782,6 +3272,16 @@
         }
       }
     },
+    "Ollama antwortet nicht unter %@. Läuft Ollama?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama isn't answering at %@. Is Ollama running?"
+          }
+        }
+      }
+    },
     "Ordner" : {
       "localizations" : {
         "en" : {
@@ -2818,6 +3318,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose folder"
+          }
+        }
+      }
+    },
+    "Ordner „%@“" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folder “%@”"
           }
         }
       }
@@ -2944,6 +3454,16 @@
         }
       }
     },
+    "schneller, günstiger" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "faster, cheaper"
+          }
+        }
+      }
+    },
     "Schritt %lld: %@" : {
       "localizations" : {
         "en" : {
@@ -3010,6 +3530,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The sidebar and tabs sit on a soft gradient in the theme's colours, with the note floating above it as a card. With “Reduce transparency” (Accessibility), the frame stays plain."
+          }
+        }
+      }
+    },
+    "Senden" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send"
+          }
+        }
+      }
+    },
+    "Senden (↩)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send (↩)"
+          }
+        }
+      }
+    },
+    "Senden an Anthropic erlauben" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow sending to Anthropic"
           }
         }
       }
@@ -3276,6 +3826,16 @@
         }
       }
     },
+    "Suchen in" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search in"
+          }
+        }
+      }
+    },
     "Suchergebnisse" : {
       "localizations" : {
         "en" : {
@@ -3394,6 +3954,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Take title and participants from the calendar"
+          }
+        }
+      }
+    },
+    "Trage unter Einstellungen › Assistent deinen API-Schlüssel für Claude ein." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter your Claude API key in Settings › Assistant."
           }
         }
       }
@@ -3548,12 +4118,32 @@
         }
       }
     },
+    "unbekannter Fehler" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "unknown error"
+          }
+        }
+      }
+    },
     "Unten links" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bottom left"
+          }
+        }
+      }
+    },
+    "Unterhaltung leeren" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear conversation"
           }
         }
       }
@@ -3698,12 +4288,82 @@
         }
       }
     },
+    "Was wurde bisher entschieden?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What has been decided so far?"
+          }
+        }
+      }
+    },
+    "Was wurde entschieden?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What was decided?"
+          }
+        }
+      }
+    },
     "Weiter" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Next"
+          }
+        }
+      }
+    },
+    "Welche Aufgaben gibt es, und wer übernimmt sie?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What are the tasks, and who takes them on?"
+          }
+        }
+      }
+    },
+    "Welche Aufgaben sind noch offen?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Which tasks are still open?"
+          }
+        }
+      }
+    },
+    "Welche Fragen sind offen geblieben?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Which questions remained open?"
+          }
+        }
+      }
+    },
+    "Welches Modell antwortet" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Which model answers"
+          }
+        }
+      }
+    },
+    "Wer beantwortet deine Fragen?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Who answers your questions?"
           }
         }
       }
@@ -3788,6 +4448,26 @@
         }
       }
     },
+    "Worin gesucht wird" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What to search"
+          }
+        }
+      }
+    },
+    "Worüber haben wir zuletzt gesprochen?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What did we talk about recently?"
+          }
+        }
+      }
+    },
     "Wähle den Ordner für deine Bibliothek. Ist er nicht „%@“, legt FennecNotes darin einen an." : {
       "localizations" : {
         "en" : {
@@ -3828,6 +4508,16 @@
         }
       }
     },
+    "Wähle unter Einstellungen › Assistent ein Ollama-Modell." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose an Ollama model in Settings › Assistant."
+          }
+        }
+      }
+    },
     "Zeigt Countdown, laufende Aufnahme mit den letzten Zeilen und ein Feld für schnelle Notizen über allen Apps. Das Overlay ist für Bildschirmfreigaben (Teams, Zoom, Slack) als privat markiert. Seit macOS 15 halten sich aber nicht alle Apps zuverlässig daran: vor einer Freigabe einmal testen." : {
       "localizations" : {
         "en" : {
@@ -3844,6 +4534,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quote"
+          }
+        }
+      }
+    },
+    "Zu viele Anfragen oder Guthaben aufgebraucht. Versuch es gleich noch einmal." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too many requests, or credit used up. Try again in a moment."
           }
         }
       }

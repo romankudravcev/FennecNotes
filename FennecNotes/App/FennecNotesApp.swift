@@ -123,6 +123,7 @@ struct ThemedRoot<Content: View>: View {
             .environmentObject(app.player)
             .environmentObject(app.overlay)
             .environmentObject(app.calendar)
+            .environmentObject(app.assistant)
             .environment(\.theme, themes.current)
             .preferredColorScheme(themes.current.colorScheme)
             .tint(themes.current.accentText)

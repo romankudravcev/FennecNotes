@@ -104,6 +104,7 @@
       bleiben auf deinem Mac oder in dem Ordner, den du selbst auswählst. Personenbezogene Daten erhalte ich nur,
       wenn du mir eine E-Mail schreibst. Außerdem verarbeiten Dienstleister technisch bedingt deine IP-Adresse: GitHub beim Aufruf
       dieser Webseite, Hugging Face beim Download der Sprachmodelle (nur mit deiner Einwilligung) und Apple beim Laden der App aus dem App Store.
+      Nur wenn du selbst Claude als Modell für Fragen einrichtest, gehen Fragen und Ausschnitte aus deinen Meetings an Anthropic.
       Die Einzelheiten stehen unten.</p>
 
     <h3>3. Aufruf dieser Webseite (GitHub Pages)</h3>
@@ -146,6 +147,8 @@
       <li><strong>Stimmprofile:</strong> Gibst du einer Person im Transkript einen Namen, speichert die App einen Stimm-Fingerabdruck (eine Zahlenreihe, keine Aufnahme), um die Person später wiederzuerkennen. Die Stimmprofile liegen in der Bibliothek (Ordner „_FennecNotes“) und werden mit ihr synchronisiert, wenn sie in einem Sync-Ordner liegt. Du kannst sie in den Einstellungen jederzeit löschen.</li>
       <li><strong>Kalender</strong> (nur wenn du es erlaubst): Titel und Teilnehmende des gerade laufenden Termins, um das Meeting zu benennen.</li>
       <li><strong>Zusammenfassungen</strong> erstellt das Sprachmodell von Apple Intelligence direkt auf deinem Mac.</li>
+      <li><strong>Fragen an deine Meetings</strong> beantwortet standardmäßig ebenfalls Apple Intelligence auf deinem Mac. Wählst du Ollama,
+        LM Studio oder einen anderen lokalen Server, verbindet sich die App nur mit der Adresse, die du einträgst (voreingestellt dein eigener Mac).</li>
       <li><strong>Einstellungen</strong> speichert die App lokal in den macOS-Einstellungen.</li>
     </ul>
 
@@ -165,6 +168,19 @@
         nach Art. 46 DSGVO. Risiko: US-Behörden könnten auf die Daten zugreifen, ohne dass dir dieselben Rechtsbehelfe wie in der EU zustehen.
         Die Übermittlung erfolgt deshalb nur mit deiner ausdrücklichen Einwilligung (Art. 49 Abs. 1 lit. a DSGVO), um die die App dich vor dem
         ersten Download bittet.</li>
+    </ul>
+    <h4>Fragen an Claude (Anthropic), nur wenn du es einrichtest</h4>
+    <p>Unter Einstellungen › Assistent kannst du Claude als Modell für Fragen an deine Meetings wählen. Dafür trägst du einen eigenen
+      API-Schlüssel deines Kontos bei Anthropic ein. Stellst du dann eine Frage, schickt die App deine Frage, die bisherige Unterhaltung
+      und passende Ausschnitte aus Transkripten, Notizen und Zusammenfassungen direkt an Anthropic (Anthropic, PBC,
+      San Francisco, USA). Vor dem ersten Senden fragt die App nach; das Senden kannst du unter Einstellungen › Assistent wieder
+      ausschalten. Ich erhalte dabei nichts.</p>
+    <ul>
+      <li><strong>Verhältnis:</strong> Die Übermittlung erfolgt über dein eigenes Konto bei Anthropic und auf deine Veranlassung.
+        Für die Verarbeitung bei Anthropic, ihre Speicherdauer und eine Übermittlung in die USA gelten die Bedingungen und die
+        <a href="https://www.anthropic.com/legal/privacy">Datenschutzerklärung von Anthropic</a>, denen du mit deinem Konto zugestimmt hast.</li>
+      <li><strong>Inhalte Dritter:</strong> Transkripte enthalten oft Namen und Aussagen anderer Personen. Kläre, ob du diese Inhalte an
+        Anthropic weitergeben darfst, bevor du Claude nutzt.</li>
     </ul>
     <p>Sonst stellt die App keine Internetverbindungen her.</p>
 

@@ -20,6 +20,7 @@ final class AppState: ObservableObject {
     let player = MeetingAudioPlayer()
     let calendar = CalendarService()
     let models = ModelSetup()
+    let assistant = AssistantStore()
     private(set) var recording: RecordingController!
     private(set) var overlay: OverlayController!
 
