@@ -172,6 +172,11 @@ final class AppState: ObservableObject {
         settingsPage = nil
     }
 
+    /// The gear bottom left: opens the settings, or goes back to the notes if they are open.
+    func toggleSettings() {
+        if settingsPage == nil { openSettings() } else { closeSettings() }
+    }
+
     // MARK: Tabs
 
     func ref(for id: UUID) -> MeetingRef? {

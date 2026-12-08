@@ -168,15 +168,17 @@ struct SidebarView: View {
             Rectangle().fill(theme.border).frame(height: 1)
             HStack(spacing: 6) {
                 RecordControl()
-                Button { app.openSettings() } label: {
-                    Image(systemName: "gearshape")
+                Button { app.toggleSettings() } label: {
+                    Image(systemName: app.settingsPage == nil ? "gearshape" : "gearshape.fill")
                         .font(.system(size: 14))
-                        .foregroundStyle(theme.textMuted)
+                        .foregroundStyle(app.settingsPage == nil ? theme.textMuted : theme.accentText)
                         .frame(width: 34, height: 34)
+                        .background(app.settingsPage == nil ? Color.clear : theme.bgSubtle,
+                                    in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .help("Einstellungen (⌘,)")
+                .help(app.settingsPage == nil ? Text("Einstellungen (⌘,)") : Text("Einstellungen schließen (esc)"))
             }
             .padding(.leading, 12).padding(.trailing, 6).padding(.vertical, 10)
         }

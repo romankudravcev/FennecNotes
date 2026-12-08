@@ -135,11 +135,7 @@ struct MainView: View {
     private func sidebar(_ chrome: SidebarChrome) -> some View {
         VStack(spacing: 0) {
             SidebarTopBar(chrome: chrome)
-            if app.settingsPage != nil {
-                SettingsSidebar()
-            } else {
-                SidebarView()
-            }
+            SidebarView()
         }
         .background(chromeTheme.bgSidebar)
         .environment(\.theme, chromeTheme)
@@ -247,7 +243,8 @@ private struct TabBar: View {
     }
 }
 
-/// In place of the tabs while the settings are open: the page's name and a button back to the notes.
+/// In place of the note tabs while the settings are open: one tab per settings page, and a
+/// button back to the notes. Narrow windows show the tabs as icons only.
 private struct SettingsBar: View {
     let chrome: SidebarChrome
     let page: SettingsPage
@@ -255,30 +252,75 @@ private struct SettingsBar: View {
     @Environment(\.theme) private var theme
 
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 4) {
             if !chrome.inline {
                 Color.clear.frame(width: WindowChrome.lightsWidth - 10, height: 1)
                 ChromeButton(symbol: "sidebar.left", help: "Seitenleiste einblenden (⌃⌘S)", action: chrome.toggle)
             }
-            Image(systemName: page.symbol)
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(theme.accentText)
-                .padding(.leading, chrome.inline ? 8 : 0)
-            Text(page.title)
-                .font(.display(15))
-                .foregroundStyle(theme.text)
-                .lineLimit(1)
+            ViewThatFits(in: .horizontal) {
+                tabs(titles: true)
+                tabs(titles: false)
+            }
             Spacer(minLength: 12)
             ChromeButton(symbol: "xmark", help: "Einstellungen schließen (esc)") { app.closeSettings() }
                 .keyboardShortcut(.cancelAction)
         }
         .padding(.leading, 8).padding(.trailing, 12)
         .frame(height: WindowChrome.barHeight)
+        .clipped()
         .background(WindowDragArea())
         .background(theme.bgSidebar)
         .overlay(alignment: .bottom) {
             if !theme.isOnFrame { Rectangle().fill(theme.border).frame(height: 1) }
         }
+    }
+
+    private func tabs(titles: Bool) -> some View {
+        HStack(spacing: 2) {
+            ForEach(SettingsPage.allCases) { item in
+                SettingsTab(page: item, active: item == page, showsTitle: titles) {
+                    app.settingsPage = item
+                }
+            }
+        }
+        .fixedSize()
+    }
+}
+
+/// One settings page in the bar, styled like a note tab.
+private struct SettingsTab: View {
+    let page: SettingsPage
+    let active: Bool
+    let showsTitle: Bool
+    let action: () -> Void
+    @Environment(\.theme) private var theme
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Image(systemName: page.symbol)
+                    .font(.system(size: 11, weight: active ? .semibold : .regular))
+                    .foregroundStyle(active ? theme.color("accent-text-strong") : theme.textMuted)
+                if showsTitle {
+                    Text(page.title)
+                        .font(.inter(12.5, active ? .semibold : .regular))
+                        .foregroundStyle(active ? theme.text : theme.textSecondary)
+                        .lineLimit(1)
+                }
+            }
+            .padding(.horizontal, showsTitle ? 10 : 8)
+            .frame(height: 30)
+            .background(active ? theme.bgApp : (hovering ? theme.bgSubtle : .clear),
+                        in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(active ? theme.border : .clear))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .help(Text(page.title))
+        .accessibilityLabel(Text(page.title))
+        .accessibilityAddTraits(active ? .isSelected : [])
     }
 }
 

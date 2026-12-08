@@ -5288,16 +5288,6 @@
         }
       }
     },
-    "Zurück zu den Notizen" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Back to notes"
-          }
-        }
-      }
-    },
     "Zusammenfassen" : {
       "localizations" : {
         "en" : {
