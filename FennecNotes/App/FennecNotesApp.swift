@@ -50,13 +50,8 @@ struct FennecNotesApp: App {
                     .keyboardShortcut("t", modifiers: [.command, .option])
                     .disabled(app.document == nil)
             }
+            SettingsCommands(app: app)
             HelpCommands(app: app)
-        }
-
-        Settings {
-            ThemedRoot(app: app) {
-                SettingsView()
-            }
         }
 
         // The phase 0 test window stays available for debugging audio and detection.
@@ -68,6 +63,26 @@ struct FennecNotesApp: App {
             LicensesView()
         }
         .defaultSize(width: 720, height: 640)
+    }
+}
+
+/// FennecNotes › Einstellungen … (⌘,): the settings open in the main window, not a window of their own.
+struct SettingsCommands: Commands {
+    let app: AppState
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some Commands {
+        CommandGroup(replacing: .appSettings) {
+            Button("Einstellungen …") {
+                if let window = WindowChrome.mainWindow, window.isVisible || window.isMiniaturized {
+                    window.makeKeyAndOrderFront(nil)
+                } else {
+                    openWindow(id: "main")
+                }
+                app.openSettings()
+            }
+            .keyboardShortcut(",", modifiers: .command)
+        }
     }
 }
 
@@ -123,6 +138,7 @@ struct ThemedRoot<Content: View>: View {
             .environmentObject(app.player)
             .environmentObject(app.overlay)
             .environmentObject(app.calendar)
+            .environmentObject(app.assistant)
             .environment(\.theme, themes.current)
             .preferredColorScheme(themes.current.colorScheme)
             .tint(themes.current.accentText)

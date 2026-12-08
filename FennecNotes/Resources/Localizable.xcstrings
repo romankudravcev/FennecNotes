@@ -81,6 +81,36 @@
         }
       }
     },
+    "%@ · %lld Meetings ganz gelesen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · read %2$lld meetings in full"
+          }
+        }
+      }
+    },
+    "%@ · %lld von %lld Abschnitten" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$lld of %3$lld passages"
+          }
+        }
+      }
+    },
+    "%@ · ganzes Meeting gelesen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · read the whole meeting"
+          }
+        }
+      }
+    },
     "%@-Meeting %@" : {
       "localizations" : {
         "en" : {
@@ -191,6 +221,26 @@
         }
       }
     },
+    "Abgebrochen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopped."
+          }
+        }
+      }
+    },
+    "Adresse" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Address"
+          }
+        }
+      }
+    },
     "Akzenttext" : {
       "localizations" : {
         "en" : {
@@ -201,12 +251,122 @@
         }
       }
     },
+    "Alle Modelle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All models"
+          }
+        }
+      }
+    },
+    "Alle Modelle auf ollama.com" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All models on ollama.com"
+          }
+        }
+      }
+    },
     "Alles gut lesbar" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Everything readable"
+          }
+        }
+      }
+    },
+    "am schnellsten und günstigsten" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fastest and cheapest"
+          }
+        }
+      }
+    },
+    "Am stärksten bei Fragen über mehrere Meetings." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strongest for questions across several meetings."
+          }
+        }
+      }
+    },
+    "Anhalten" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop"
+          }
+        }
+      }
+    },
+    "Antwort in %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Answered in %@"
+          }
+        }
+      }
+    },
+    "Antwort kopieren" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy answer"
+          }
+        }
+      }
+    },
+    "API-Schlüssel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API key"
+          }
+        }
+      }
+    },
+    "Apple Intelligence hat die Antwort wegen seiner Schutzfilter abgelehnt. Formuliere die Frage anders oder wähle ein anderes Modell." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence declined to answer because of its safety filters. Rephrase the question or choose another model."
+          }
+        }
+      }
+    },
+    "Apple Intelligence ist %@. Einschalten unter Systemeinstellungen › Apple Intelligence & Siri." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence is %@. Turn it on in System Settings › Apple Intelligence & Siri."
+          }
+        }
+      }
+    },
+    "Apple Intelligence ist auf diesem Mac %@. Wähle unter Einstellungen › Assistent ein anderes Modell." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Intelligence is %@ on this Mac. Choose another model in Settings › Assistant."
           }
         }
       }
@@ -381,6 +541,36 @@
         }
       }
     },
+    "Assistent" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assistant"
+          }
+        }
+      }
+    },
+    "Assistent einrichten …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set up assistant…"
+          }
+        }
+      }
+    },
+    "Auch für Fragen über viele Meetings, wenn dein Mac genug Arbeitsspeicher hat." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Also handles questions across many meetings if your Mac has enough memory."
+          }
+        }
+      }
+    },
     "Audio" : {},
     "Audio aufbewahren" : {
       "localizations" : {
@@ -438,6 +628,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Audio was deleted as set in Settings."
+          }
+        }
+      }
+    },
+    "Auf diesem Mac · kostenlos · freie Modelle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On this Mac · free · open models"
+          }
+        }
+      }
+    },
+    "Auf diesem Mac · kostenlos · nichts einzurichten" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On this Mac · free · nothing to set up"
+          }
+        }
+      }
+    },
+    "Auf diesem Mac · LM Studio, llama.cpp, Jan …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On this Mac · LM Studio, llama.cpp, Jan …"
           }
         }
       }
@@ -612,6 +832,26 @@
         }
       }
     },
+    "Ausprobieren" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try it"
+          }
+        }
+      }
+    },
+    "Ausschnitte gehen an Anthropic (USA)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Excerpts go to Anthropic (USA)"
+          }
+        }
+      }
+    },
     "Automatisch" : {
       "localizations" : {
         "en" : {
@@ -702,6 +942,16 @@
         }
       }
     },
+    "Befehl kopieren" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy command"
+          }
+        }
+      }
+    },
     "Begriffe konnten nicht gespeichert werden: %@" : {
       "localizations" : {
         "en" : {
@@ -732,12 +982,32 @@
         }
       }
     },
+    "Beim Prüfen fragt FennecNotes Anthropic, ob der Schlüssel gilt. Aus deinen Meetings wird nichts gesendet." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking asks Anthropic whether the key is valid. Nothing from your meetings is sent."
+          }
+        }
+      }
+    },
     "Benennen" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Name"
+          }
+        }
+      }
+    },
+    "Bereit" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ready"
           }
         }
       }
@@ -768,6 +1038,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Preparing %@ for your Mac …"
+          }
+        }
+      }
+    },
+    "beste Antworten" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "best answers"
           }
         }
       }
@@ -832,12 +1112,92 @@
         }
       }
     },
+    "Bleiben auf diesem Mac" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stay on this Mac"
+          }
+        }
+      }
+    },
+    "Braucht einen Mac mit Apple-Chip und eingeschaltetes Apple Intelligence (Systemeinstellungen › Apple Intelligence & Siri). Über viele Meetings hinweg sieht das kleine Modell nur einzelne Ausschnitte." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Needs a Mac with Apple silicon and Apple Intelligence turned on (System Settings › Apple Intelligence & Siri). Across many meetings, the small model only sees individual excerpts."
+          }
+        }
+      }
+    },
+    "ca. %lld Cent pro Frage" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "about %lld cents per question"
+          }
+        }
+      }
+    },
+    "ca. %lld GB Download" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "about %lld GB download"
+          }
+        }
+      }
+    },
     "Checkliste" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Checklist"
+          }
+        }
+      }
+    },
+    "Claude Console öffnen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Claude Console"
+          }
+        }
+      }
+    },
+    "Claude hat diese Frage abgelehnt." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude declined this question."
+          }
+        }
+      }
+    },
+    "Claude ist nicht erreichbar. Besteht eine Internetverbindung?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude can't be reached. Are you connected to the internet?"
+          }
+        }
+      }
+    },
+    "Cloud (USA) · kostet pro Frage" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cloud (USA) · paid per question"
           }
         }
       }
@@ -873,12 +1233,42 @@
         }
       }
     },
+    "Das gewählte Modell schafft nicht so viel. Wähle eine kleinere Stufe." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The selected model can't handle that much. Choose a smaller level."
+          }
+        }
+      }
+    },
+    "Das Senden an Anthropic ist nicht erlaubt. Du kannst es unter Einstellungen › Assistent erlauben." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sending to Anthropic is not allowed. You can allow it in Settings › Assistant."
+          }
+        }
+      }
+    },
     "Das Transkript läuft live mit. Nach dem Meeting ordnet FennecNotes jede Zeile einer Person zu. Gibst du jemandem einmal einen Namen, wird die Stimme beim nächsten Mal wiedererkannt." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "The transcript runs live. After the meeting, FennecNotes assigns every line to a person. Name someone once, and their voice is recognized next time."
+          }
+        }
+      }
+    },
+    "Datenschutz" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy"
           }
         }
       }
@@ -903,12 +1293,62 @@
         }
       }
     },
+    "Dein Mac hat %lld GB Arbeitsspeicher. Befehl kopieren, im Terminal einfügen und danach oben auf „Prüfen“ klicken." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Mac has %lld GB of memory. Copy the command, paste it into Terminal, then click “Check” above."
+          }
+        }
+      }
+    },
     "Deine Dateien, dein Ordner" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your files, your folder"
+          }
+        }
+      }
+    },
+    "Deine Daten" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your data"
+          }
+        }
+      }
+    },
+    "Den API-Schlüssel erstellst du in der Claude Console, dort lädst du auch Guthaben auf." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create the API key in the Claude Console, where you also add credit."
+          }
+        }
+      }
+    },
+    "Denkt nach …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thinking…"
+          }
+        }
+      }
+    },
+    "Der API-Schlüssel wurde abgelehnt. Prüfe ihn unter Einstellungen › Assistent." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The API key was rejected. Check it in Settings › Assistant."
           }
         }
       }
@@ -929,6 +1369,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The gradient is turned off. Turn it on under Appearance › Background."
+          }
+        }
+      }
+    },
+    "Der lokale Server meldet einen Fehler." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The local server reported an error."
+          }
+        }
+      }
+    },
+    "Der Server antwortet mit Fehler %lld." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server responded with error %lld."
+          }
+        }
+      }
+    },
+    "Der Server läuft, bietet aber kein Modell an. Lade in LM Studio ein Modell." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server is running but offers no model. Load a model in LM Studio."
           }
         }
       }
@@ -960,6 +1430,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open diagnostics window"
+          }
+        }
+      }
+    },
+    "Die Adresse des lokalen Servers ist ungültig." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The local server's address is invalid."
+          }
+        }
+      }
+    },
+    "Die Adresse von Ollama ist ungültig." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Ollama address is invalid."
+          }
+        }
+      }
+    },
+    "Die Frage passt mit den Ausschnitten nicht in das Kontextfenster des Modells." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The question and its excerpts don't fit into the model's context window."
+          }
+        }
+      }
+    },
+    "Die genauesten Antworten, auch über alle Meetings." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The most accurate answers, even across all meetings."
           }
         }
       }
@@ -1050,6 +1560,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "This note has no transcript."
+          }
+        }
+      }
+    },
+    "Dieses Meeting" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This meeting"
           }
         }
       }
@@ -1254,6 +1774,26 @@
         }
       }
     },
+    "Einstellungen schließen (esc)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close settings (esc)"
+          }
+        }
+      }
+    },
+    "Einstellungen …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings…"
+          }
+        }
+      }
+    },
     "Elektro-Violett" : {
       "localizations" : {
         "en" : {
@@ -1264,6 +1804,16 @@
         }
       },
       "extractionState" : "manual"
+    },
+    "Empfohlen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recommended"
+          }
+        }
+      }
     },
     "Entferne Echo …" : {
       "localizations" : {
@@ -1455,12 +2005,142 @@
         }
       }
     },
+    "Frag etwas zu deinen Meetings." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask something about your meetings."
+          }
+        }
+      }
+    },
+    "Frag etwas zu diesem Meeting." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask something about this meeting."
+          }
+        }
+      }
+    },
+    "Frage an Claude senden?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send question to Claude?"
+          }
+        }
+      }
+    },
+    "Frage stellen …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask a question…"
+          }
+        }
+      }
+    },
+    "Frage und passende Ausschnitte gehen an Anthropic (USA)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The question and matching excerpts go to Anthropic (USA)."
+          }
+        }
+      }
+    },
+    "Fragen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask"
+          }
+        }
+      }
+    },
+    "Fragen an Anthropic senden" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send questions to Anthropic"
+          }
+        }
+      }
+    },
+    "Fragen stellst du in der Schublade rechts neben einer Notiz, unter „Fragen“." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask questions in the drawer to the right of a note, under “Questions”."
+          }
+        }
+      }
+    },
+    "Fragen zu diesem Meeting oder allen Meetings stellen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask questions about this meeting or all meetings"
+          }
+        }
+      }
+    },
     "Fügt den gerade gespielten (oder letzten) Transkript-Abschnitt als Zitat ein" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inserts the transcript section that's playing (or the last one) as a quote"
+          }
+        }
+      }
+    },
+    "Für alle, die ihre Modelle schon in LM Studio oder einem anderen Server haben." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For anyone who already runs their models in LM Studio or another server."
+          }
+        }
+      }
+    },
+    "Für die Antwort schickt FennecNotes deine Frage und passende Ausschnitte aus Transkripten, Notizen und Zusammenfassungen über deinen API-Schlüssel an Anthropic, PBC (USA). Darin stehen oft Namen und Aussagen anderer Personen: Kläre, ob du diese Inhalte weitergeben darfst. Was Anthropic damit macht, regeln die Bedingungen deines Anthropic-Kontos." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To answer, FennecNotes sends your question and matching excerpts from transcripts, notes and summaries to Anthropic, PBC (USA) using your API key. They often contain names and statements of other people: make sure you may share this content. What Anthropic does with it is governed by the terms of your Anthropic account."
+          }
+        }
+      }
+    },
+    "für Macs ab %lld GB" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "for Macs with %lld GB or more"
+          }
+        }
+      }
+    },
+    "Für schnelle Fragen zu einzelnen Meetings; kostet fast nichts." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For quick questions about single meetings; costs almost nothing."
           }
         }
       }
@@ -1495,12 +2175,62 @@
         }
       }
     },
+    "ganze Meetings bis ca. %@ Std." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "whole meetings up to about %@ h"
+          }
+        }
+      }
+    },
+    "ganze Meetings bis ca. %lld Min." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "whole meetings up to about %lld min"
+          }
+        }
+      }
+    },
     "Gedämpfter Text" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Muted text"
+          }
+        }
+      }
+    },
+    "Gehen an den Rechner unter dieser Adresse" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go to the computer at this address"
+          }
+        }
+      }
+    },
+    "geladen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "loaded"
+          }
+        }
+      }
+    },
+    "Genauer, schreibt sehr gutes Deutsch." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More accurate, writes very good German."
           }
         }
       }
@@ -1608,12 +2338,42 @@
       },
       "extractionState" : "manual"
     },
+    "Groß" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Large"
+          }
+        }
+      }
+    },
     "Grundfarbe" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Base colour"
+          }
+        }
+      }
+    },
+    "Gut für Fragen zu einem Meeting." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Good for questions about one meeting."
+          }
+        }
+      }
+    },
+    "Guter Allrounder, versteht Deutsch gut." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Good all-rounder, understands German well."
           }
         }
       }
@@ -1644,6 +2404,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Download"
+          }
+        }
+      }
+    },
+    "Hier gibt es keine Meetings, in denen gesucht werden kann." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There are no meetings to search here."
           }
         }
       }
@@ -1738,6 +2508,16 @@
         }
       }
     },
+    "Im Schlüsselbund" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the keychain"
+          }
+        }
+      }
+    },
     "Impressum" : {
       "localizations" : {
         "en" : {
@@ -1778,12 +2558,32 @@
         }
       }
     },
+    "In LM Studio ein Modell laden und unter „Developer“ den Server starten. Andere Server gehen auch, wenn sie die OpenAI-Schnittstelle anbieten." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Load a model in LM Studio and start the server under “Developer”. Other servers work too if they offer the OpenAI API."
+          }
+        }
+      }
+    },
     "In neuem Tab öffnen" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open in new tab"
+          }
+        }
+      }
+    },
+    "installiert" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "installed"
           }
         }
       }
@@ -1868,12 +2668,32 @@
         }
       }
     },
+    "Kein Server unter %@. Ist der Server in LM Studio gestartet?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No server at %@. Is the server started in LM Studio?"
+          }
+        }
+      }
+    },
     "Kein Ton von %@ gefunden, es wird nur das Mikrofon aufgenommen." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "No audio from %@ found; recording the microphone only."
+          }
+        }
+      }
+    },
+    "keine" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "none"
           }
         }
       }
@@ -1958,12 +2778,52 @@
         }
       }
     },
+    "Klein und schnell." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Small and fast."
+          }
+        }
+      }
+    },
     "Knöpfe" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buttons"
+          }
+        }
+      }
+    },
+    "Kompakt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compact"
+          }
+        }
+      }
+    },
+    "Kontext" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Context"
+          }
+        }
+      }
+    },
+    "Kontextfenster" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Context window"
           }
         }
       }
@@ -1984,6 +2844,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Converting %@ …"
+          }
+        }
+      }
+    },
+    "Kopiert" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copied"
+          }
+        }
+      }
+    },
+    "Kosten" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cost"
+          }
+        }
+      }
+    },
+    "Kosten geschätzt für eine Frage zu einem einstündigen Meeting. Fragen über alle Meetings kosten bis zu viermal so viel, Nachfragen weniger. Anthropic rechnet in US-Dollar über dein Konto ab." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cost estimated for a question about a one-hour meeting. Questions across all meetings cost up to four times as much, follow-ups less. Anthropic bills your account in US dollars."
           }
         }
       }
@@ -2068,6 +2958,16 @@
         }
       }
     },
+    "leer = das geladene Modell" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "empty = the loaded model"
+          }
+        }
+      }
+    },
     "Lesbarkeit" : {
       "localizations" : {
         "en" : {
@@ -2104,6 +3004,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Read"
+          }
+        }
+      }
+    },
+    "Liest am genauesten, auch über viele Meetings hinweg. Etwas langsamer." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reads most accurately, even across many meetings. A little slower."
+          }
+        }
+      }
+    },
+    "Liest auf einmal" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reads at once"
+          }
+        }
+      }
+    },
+    "Liest die Meetings …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading the meetings…"
           }
         }
       }
@@ -2159,6 +3089,46 @@
         }
       }
     },
+    "LM Studio & Co." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "LM Studio & Co."
+          }
+        }
+      }
+    },
+    "LM Studio herunterladen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download LM Studio"
+          }
+        }
+      }
+    },
+    "Lokal" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local"
+          }
+        }
+      }
+    },
+    "Lokaler Server" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local server"
+          }
+        }
+      }
+    },
     "Los geht’s" : {
       "localizations" : {
         "en" : {
@@ -2175,6 +3145,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Get started"
+          }
+        }
+      }
+    },
+    "Läuft auf deinem Mac. Nichts verlässt das Gerät." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runs on your Mac. Nothing leaves the device."
           }
         }
       }
@@ -2205,6 +3185,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Markdown, e.g. ## Agenda"
+          }
+        }
+      }
+    },
+    "Maximal" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maximum"
           }
         }
       }
@@ -2326,6 +3316,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Follow along"
+          }
+        }
+      }
+    },
+    "Modell" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model"
           }
         }
       }
@@ -2511,12 +3511,32 @@
         }
       }
     },
+    "Nicht bereit" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not ready"
+          }
+        }
+      }
+    },
     "Nicht jetzt" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not now"
+          }
+        }
+      }
+    },
+    "Noch kein API-Schlüssel eingetragen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No API key entered yet."
           }
         }
       }
@@ -2597,6 +3617,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not asked yet"
+          }
+        }
+      }
+    },
+    "Noch nicht geprüft" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not checked yet"
+          }
+        }
+      }
+    },
+    "Normal" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normal"
           }
         }
       }
@@ -2782,6 +3822,46 @@
         }
       }
     },
+    "Ollama antwortet nicht unter %@. Läuft Ollama?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama isn't answering at %@. Is Ollama running?"
+          }
+        }
+      }
+    },
+    "Ollama herunterladen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download Ollama"
+          }
+        }
+      }
+    },
+    "Ollama ist kostenlos. Nach der Installation läuft es im Hintergrund und FennecNotes findet es von selbst." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama is free. Once installed, it runs in the background and FennecNotes finds it on its own."
+          }
+        }
+      }
+    },
+    "Ollama läuft, hat aber noch kein Modell. Lade unten eines herunter." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama is running but has no model yet. Download one below."
+          }
+        }
+      }
+    },
     "Ordner" : {
       "localizations" : {
         "en" : {
@@ -2818,6 +3898,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choose folder"
+          }
+        }
+      }
+    },
+    "Ordner „%@“" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folder “%@”"
           }
         }
       }
@@ -2883,6 +3973,16 @@
         }
       }
     },
+    "Prüfen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check"
+          }
+        }
+      }
+    },
     "Quelle" : {
       "localizations" : {
         "en" : {
@@ -2934,12 +4034,32 @@
       },
       "extractionState" : "manual"
     },
+    "Schlüssel funktioniert" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Key works"
+          }
+        }
+      }
+    },
     "Schnelle Notiz, wird mit Zeitstempel eingefügt" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quick note, inserted with a timestamp"
+          }
+        }
+      }
+    },
+    "schneller, günstiger" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "faster, cheaper"
           }
         }
       }
@@ -2970,6 +4090,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Good to have you here"
+          }
+        }
+      }
+    },
+    "Sehr groß" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Very large"
+          }
+        }
+      }
+    },
+    "Sehr gute Antworten zum halben Preis von Opus." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Very good answers at half the price of Opus."
           }
         }
       }
@@ -3010,6 +4150,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The sidebar and tabs sit on a soft gradient in the theme's colours, with the note floating above it as a card. With “Reduce transparency” (Accessibility), the frame stays plain."
+          }
+        }
+      }
+    },
+    "Senden" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send"
+          }
+        }
+      }
+    },
+    "Senden (↩)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send (↩)"
           }
         }
       }
@@ -3276,6 +4436,16 @@
         }
       }
     },
+    "Suchen in" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search in"
+          }
+        }
+      }
+    },
     "Suchergebnisse" : {
       "localizations" : {
         "en" : {
@@ -3346,6 +4516,16 @@
         }
       }
     },
+    "Testfrage senden" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send test question"
+          }
+        }
+      }
+    },
     "Text auf dem Verlauf" : {
       "localizations" : {
         "en" : {
@@ -3394,6 +4574,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Take title and participants from the calendar"
+          }
+        }
+      }
+    },
+    "Trage unter Einstellungen › Assistent deinen API-Schlüssel für Claude ein." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter your Claude API key in Settings › Assistant."
           }
         }
       }
@@ -3548,12 +4738,42 @@
         }
       }
     },
+    "unbekannter Fehler" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "unknown error"
+          }
+        }
+      }
+    },
     "Unten links" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bottom left"
+          }
+        }
+      }
+    },
+    "unter 1 Cent pro Frage" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "under 1 cent per question"
+          }
+        }
+      }
+    },
+    "Unterhaltung leeren" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear conversation"
           }
         }
       }
@@ -3574,6 +4794,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Connecting to Hugging Face …"
+          }
+        }
+      }
+    },
+    "Verbunden · %lld Modelle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connected · %lld models"
+          }
+        }
+      }
+    },
+    "Verbunden · 1 Modell" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connected · 1 model"
           }
         }
       }
@@ -3698,12 +4938,92 @@
         }
       }
     },
+    "Was wurde bisher entschieden?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What has been decided so far?"
+          }
+        }
+      }
+    },
+    "Was wurde entschieden?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What was decided?"
+          }
+        }
+      }
+    },
     "Weiter" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Next"
+          }
+        }
+      }
+    },
+    "Weitere Modelle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More models"
+          }
+        }
+      }
+    },
+    "Welche Aufgaben gibt es, und wer übernimmt sie?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What are the tasks, and who takes them on?"
+          }
+        }
+      }
+    },
+    "Welche Aufgaben sind noch offen?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Which tasks are still open?"
+          }
+        }
+      }
+    },
+    "Welche Fragen sind offen geblieben?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Which questions remained open?"
+          }
+        }
+      }
+    },
+    "Welches Modell antwortet" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Which model answers"
+          }
+        }
+      }
+    },
+    "Wer beantwortet deine Fragen?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Who answers your questions?"
           }
         }
       }
@@ -3724,6 +5044,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "How FennecNotes takes notes in your meetings"
+          }
+        }
+      }
+    },
+    "Wie viel Meeting pro Frage ins Modell passt, nicht die Wartezeit. Bei längeren Meetings sucht FennecNotes die passenden Stellen heraus." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How much of a meeting fits into the model per question, not the waiting time. For longer meetings, FennecNotes picks out the relevant parts."
           }
         }
       }
@@ -3758,6 +5088,16 @@
         }
       }
     },
+    "Wird geprüft …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking…"
+          }
+        }
+      }
+    },
     "Wird gespeichert …" : {
       "localizations" : {
         "en" : {
@@ -3784,6 +5124,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Where is your library?"
+          }
+        }
+      }
+    },
+    "Worin gesucht wird" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What to search"
+          }
+        }
+      }
+    },
+    "Worüber haben wir zuletzt gesprochen?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What did we talk about recently?"
           }
         }
       }
@@ -3828,6 +5188,16 @@
         }
       }
     },
+    "Wähle unter Einstellungen › Assistent ein Ollama-Modell." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose an Ollama model in Settings › Assistant."
+          }
+        }
+      }
+    },
     "Zeigt Countdown, laufende Aufnahme mit den letzten Zeilen und ein Feld für schnelle Notizen über allen Apps. Das Overlay ist für Bildschirmfreigaben (Teams, Zoom, Slack) als privat markiert. Seit macOS 15 halten sich aber nicht alle Apps zuverlässig daran: vor einer Freigabe einmal testen." : {
       "localizations" : {
         "en" : {
@@ -3844,6 +5214,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quote"
+          }
+        }
+      }
+    },
+    "Zu viele Anfragen oder Guthaben aufgebraucht. Versuch es gleich noch einmal." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too many requests, or credit used up. Try again in a moment."
           }
         }
       }

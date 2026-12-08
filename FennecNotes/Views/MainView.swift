@@ -91,8 +91,10 @@ struct MainView: View {
             }
         }
         .onChange(of: app.sidebarToggleRequests) { _, _ in toggleSidebar() }
-        // Picking a note in the overlay closes it.
+        // Picking a note (or a settings page) in the overlay closes it.
         .onChange(of: app.selectedMeetingID) { _, _ in overlayOpen = false }
+        .onChange(of: app.settingsPage) { _, _ in overlayOpen = false }
+        .animation(.smooth(duration: 0.2), value: app.settingsPage == nil)
         .background { if framed { FrameBackground(theme: theme, grain: themes.frameGrain) } else { theme.bgApp } }
         .background(TrafficLights(barHeight: WindowChrome.barHeight, leading: WindowChrome.lightsLeading))
         .ignoresSafeArea(.container, edges: .top)
@@ -141,10 +143,21 @@ struct MainView: View {
 
     private func detail(_ chrome: SidebarChrome, width: CGFloat) -> some View {
         VStack(spacing: 0) {
-            TabBar(chrome: chrome)
-                .environment(\.theme, chromeTheme)
+            Group {
+                if let page = app.settingsPage {
+                    SettingsBar(chrome: chrome, page: page)
+                } else {
+                    TabBar(chrome: chrome)
+                }
+            }
+            .environment(\.theme, chromeTheme)
             ZStack(alignment: .top) {
-                if let document = app.document {
+                if let page = app.settingsPage {
+                    SettingsView(page: page)
+                        .frame(maxWidth: 820)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .id(page)
+                } else if let document = app.document {
                     NoteWorkspace(document: document, compact: width < 640)
                         .id(document.info.id)
                 } else {
@@ -227,6 +240,87 @@ private struct TabBar: View {
             // On the gradient frame the note card below makes its own edge.
             if !theme.isOnFrame { Rectangle().fill(theme.border).frame(height: 1) }
         }
+    }
+}
+
+/// In place of the note tabs while the settings are open: one tab per settings page, and a
+/// button back to the notes. Narrow windows show the tabs as icons only.
+private struct SettingsBar: View {
+    let chrome: SidebarChrome
+    let page: SettingsPage
+    @EnvironmentObject private var app: AppState
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        HStack(spacing: 4) {
+            if !chrome.inline {
+                Color.clear.frame(width: WindowChrome.lightsWidth - 10, height: 1)
+                ChromeButton(symbol: "sidebar.left", help: "Seitenleiste einblenden (⌃⌘S)", action: chrome.toggle)
+            }
+            ViewThatFits(in: .horizontal) {
+                tabs(titles: true)
+                tabs(titles: false)
+            }
+            Spacer(minLength: 12)
+            ChromeButton(symbol: "xmark", help: "Einstellungen schließen (esc)") { app.closeSettings() }
+                .keyboardShortcut(.cancelAction)
+        }
+        .padding(.leading, 8).padding(.trailing, 12)
+        .frame(height: WindowChrome.barHeight)
+        .clipped()
+        .background(WindowDragArea())
+        .background(theme.bgSidebar)
+        .overlay(alignment: .bottom) {
+            if !theme.isOnFrame { Rectangle().fill(theme.border).frame(height: 1) }
+        }
+    }
+
+    private func tabs(titles: Bool) -> some View {
+        HStack(spacing: 2) {
+            ForEach(SettingsPage.allCases) { item in
+                SettingsTab(page: item, active: item == page, showsTitle: titles) {
+                    app.settingsPage = item
+                }
+            }
+        }
+        .fixedSize()
+    }
+}
+
+/// One settings page in the bar, styled like a note tab.
+private struct SettingsTab: View {
+    let page: SettingsPage
+    let active: Bool
+    let showsTitle: Bool
+    let action: () -> Void
+    @Environment(\.theme) private var theme
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Image(systemName: page.symbol)
+                    .font(.system(size: 11, weight: active ? .semibold : .regular))
+                    .foregroundStyle(active ? theme.color("accent-text-strong") : theme.textMuted)
+                if showsTitle {
+                    Text(page.title)
+                        .font(.inter(12.5, active ? .semibold : .regular))
+                        .foregroundStyle(active ? theme.text : theme.textSecondary)
+                        .lineLimit(1)
+                }
+            }
+            .padding(.horizontal, showsTitle ? 10 : 8)
+            .frame(height: 30)
+            .background(active ? theme.bgApp : (hovering ? theme.bgSubtle : .clear),
+                        in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(active ? theme.border : .clear))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .help(Text(page.title))
+        .accessibilityLabel(Text(page.title))
+        .accessibilityAddTraits(active ? .isSelected : [])
     }
 }
 

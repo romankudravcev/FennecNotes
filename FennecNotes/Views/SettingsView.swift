@@ -1,15 +1,50 @@
 import AppKit
 import SwiftUI
 
-struct SettingsView: View {
-    var body: some View {
-        TabView {
-            RecordingSettings().tabItem { Label("Aufnahme", systemImage: "record.circle") }
-            StorageSettings().tabItem { Label("Speicherort & Sync", systemImage: "icloud") }
-            AppearanceSettings().tabItem { Label("Darstellung", systemImage: "paintpalette") }
-            TemplateSettings().tabItem { Label("Vorlagen", systemImage: "doc.text") }
+/// The settings pages. They open in the main window in place of the notes (⌘, or the gear
+/// bottom left), with the pages as tabs above.
+enum SettingsPage: String, CaseIterable, Identifiable {
+    case recording, storage, appearance, templates, assistant
+
+    var id: String { rawValue }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .recording: "Aufnahme"
+        case .storage: "Speicherort & Sync"
+        case .appearance: "Darstellung"
+        case .templates: "Vorlagen"
+        case .assistant: "Assistent"
         }
-        .frame(width: 760, height: 560)
+    }
+
+    var symbol: String {
+        switch self {
+        case .recording: "record.circle"
+        case .storage: "icloud"
+        case .appearance: "paintpalette"
+        case .templates: "doc.text"
+        case .assistant: "sparkles"
+        }
+    }
+}
+
+/// One settings page, shown in the main window.
+struct SettingsView: View {
+    let page: SettingsPage
+
+    var body: some View {
+        Group {
+            switch page {
+            case .recording: RecordingSettings()
+            case .storage: StorageSettings()
+            case .appearance: AppearanceSettings()
+            case .templates: TemplateSettings()
+            case .assistant: AssistantSettingsView()
+            }
+        }
+        // The window's own background instead of the grey of a settings window.
+        .scrollContentBackground(.hidden)
     }
 }
 

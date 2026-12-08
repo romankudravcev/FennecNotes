@@ -29,6 +29,11 @@
 	<false/>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.productivity</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
 	<key>NSAudioCaptureUsageDescription</key>
 	<string>FennecNotes nimmt den Ton von Teams und Slack auf, um Meetings lokal zu transkribieren.</string>
 	<key>NSCalendarsFullAccessUsageDescription</key>

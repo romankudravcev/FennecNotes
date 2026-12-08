@@ -38,6 +38,9 @@ targets:
         NSDesktopFolderUsageDescription: FennecNotes speichert die Bibliothek in dem Ordner, den du auswählst.
         NSDocumentsFolderUsageDescription: FennecNotes speichert die Bibliothek in dem Ordner, den du auswählst.
         LSApplicationCategoryType: public.app-category.productivity
+        # Ollama, LM Studio and other local model servers speak plain http on localhost or in the local network.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
         NSCalendarsFullAccessUsageDescription: FennecNotes liest den laufenden Termin, um Meetings zu benennen und Teilnehmende einzutragen.
         NSMicrophoneUsageDescription: FennecNotes nimmt deine Stimme auf, um Meetings lokal zu transkribieren.
         NSAudioCaptureUsageDescription: FennecNotes nimmt den Ton von Teams und Slack auf, um Meetings lokal zu transkribieren.
@@ -50,7 +53,7 @@ targets:
         com.apple.security.app-sandbox: true
         com.apple.security.device.audio-input: true
         com.apple.security.personal-information.calendars: true
-        # Downloading the speech models on first use.
+        # Downloading the speech models on first use; the questions chat (local model servers, Claude).
         com.apple.security.network.client: true
         # The library folder the user picks (iCloud Drive, Google Drive, Nextcloud …), kept across launches.
         com.apple.security.files.user-selected.read-write: true

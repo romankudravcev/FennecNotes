@@ -20,6 +20,7 @@ final class AppState: ObservableObject {
     let player = MeetingAudioPlayer()
     let calendar = CalendarService()
     let models = ModelSetup()
+    let assistant = AssistantStore()
     private(set) var recording: RecordingController!
     private(set) var overlay: OverlayController!
 
@@ -41,6 +42,10 @@ final class AppState: ObservableObject {
     /// Bumped by ⌥⌘T / ⌘E; the open note shows or hides its transcript drawer / switches to reading.
     @Published var transcriptToggleRequests = 0
     @Published var previewToggleRequests = 0
+    /// The settings page shown in the main window in place of the notes; nil shows the notes.
+    @Published var settingsPage: SettingsPage? {
+        didSet { if let settingsPage { UserDefaults.standard.set(settingsPage.rawValue, forKey: "settingsPage") } }
+    }
     /// The welcome tour is open (shown once on first launch, again from Hilfe › Einführung).
     @Published var showsOnboarding = false
     /// Set by `open(_:newTab:)` for the next selection.
@@ -155,6 +160,23 @@ final class AppState: ObservableObject {
         showsOnboarding = false
     }
 
+    // MARK: Settings
+
+    /// Opens the settings in the main window, on the given page or the one used last.
+    func openSettings(_ page: SettingsPage? = nil) {
+        document?.saveNotes()
+        settingsPage = page ?? SettingsPage(rawValue: UserDefaults.standard.string(forKey: "settingsPage") ?? "") ?? .recording
+    }
+
+    func closeSettings() {
+        settingsPage = nil
+    }
+
+    /// The gear bottom left: opens the settings, or goes back to the notes if they are open.
+    func toggleSettings() {
+        if settingsPage == nil { openSettings() } else { closeSettings() }
+    }
+
     // MARK: Tabs
 
     func ref(for id: UUID) -> MeetingRef? {
@@ -166,11 +188,14 @@ final class AppState: ObservableObject {
     /// Opens a note: switches to its tab if it has one, else shows it in the current tab
     /// (or a new tab, e.g. for ⌘-click, new notes and recordings).
     func open(_ ref: MeetingRef, newTab: Bool = false) {
+        // A note that opens (a new recording, a link from the questions) takes the place of the settings.
+        settingsPage = nil
         openInNewTab = newTab
         selectedMeetingID = ref.url
     }
 
     func selectTab(_ id: UUID) {
+        settingsPage = nil
         guard let ref = ref(for: id) else { closeTab(id); return }
         selectedMeetingID = ref.url
     }
