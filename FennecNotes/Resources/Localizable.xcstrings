@@ -1583,12 +1583,12 @@
         }
       }
     },
-    "Countdown, die letzten Zeilen und ein Feld für schnelle Notizen, über allen Apps." : {
+    "Klein und immer da, über allen Apps: zum schnellen Starten, während der Aufnahme mit Zeit, letzten Zeilen und schnellen Notizen. Geht auf, wenn die Maus darüber ist." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Countdown, the latest lines and a field for quick notes, above all apps."
+            "value" : "Small and always there, above all apps: to start quickly, and while recording with the time, the latest lines and quick notes. Opens up when the mouse is over it."
           }
         }
       }

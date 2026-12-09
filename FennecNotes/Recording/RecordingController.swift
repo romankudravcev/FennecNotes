@@ -96,6 +96,15 @@ final class RecordingController: ObservableObject {
 
     // MARK: Recording
 
+    /// Starts with the source last picked at the record button (mic, Teams or Slack).
+    func startWithSavedSource() {
+        switch UserDefaults.standard.string(forKey: "recordSource") {
+        case "teams": start(.app(.teams))
+        case "slack": start(.app(.slack))
+        default: start(.micOnly)
+        }
+    }
+
     func start(_ source: RecordingSource, title: String? = nil) {
         guard !isRecording else { return }
         Task {
