@@ -1,50 +1,42 @@
+import AVFoundation
 import AppKit
 import SwiftUI
 
-/// The settings pages. They open in the main window in place of the notes (⌘, or the gear
-/// bottom left), with the pages as tabs above.
-enum SettingsPage: String, CaseIterable, Identifiable {
-    case recording, storage, appearance, templates, assistant
-
-    var id: String { rawValue }
-
-    var title: LocalizedStringKey {
-        switch self {
-        case .recording: "Aufnahme"
-        case .storage: "Speicherort & Sync"
-        case .appearance: "Darstellung"
-        case .templates: "Vorlagen"
-        case .assistant: "Assistent"
-        }
-    }
-
-    var symbol: String {
-        switch self {
-        case .recording: "record.circle"
-        case .storage: "icloud"
-        case .appearance: "paintpalette"
-        case .templates: "doc.text"
-        case .assistant: "sparkles"
-        }
-    }
-}
-
-/// One settings page, shown in the main window.
+/// The settings tab: the toolbar with the pages and the search, the page below.
 struct SettingsView: View {
-    let page: SettingsPage
+    @EnvironmentObject private var app: AppState
+    @State private var query = ""
 
     var body: some View {
-        Group {
-            switch page {
-            case .recording: RecordingSettings()
-            case .storage: StorageSettings()
-            case .appearance: AppearanceSettings()
-            case .templates: TemplateSettings()
-            case .assistant: AssistantSettingsView()
+        VStack(spacing: 0) {
+            SettingsToolbar(page: $app.settingsPage, query: $query)
+            Group {
+                if query.trimmingCharacters(in: .whitespaces).isEmpty {
+                    page.id(app.settingsPage)
+                } else {
+                    SettingsSearchResults(query: query) { entry in
+                        query = ""
+                        app.settingsPage = entry.page
+                        app.settingsHighlight = entry.anchor
+                    }
+                }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         // The window's own background instead of the grey of a settings window.
         .scrollContentBackground(.hidden)
+    }
+
+    @ViewBuilder
+    private var page: some View {
+        switch app.settingsPage {
+        case .recording: RecordingSettings()
+        case .transcription: TranscriptionSettings()
+        case .assistant: AssistantSettingsView()
+        case .templates: TemplateSettingsView()
+        case .appearance: AppearanceSettingsView()
+        case .storage: StorageSettings()
+        }
     }
 }
 
@@ -52,105 +44,478 @@ struct SettingsView: View {
 
 private struct RecordingSettings: View {
     @EnvironmentObject private var recording: RecordingController
-    @EnvironmentObject private var library: LibraryStore
     @EnvironmentObject private var overlay: OverlayController
     @EnvironmentObject private var calendar: CalendarService
-    @Environment(\.openWindow) private var openWindow
-    @AppStorage("vocabularyIncludesPeople") private var vocabularyIncludesPeople = true
-    @AppStorage(ModelDownloadConsent.defaultsKey) private var modelDownloadConsent = false
-    @State private var vocabulary = ""
-    @State private var vocabularyLoaded = false
+
+    private var idle: Bool {
+        if case .idle = recording.phase { return true }
+        return false
+    }
 
     var body: some View {
-        Form {
-            Section("Automatisch aufnehmen") {
-                Toggle("Microsoft Teams", isOn: $recording.autoRecordTeams)
-                Toggle("Slack Huddles", isOn: $recording.autoRecordSlack)
-                Picker("Countdown vor dem Start", selection: $recording.countdownSeconds) {
-                    Text("3 Sekunden").tag(3)
-                    Text("5 Sekunden").tag(5)
-                    Text("10 Sekunden").tag(10)
-                }
-            }
-            Section {
-                Toggle("Schwebendes Overlay anzeigen", isOn: $overlay.enabled)
-            } footer: {
-                Text("Zeigt Countdown, laufende Aufnahme mit den letzten Zeilen und ein Feld für schnelle Notizen über allen Apps. Das Overlay ist für Bildschirmfreigaben (Teams, Zoom, Slack) als privat markiert. Seit macOS 15 halten sich aber nicht alle Apps zuverlässig daran: vor einer Freigabe einmal testen.")
-            }
-            Section {
-                Toggle("Titel und Teilnehmende aus dem Kalender übernehmen", isOn: $calendar.enabled)
-                if calendar.enabled {
-                    LabeledContent("Status", value: calendar.statusText)
-                    if !calendar.hasAccess {
-                        Button("Zugriff anfragen") { Task { await calendar.requestAccess() } }
+        SettingsPageLayout(intro: Text("Wann FennecNotes mitschreibt und was du währenddessen siehst.")) {
+            SettingsSection("Automatisch starten") {
+                SettingsCard {
+                    SettingsToggleRow("Microsoft Teams", detail: "Startet, sobald Teams das Mikrofon benutzt.", isOn: $recording.autoRecordTeams)
+                        .settingsAnchor("autoTeams")
+                    CardDivider()
+                    SettingsToggleRow("Slack Huddles", detail: "Startet, sobald ein Huddle beginnt.", isOn: $recording.autoRecordSlack)
+                        .settingsAnchor("autoSlack")
+                    CardDivider()
+                    SettingsRow("Countdown vor dem Start", detail: "Zeit zum Abbrechen, bevor die Aufnahme beginnt.") {
+                        Picker("Countdown vor dem Start", selection: $recording.countdownSeconds) {
+                            Text(verbatim: "3 s").tag(3)
+                            Text(verbatim: "5 s").tag(5)
+                            Text(verbatim: "10 s").tag(10)
+                        }
+                        .pickerStyle(.segmented)
+                        .labelsHidden()
+                        .fixedSize()
                     }
+                    .settingsAnchor("countdown")
                 }
-            } footer: {
-                Text("Nur lesend und nur der Termin, der gerade läuft. Teilnehmende werden in der Notiz-Vorlage „Teilnehmende“ eingetragen.")
             }
-            Section {
-                Picker("Audio aufbewahren", selection: $library.retention) {
-                    ForEach(AudioRetention.allCases) { Text($0.label).tag($0) }
-                }
-            } footer: {
-                Text("Transkript, Notizen und Zusammenfassung bleiben immer erhalten. Einzelne Meetings kannst du per Rechtsklick dauerhaft behalten.")
-            }
-            Section {
-                TextEditor(text: $vocabulary)
-                    .font(.mono(12))
-                    .frame(minHeight: 90)
-                    .scrollContentBackground(.hidden)
-                    .task(id: vocabulary) {
-                        // Save shortly after typing stops.
-                        try? await Task.sleep(for: .milliseconds(700))
-                        guard !Task.isCancelled, vocabularyLoaded else { return }
-                        library.saveVocabulary(vocabulary)
-                    }
-                Toggle("Kalender-Teilnehmer und gemerkte Stimmen dazunehmen", isOn: $vocabularyIncludesPeople)
-            } header: {
-                Text("Eigene Begriffe")
-            } footer: {
-                Text("Ein Begriff pro Zeile, z. B. Namen, Produkte, Abkürzungen. Die Spracherkennung schreibt sie dann richtig, wenn sie tatsächlich gesagt wurden. Gilt für das fertige Transkript, nicht für die Live-Anzeige. Beim ersten Mal wird ein kleines Prüfmodell (ca. 100 MB) geladen.")
-            }
-            .onAppear {
-                vocabulary = library.vocabularyText
-                vocabularyLoaded = true
-            }
-            Section {
-                if library.voices.isEmpty {
-                    Text("Noch keine Stimmen gemerkt. Gib im Transkript einem Sprecher einen Namen, dann erkennt FennecNotes die Person in späteren Meetings wieder.")
-                        .foregroundStyle(.secondary)
-                } else {
-                    ForEach(library.voices) { voice in
-                        HStack {
-                            Image(systemName: "person.wave.2")
-                            Text(voice.name)
-                            Spacer()
-                            (voice.samples == 1 ? Text("aus 1 Meeting") : Text("aus \(voice.samples) Meetings")).foregroundStyle(.secondary)
-                            Button(role: .destructive) { library.deleteVoice(voice) } label: { Image(systemName: "trash") }
-                                .buttonStyle(.borderless)
-                                .help("Stimme von \(voice.name) vergessen")
+
+            SettingsSection("Während der Aufnahme") {
+                SettingsCard {
+                    SettingsToggleRow("Schwebendes Overlay", detail: "Countdown, die letzten Zeilen und ein Feld für schnelle Notizen, über allen Apps.", isOn: $overlay.enabled)
+                    if overlay.enabled {
+                        CardDivider()
+                        NoticeRow(text: Text("Bei Bildschirmfreigaben ist das Overlay als privat markiert, aber nicht jede App hält sich daran. Vor der ersten Freigabe einmal testen.")) {
+                            Button(overlay.rehearsal == nil ? LocalizedStringKey("Probelauf") : LocalizedStringKey("Läuft …")) { overlay.startRehearsal() }
+                                .disabled(!idle || overlay.rehearsal != nil)
+                                .help("Zeigt das Overlay \(OverlayController.rehearsalSeconds) Sekunden lang, ohne aufzunehmen.")
                         }
                     }
-                    Button("Alle Stimmen vergessen", role: .destructive) { library.deleteAllVoices() }
                 }
-            } header: {
-                Text("Stimmen")
-            } footer: {
-                Text("Es wird nur ein Stimm-Fingerabdruck gespeichert, keine Aufnahme. Er liegt in der Bibliothek und wird mit ihr synchronisiert.")
+                .settingsAnchor("overlay")
             }
-            Section {
-                Toggle("Download der Sprachmodelle von Hugging Face erlauben", isOn: $modelDownloadConsent)
-            } header: {
-                Text("Sprachmodelle")
-            } footer: {
-                Text("Die Modelle für Transkription und Sprechererkennung werden einmalig von Hugging Face (USA) geladen; Hugging Face erhält dabei deine IP-Adresse. Ausschalten widerruft die Einwilligung; FennecNotes fragt dann vor der nächsten Transkription erneut.")
+
+            SettingsSection("Kalender") {
+                SettingsCard {
+                    SettingsRow("Titel und Teilnehmende übernehmen",
+                                detail: "Nur lesend und nur der Termin, der gerade läuft. Teilnehmende landen im Vorlagen-Baustein „Teilnehmende“.") {
+                        HStack(spacing: 12) {
+                            if calendar.enabled && calendar.hasAccess {
+                                StatusLabel(text: Text("Zugriff erlaubt"))
+                            }
+                            SettingsSwitch("Titel und Teilnehmende übernehmen", isOn: $calendar.enabled)
+                        }
+                    }
+                    if calendar.enabled && !calendar.hasAccess {
+                        CardDivider()
+                        NoticeRow(text: Text(calendar.statusText)) {
+                            if calendar.status == .notDetermined {
+                                Button("Zugriff anfragen") { Task { await calendar.requestAccess() } }
+                            } else {
+                                Button("Systemeinstellungen öffnen") { PrivacySettings.open("Privacy_Calendars") }
+                            }
+                        }
+                    }
+                }
+                .settingsAnchor("calendar")
             }
-            Section {
-                Button("Diagnose-Fenster öffnen") { openWindow(id: "diagnose") }
+        } aside: {
+            OverlayPreviewCard()
+            PermissionsCard()
+                .settingsAnchor("permissions")
+        }
+    }
+}
+
+/// A sketch of the overlay in the corner where it docks.
+private struct OverlayPreviewCard: View {
+    @EnvironmentObject private var overlay: OverlayController
+    @Environment(\.theme) private var theme
+
+    private func hud(_ token: String) -> Color { theme.color(token) }
+
+    var body: some View {
+        AsideCard(title: "Vorschau", padded: false) {
+            VStack(alignment: .leading, spacing: 0) {
+                ZStack(alignment: overlay.anchor.alignment) {
+                    theme.color("desktop")
+                    card
+                        .padding(14)
+                        .opacity(overlay.enabled ? 1 : 0.35)
+                }
+                .frame(height: 170)
+                .animation(.smooth(duration: 0.3), value: overlay.anchor)
+                (overlay.enabled
+                     ? Text("Zum Verschieben das Overlay ziehen; es merkt sich Bildschirm und Ecke.")
+                     : Text("Das Overlay ist aus. Aufnahmen laufen trotzdem."))
+                    .font(.inter(12))
+                    .foregroundStyle(theme.textMuted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 16).padding(.vertical, 12)
             }
         }
-        .formStyle(.grouped)
+    }
+
+    private var card: some View {
+        VStack(alignment: .leading, spacing: 9) {
+            HStack(spacing: 9) {
+                ZStack {
+                    Circle().stroke(hud("hud-surface"), lineWidth: 2.5)
+                    Circle().trim(from: 0, to: 0.7)
+                        .stroke(hud("hud-accent-text"), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                        .rotationEffect(.degrees(-90))
+                    Text(verbatim: "5").font(.display(13, .bold)).foregroundStyle(hud("hud-accent-text"))
+                }
+                .frame(width: 30, height: 30)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Aufnahme startet").font(.inter(12, .semibold)).foregroundStyle(hud("hud-text"))
+                    Text(verbatim: "Microsoft Teams").font(.inter(10.5)).foregroundStyle(hud("hud-muted"))
+                }
+            }
+            HStack(spacing: 6) {
+                Capsule().stroke(hud("hud-border-strong")).frame(height: 20)
+                    .overlay { Text("Nicht aufnehmen").font(.inter(10, .medium)).foregroundStyle(hud("hud-text")) }
+                Capsule().fill(theme.accent).frame(height: 20)
+                    .overlay { Text("Jetzt starten").font(.inter(10, .semibold)).foregroundStyle(theme.onAccent) }
+            }
+        }
+        .padding(11)
+        .frame(width: 200)
+        .background(hud("hud-bg"), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(hud("hud-border")))
+        .shadow(color: .black.opacity(0.3), radius: 12, y: 8)
+        .accessibilityHidden(true)
+    }
+}
+
+/// What macOS lets FennecNotes use, with a way to fix what is missing.
+private struct PermissionsCard: View {
+    @EnvironmentObject private var calendar: CalendarService
+    @Environment(\.theme) private var theme
+    @State private var microphone = AVCaptureDevice.authorizationStatus(for: .audio)
+
+    var body: some View {
+        AsideCard(title: "Zugriffe", padded: false) {
+            VStack(alignment: .leading, spacing: 0) {
+                PermissionRow(title: "Mikrofon", state: micState) {
+                    switch microphone {
+                    case .notDetermined:
+                        Button("Erlauben") {
+                            Task {
+                                _ = await AVCaptureDevice.requestAccess(for: .audio)
+                                microphone = AVCaptureDevice.authorizationStatus(for: .audio)
+                            }
+                        }
+                    case .denied, .restricted:
+                        Button("Öffnen") { PrivacySettings.open("Privacy_Microphone") }
+                    default:
+                        EmptyView()
+                    }
+                }
+                CardDivider()
+                PermissionRow(title: "Kalender", state: calendarState) {
+                    switch calendar.status {
+                    case .notDetermined:
+                        Button("Erlauben") { Task { await calendar.requestAccess() } }
+                    case .denied, .restricted, .writeOnly:
+                        Button("Öffnen") { PrivacySettings.open("Privacy_Calendars") }
+                    default:
+                        EmptyView()
+                    }
+                }
+                Text("Den Ton aus Teams und Slack erlaubst du, wenn macOS beim ersten Meeting fragt.")
+                    .font(.inter(12))
+                    .foregroundStyle(theme.textMuted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 16).padding(.top, 4).padding(.bottom, 14)
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            // Back from System Settings: read the permissions again.
+            microphone = AVCaptureDevice.authorizationStatus(for: .audio)
+            calendar.refreshStatus()
+        }
+        .onAppear { calendar.refreshStatus() }
+    }
+
+    private var micState: (Text, StatusLabel.Kind) {
+        switch microphone {
+        case .authorized: (Text("Erlaubt"), .good)
+        case .notDetermined: (Text("Noch nicht gefragt"), .neutral)
+        default: (Text("Nicht erlaubt"), .warning)
+        }
+    }
+
+    private var calendarState: (Text, StatusLabel.Kind) {
+        switch calendar.status {
+        case .fullAccess: (Text("Erlaubt"), .good)
+        case .notDetermined: (calendar.enabled ? Text("Noch nicht gefragt") : Text("Nicht benutzt"), StatusLabel.Kind.neutral)
+        default: calendar.enabled ? (Text("Nicht erlaubt"), StatusLabel.Kind.warning) : (Text("Nicht benutzt"), StatusLabel.Kind.neutral)
+        }
+    }
+}
+
+private struct PermissionRow<Action: View>: View {
+    let title: LocalizedStringKey
+    let state: (Text, StatusLabel.Kind)
+    @ViewBuilder let action: Action
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Text(title).font(.inter(13)).foregroundStyle(theme.text)
+            Spacer(minLength: 8)
+            StatusLabel(text: state.0, kind: state.1)
+            action.controlSize(.small)
+        }
+        .padding(.horizontal, 16).padding(.vertical, 10)
+    }
+}
+
+// MARK: Transcription
+
+private struct TranscriptionSettings: View {
+    @EnvironmentObject private var app: AppState
+    @EnvironmentObject private var library: LibraryStore
+    @Environment(\.openWindow) private var openWindow
+    @Environment(\.theme) private var theme
+    @AppStorage("vocabularyIncludesPeople") private var vocabularyIncludesPeople = true
+    @State private var vocabulary = ""
+    @State private var vocabularyLoaded = false
+    @State private var vocabularySaved = true
+    @State private var confirmForgetAll = false
+
+    var body: some View {
+        SettingsPageLayout(intro: Text("Wie aus Gesprochenem Text wird: deine Begriffe, gemerkte Stimmen und die Sprachmodelle.")) {
+            SettingsSection("Eigene Begriffe") {
+                SettingsCard {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Namen, Produkte, Abkürzungen – ein Begriff pro Zeile")
+                            .font(.inter(12))
+                            .foregroundStyle(theme.textMuted)
+                        TextEditor(text: $vocabulary)
+                            .font(.mono(12.5))
+                            .scrollContentBackground(.hidden)
+                            .padding(6)
+                            .frame(height: 140)
+                            .background(theme.bgApp, in: RoundedRectangle(cornerRadius: 8))
+                            .overlay(RoundedRectangle(cornerRadius: 8).stroke(theme.borderStrong))
+                            .accessibilityLabel(Text("Eigene Begriffe"))
+                        HStack(alignment: .firstTextBaseline) {
+                            let count = Vocabulary.parse(vocabulary).count
+                            (count == 1 ? Text("1 Begriff") : Text("\(count) Begriffe"))
+                            Spacer(minLength: 12)
+                            Text("Gilt fürs fertige Transkript, nicht für die Live-Anzeige.")
+                                .multilineTextAlignment(.trailing)
+                        }
+                        .font(.inter(12))
+                        .foregroundStyle(theme.textMuted)
+                    }
+                    .padding(.horizontal, 16).padding(.top, 13).padding(.bottom, 10)
+                    CardDivider()
+                    SettingsToggleRow("Namen automatisch dazunehmen",
+                                      detail: "Teilnehmende aus dem Kalender und alle gemerkten Stimmen.",
+                                      isOn: $vocabularyIncludesPeople)
+                }
+                .task(id: vocabulary) {
+                    // Save shortly after typing stops.
+                    guard vocabularyLoaded else { return }
+                    vocabularySaved = false
+                    try? await Task.sleep(for: .milliseconds(700))
+                    guard !Task.isCancelled else { return }
+                    library.saveVocabulary(vocabulary)
+                    vocabularySaved = true
+                }
+            } trailing: {
+                (vocabularySaved ? Text("Gespeichert") : Text("Wird gespeichert …"))
+                    .font(.inter(12))
+                    .foregroundStyle(theme.textMuted)
+            }
+            .settingsAnchor("vocabulary")
+            .onAppear {
+                vocabulary = library.vocabularyText
+                // The first change is the text loading; only what the user types is saved.
+                DispatchQueue.main.async { vocabularyLoaded = true }
+            }
+
+            SettingsSection("Gemerkte Stimmen") {
+                SettingsCard(padding: 14) {
+                    if library.voices.isEmpty {
+                        Text("Noch keine Stimmen gemerkt. Gib im Transkript einem Sprecher einen Namen, dann erkennt FennecNotes die Person in späteren Meetings wieder.")
+                            .font(.inter(13))
+                            .foregroundStyle(theme.textMuted)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 190), spacing: 10)], spacing: 10) {
+                            ForEach(Array(library.voices.enumerated()), id: \.element.id) { index, voice in
+                                VoiceTile(voice: voice, colorIndex: index) { library.deleteVoice(voice) }
+                            }
+                        }
+                    }
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Image(systemName: "lock")
+                            .font(.system(size: 11))
+                        Text("Gespeichert wird nur ein Stimm-Fingerabdruck, keine Aufnahme. Er liegt in der Bibliothek und synchronisiert mit.")
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .font(.inter(12))
+                    .foregroundStyle(theme.textMuted)
+                    .padding(.top, 12)
+                }
+            } trailing: {
+                if !library.voices.isEmpty {
+                    Button("Alle vergessen …") { confirmForgetAll = true }
+                        .buttonStyle(.plain)
+                        .font(.inter(12.5, .medium))
+                        .foregroundStyle(theme.textSecondary)
+                }
+            }
+            .settingsAnchor("voices")
+            .confirmationDialog("Alle gemerkten Stimmen vergessen?", isPresented: $confirmForgetAll) {
+                Button("Alle vergessen", role: .destructive) { library.deleteAllVoices() }
+            } message: {
+                Text("FennecNotes erkennt diese Personen dann nicht mehr von selbst. Transkripte bleiben, wie sie sind.")
+            }
+        } aside: {
+            VocabularyExampleCard()
+            ModelsCard(models: app.models)
+                .settingsAnchor("models")
+            Button("Diagnose-Fenster öffnen") { openWindow(id: "diagnose") }
+                .buttonStyle(.link)
+                .font(.inter(12.5))
+                .foregroundStyle(theme.textMuted)
+                .padding(.leading, 4)
+                .settingsAnchor("diagnose")
+        }
+    }
+}
+
+private struct VoiceTile: View {
+    let voice: VoiceProfile
+    let colorIndex: Int
+    let forget: () -> Void
+    @Environment(\.theme) private var theme
+    @State private var hovering = false
+
+    private static let chips = ["speaker-2", "speaker-3", "speaker-4", "speaker-me"]
+
+    private var initials: String {
+        let parts = voice.name.split(separator: " ").prefix(2)
+        return parts.compactMap { $0.first.map(String.init) }.joined().uppercased()
+    }
+
+    var body: some View {
+        let token = Self.chips[colorIndex % Self.chips.count]
+        HStack(spacing: 10) {
+            Text(verbatim: initials.isEmpty ? "?" : initials)
+                .font(.inter(11.5, .semibold))
+                .foregroundStyle(theme.color(token))
+                .frame(width: 30, height: 30)
+                .background(theme.color(token).opacity(0.16), in: Circle())
+            VStack(alignment: .leading, spacing: 1) {
+                Text(voice.name).font(.inter(13, .medium)).foregroundStyle(theme.text).lineLimit(1)
+                (voice.samples == 1 ? Text("aus 1 Meeting") : Text("aus \(voice.samples) Meetings"))
+                    .font(.inter(11.5))
+                    .foregroundStyle(theme.textMuted)
+            }
+            Spacer(minLength: 4)
+            Button(action: forget) {
+                Image(systemName: "trash")
+                    .font(.system(size: 11.5))
+                    .frame(width: 24, height: 24)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(theme.textMuted)
+            .opacity(hovering ? 1 : 0.4)
+            .help("Stimme von \(voice.name) vergessen")
+            .accessibilityLabel(Text("Stimme von \(voice.name) vergessen"))
+        }
+        .padding(.horizontal, 10).padding(.vertical, 9)
+        .background(theme.surfaceAuto, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(theme.color("divider")))
+        .onHover { hovering = $0 }
+    }
+}
+
+/// What the terms and voices do, shown on a line of transcript.
+private struct VocabularyExampleCard: View {
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        AsideCard(title: "So wirkt es") {
+            HStack(spacing: 8) {
+                Text(verbatim: "12:04").font(.mono(11)).foregroundStyle(theme.textMuted)
+                Text(verbatim: "Lea Schubert")
+                    .font(.inter(11.5, .semibold))
+                    .foregroundStyle(theme.color("speaker-2"))
+                    .padding(.horizontal, 8).padding(.vertical, 1.5)
+                    .background(theme.color("speaker-2-bg"), in: Capsule())
+            }
+            Text("Der \(term("Payload-Service")) läuft jetzt auf \(term("Kubernetes")), die \(term("OKRs")) passen wir nächste Woche an.")
+                .font(.inter(13))
+                .foregroundStyle(theme.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Text("Ohne eigene Begriffe stünde dort z. B. „Pay Lot Service“. Den Namen erkennt FennecNotes an der gemerkten Stimme.")
+                .font(.inter(12))
+                .foregroundStyle(theme.textMuted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func term(_ word: String) -> Text {
+        Text(verbatim: word).foregroundStyle(theme.text).underline(color: theme.accent)
+    }
+}
+
+/// The speech models: whether they are on this Mac, and the consent to download them.
+private struct ModelsCard: View {
+    @ObservedObject var models: ModelSetup
+    @AppStorage(ModelDownloadConsent.defaultsKey) private var consent = false
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        AsideCard(title: "Sprachmodelle", padded: false) {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 10) {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("Sprach- und Sprechererkennung").font(.inter(13)).foregroundStyle(theme.text)
+                        if case let .downloading(_, step) = models.state {
+                            Text(step).font(.inter(11.5)).foregroundStyle(theme.textMuted).lineLimit(1)
+                        }
+                    }
+                    Spacer(minLength: 8)
+                    switch models.state {
+                    case .ready:
+                        StatusLabel(text: Text("Geladen"))
+                    case .missing:
+                        Button("Laden") { models.consentAndDownload() }.controlSize(.small)
+                    case let .downloading(fraction, _):
+                        ProgressView(value: fraction).frame(width: 70).tint(theme.accent)
+                    case .failed:
+                        Button("Erneut versuchen") { models.consentAndDownload() }.controlSize(.small)
+                    }
+                }
+                .padding(.horizontal, 16).padding(.vertical, 10)
+                if case let .failed(message) = models.state {
+                    Text(message)
+                        .font(.inter(12))
+                        .foregroundStyle(.orange)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 16).padding(.bottom, 8)
+                }
+                CardDivider()
+                HStack(alignment: .top, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Download von Hugging Face erlauben").font(.inter(13)).foregroundStyle(theme.text)
+                        Text("Einmalig. Hugging Face (USA) sieht dabei deine IP-Adresse. Aus: FennecNotes fragt vor dem nächsten Laden. Für eigene Begriffe kommt beim ersten Mal ein kleines Prüfmodell dazu (ca. 100 MB).")
+                            .font(.inter(12))
+                            .foregroundStyle(theme.textMuted)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 4)
+                    SettingsSwitch("Download von Hugging Face erlauben", isOn: $consent)
+                }
+                .padding(.horizontal, 16).padding(.vertical, 12)
+            }
+        }
+        .onAppear { models.refresh() }
     }
 }
 
@@ -159,52 +524,82 @@ private struct RecordingSettings: View {
 private struct StorageSettings: View {
     @EnvironmentObject private var app: AppState
     @EnvironmentObject private var library: LibraryStore
+    @Environment(\.theme) private var theme
     @State private var locations: [LibraryLocation] = []
     @State private var pending: LibraryLocation?
-    @State private var moveExisting = true
+    @State private var librarySize: Int64?
+    /// The current place, worked out once (describing it can look through the disk).
+    @State private var current: LibraryLocation?
 
     var body: some View {
-        Form {
-            Section {
-                ForEach(locations) { location in
-                    HStack(spacing: 12) {
-                        Image(systemName: location.symbol).frame(width: 22)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(location.name).fontWeight(.medium)
-                            Text(location.detail).font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
-                        }
-                        Spacer()
-                        if location.url.standardizedFileURL == library.root.standardizedFileURL {
-                            Label("Aktiv", systemImage: "checkmark.circle.fill").labelStyle(.titleAndIcon).foregroundStyle(.secondary)
-                        } else {
-                            Button("Verwenden") {
+        SettingsPageLayout(intro: Text("Deine Bibliothek ist ein normaler Ordner. Liegt er in einem Sync-Dienst, hast du sie auf allen Geräten.")) {
+            SettingsSection("Wo liegt deine Bibliothek?") {
+                VStack(alignment: .leading, spacing: 12) {
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
+                        ForEach(locations) { location in
+                            LocationCard(symbol: location.symbol, title: Text(location.name), detail: Text(location.detail),
+                                         active: isCurrent(location)) {
+                                guard !isCurrent(location) else { return }
                                 if location.needsPick { confirmFolder(for: location) } else { pending = location }
                             }
                         }
+                        LocationCard(symbol: "folder.badge.plus", title: Text("Anderer Ordner …"),
+                                     detail: Text("Nextcloud, Syncthing, Seafile, NAS"), active: false) { chooseFolder() }
                     }
+                    SettingsCard {
+                        SettingsRow(title: Text("Aktueller Ordner"), detail: Text(verbatim: current?.detail ?? library.root.path)) {
+                            HStack(spacing: 12) {
+                                Text(statsText)
+                                    .font(.inter(12))
+                                    .foregroundStyle(theme.textMuted)
+                                    .monospacedDigit()
+                                Button("Im Finder zeigen") { library.revealInFinder(library.root) }
+                            }
+                        }
+                        .help(library.root.path)
+                    }
+                    Text("Beim Wechsel fragt FennecNotes, ob die vorhandenen Meetings mitkommen.")
+                        .font(.inter(12))
+                        .foregroundStyle(theme.textMuted)
+                        .padding(.leading, 4)
                 }
-                Button("Anderer Ordner … (Nextcloud, Syncthing, NAS)") { chooseFolder() }
-            } header: {
-                Text("Wo liegt deine Bibliothek?")
-            } footer: {
-                Text("FennecNotes speichert alles als normale Dateien. Liegt der Ordner in iCloud Drive, Google Drive oder einem anderen synchronisierten Ordner, synchronisiert dieser Dienst deine Notizen zwischen deinen Geräten. Ordner in der App sind echte Ordner, jedes Meeting ist ein Ordner mit notes.md.")
             }
+            .settingsAnchor("location")
 
-            Section {
-                Toggle("Audio mitsynchronisieren", isOn: $library.syncAudio)
-            } footer: {
-                Text("Aus: Aufnahmen bleiben nur auf diesem Mac, synchronisiert werden Notizen, Transkripte und Zusammenfassungen. Stimmprofile werden nie synchronisiert.")
-            }
-
-            Section {
-                LabeledContent("Aktueller Ordner") {
-                    Button(library.root.path) { library.revealInFinder(library.root) }
-                        .buttonStyle(.link).lineLimit(1).truncationMode(.middle)
+            SettingsSection("Audio") {
+                SettingsCard {
+                    SettingsRow("Aufnahmen behalten",
+                                detail: "Transkript, Notizen und Zusammenfassung bleiben immer. Einzelne Meetings per Rechtsklick dauerhaft behalten.") {
+                        Picker("Aufnahmen behalten", selection: $library.retention) {
+                            ForEach(AudioRetention.allCases) { Text($0.shortLabel).tag($0) }
+                        }
+                        .pickerStyle(.segmented)
+                        .labelsHidden()
+                        .fixedSize()
+                        .help(library.retention.label)
+                    }
+                    .settingsAnchor("retention")
+                    CardDivider()
+                    SettingsToggleRow("Audio mitsynchronisieren",
+                                      detail: "Aus: Aufnahmen bleiben nur auf diesem Mac und brauchen keinen Cloud-Speicher.",
+                                      isOn: $library.syncAudio)
+                        .settingsAnchor("syncAudio")
                 }
+            }
+        } aside: {
+            if let current {
+                SyncedCard(location: current, syncAudio: library.syncAudio)
+                LeavesMacCard(location: current)
+                    .settingsAnchor("privacy")
             }
         }
-        .formStyle(.grouped)
         .onAppear { locations = SyncLocations.detect() }
+        .task(id: library.root) {
+            current = library.location
+            librarySize = nil
+            let root = library.root
+            librarySize = await Task.detached(priority: .utility) { Self.folderSize(root) }.value
+        }
         .confirmationDialog("Bibliothek nach „\(pending?.name ?? "")“ verlegen?", isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } })) {
             Button("Vorhandene Meetings mitnehmen") { apply(move: true) }
             Button("Dort neu beginnen (alte bleiben, wo sie sind)") { apply(move: false) }
@@ -212,6 +607,30 @@ private struct StorageSettings: View {
         } message: {
             Text("Neuer Ort: \(pending?.detail ?? "")")
         }
+    }
+
+    private func isCurrent(_ location: LibraryLocation) -> Bool {
+        location.url.standardizedFileURL == library.root.standardizedFileURL
+    }
+
+    /// "412 Meetings · 3,1 GB"; the size follows once it is counted.
+    private var statsText: String {
+        let count = library.meetings.count
+        let meetings = count == 1 ? String(localized: "1 Meeting") : String(localized: "\(count) Meetings")
+        guard let librarySize else { return meetings }
+        return meetings + " · " + ByteCountFormatter.string(fromByteCount: librarySize, countStyle: .file)
+    }
+
+    /// Space the library takes on this Mac. Files a sync service keeps only in the cloud count little.
+    nonisolated private static func folderSize(_ url: URL) -> Int64 {
+        let keys: [URLResourceKey] = [.totalFileAllocatedSizeKey, .isRegularFileKey]
+        guard let enumerator = FileManager.default.enumerator(at: url, includingPropertiesForKeys: keys) else { return 0 }
+        var total: Int64 = 0
+        for case let file as URL in enumerator {
+            guard let values = try? file.resourceValues(forKeys: Set(keys)), values.isRegularFile == true else { continue }
+            total += Int64(values.totalFileAllocatedSize ?? 0)
+        }
+        return total
     }
 
     private func apply(move: Bool) {
@@ -250,429 +669,126 @@ private struct StorageSettings: View {
     }
 }
 
-// MARK: Appearance
-
-private struct AppearanceSettings: View {
-    @EnvironmentObject private var themes: ThemeStore
-    @Environment(\.theme) private var theme
-    @State private var editing: CustomThemeSpec?
-
-    private let presetIDs = ["graphite", "sage", "coral", "violet"]
-
-    private func newThemeID() -> String { "custom-\(UUID().uuidString.prefix(8).lowercased())" }
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                HStack {
-                    Text("Themes").font(.headline)
-                    Spacer()
-                    if themes.current.id.hasPrefix("graphite") {
-                        Picker("", selection: Binding(get: { themes.selectedID }, set: { themes.selectedID = $0 })) {
-                            Text("Dunkel").tag("graphite")
-                            Text("Hell").tag("graphite-light")
-                        }
-                        .pickerStyle(.segmented).frame(width: 160)
-                    }
-                }
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 14), count: 4), spacing: 14) {
-                    ForEach(presetIDs, id: \.self) { id in
-                        if let preset = themes.builtIn.first(where: { $0.id == id }) {
-                            ThemeCard(theme: preset, selected: themes.current.id == id || (id == "graphite" && themes.current.id == "graphite-light")) {
-                                themes.selectedID = id
-                            }
-                        }
-                    }
-                }
-
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("Hintergrund").font(.headline)
-                    Toggle("Farbverlauf mit Körnung", isOn: $themes.frameEffect)
-                    HStack(spacing: 10) {
-                        Text("Körnung")
-                        Slider(value: $themes.frameGrain, in: 0...1)
-                            .frame(maxWidth: 260)
-                    }
-                    .disabled(!themes.frameEffect)
-                    Text("Seitenleiste und Tabs liegen auf einem weichen Verlauf in den Farben des Themes, die Notiz schwebt als Karte darüber. Mit „Transparenz reduzieren“ (Bedienungshilfen) bleibt der Rahmen schlicht.")
-                        .font(.callout)
-                        .foregroundStyle(.secondary)
-                }
-
-                HStack {
-                    Text("Eigene Themes").font(.headline)
-                    Spacer()
-                    Button("Neues Theme") {
-                        // Starts from the theme in use, so tweaking it is one step.
-                        let current = themes.current
-                        if var copy = themes.custom.first(where: { $0.id == current.id }) {
-                            copy.id = newThemeID()
-                            copy.name += String(localized: " (Kopie)")
-                            editing = copy
-                        } else {
-                            editing = CustomThemeSpec(id: newThemeID(), name: String(localized: "Mein Theme"),
-                                                      base: current.id, accent: current.hex["accent"]?.uppercased() ?? "#4FD1C5")
-                        }
-                    }
-                }
-                if themes.custom.isEmpty {
-                    Text("Noch keine eigenen Themes. Eigene Themes werden in der Bibliothek gespeichert und synchronisieren mit.")
-                        .foregroundStyle(.secondary)
-                } else {
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 14), count: 4), spacing: 14) {
-                        ForEach(themes.custom) { spec in
-                            let derived = ThemeCatalog.derive(spec, from: themes.base(for: spec))
-                            ThemeCard(theme: derived, selected: themes.current.id == spec.id) { themes.selectedID = spec.id }
-                                .overlay(alignment: .topTrailing) {
-                                    Button { editing = spec } label: {
-                                        Image(systemName: "pencil")
-                                            .font(.caption.weight(.semibold))
-                                            .frame(width: 22, height: 22)
-                                            .background(.regularMaterial, in: Circle())
-                                    }
-                                    .buttonStyle(.plain)
-                                    .padding(13)
-                                    .help("Bearbeiten …")
-                                }
-                                .contextMenu {
-                                    Button("Bearbeiten …") { editing = spec }
-                                    Button("Duplizieren") {
-                                        var copy = spec
-                                        copy.id = newThemeID()
-                                        copy.name += String(localized: " (Kopie)")
-                                        editing = copy
-                                    }
-                                    Button("Löschen", role: .destructive) { themes.delete(spec) }
-                                }
-                        }
-                    }
-                }
-            }
-            .padding(24)
-        }
-        .sheet(item: $editing) { spec in
-            ThemeEditor(spec: spec) { saved in
-                try? themes.save(saved)
-                themes.selectedID = saved.id
-                editing = nil
-            } onCancel: { editing = nil }
-            .environmentObject(themes)
-        }
-    }
-}
-
-private struct ThemeCard: View {
-    let theme: Theme
-    let selected: Bool
+/// A place for the library, as a card to pick.
+private struct LocationCard: View {
+    let symbol: String
+    let title: Text
+    let detail: Text
+    let active: Bool
     let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            VStack(alignment: .leading, spacing: 8) {
-                ThemePreview(theme: theme).frame(height: 84)
-                HStack {
-                    Text(localizedDynamic(theme.name.replacingOccurrences(of: " (dunkel)", with: ""))).fontWeight(.semibold).lineLimit(1)
-                    Spacer()
-                    if selected { Image(systemName: "checkmark.circle.fill").foregroundStyle(theme.accentText) }
-                }
-            }
-            .padding(8)
-            .background(RoundedRectangle(cornerRadius: 12).fill(Color(nsColor: .controlBackgroundColor)))
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(selected ? theme.accent : Color.secondary.opacity(0.25), lineWidth: 2))
-        }
-        .buttonStyle(.plain)
-    }
-}
-
-/// A tiny window drawn with the theme's tokens.
-struct ThemePreview: View {
-    let theme: Theme
-    var body: some View {
-        HStack(spacing: 0) {
-            VStack(alignment: .leading, spacing: 4) {
-                RoundedRectangle(cornerRadius: 3).fill(theme.color("surface-accent-strong")).frame(height: 8)
-                RoundedRectangle(cornerRadius: 3).fill(theme.borderStrong).frame(width: 30, height: 5)
-                RoundedRectangle(cornerRadius: 3).fill(theme.borderStrong).frame(width: 24, height: 5)
-                Spacer()
-            }
-            .padding(6).frame(width: 52).background(theme.bgSidebar)
-            VStack(alignment: .leading, spacing: 5) {
-                HStack {
-                    RoundedRectangle(cornerRadius: 3).fill(theme.text).frame(width: 40, height: 6)
-                    Spacer()
-                    RoundedRectangle(cornerRadius: 3).fill(theme.primary).frame(width: 20, height: 9)
-                }
-                RoundedRectangle(cornerRadius: 4).fill(theme.surface).frame(height: 16)
-                    .overlay(alignment: .leading) { RoundedRectangle(cornerRadius: 3).fill(theme.accent).frame(width: 24, height: 5).padding(.leading, 4) }
-                HStack(spacing: 3) { Capsule().fill(theme.speakerColors[1]).frame(width: 12, height: 4); Capsule().fill(theme.color("text-faint")).frame(height: 4) }
-                HStack(spacing: 3) { Capsule().fill(theme.speakerColors[0]).frame(width: 9, height: 4); Capsule().fill(theme.color("text-faint")).frame(width: 40, height: 4) }
-                Spacer()
-            }
-            .padding(6)
-        }
-        .background(theme.bgApp)
-        .clipShape(RoundedRectangle(cornerRadius: 8))
-        .overlay(RoundedRectangle(cornerRadius: 8).stroke(theme.border))
-    }
-}
-
-// MARK: Templates
-
-private struct TemplateSettings: View {
-    @EnvironmentObject private var library: LibraryStore
-    @State private var selectedID: String?
-
-    private var selected: NoteTemplate? { library.templates.first { $0.id == selectedID } }
-
-    var body: some View {
-        HStack(spacing: 0) {
-            // Left: the templates, with + and − like other macOS lists.
-            VStack(spacing: 0) {
-                List(selection: $selectedID) {
-                    ForEach(library.templates) { t in
-                        VStack(alignment: .leading, spacing: 2) {
-                            HStack(spacing: 6) {
-                                Text(t.name).lineLimit(1)
-                                if t.id == NoteTemplate.defaultID {
-                                    Text("Standard").font(.caption2.weight(.semibold))
-                                        .padding(.horizontal, 5).padding(.vertical, 1)
-                                        .background(.quaternary, in: Capsule())
-                                }
-                            }
-                            Text(ruleSummary(t)).font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                        }
-                        .padding(.vertical, 2)
-                        .tag(t.id)
-                    }
-                }
-                .listStyle(.sidebar)
-                Divider()
-                HStack(spacing: 0) {
-                    Button { addTemplate() } label: { Image(systemName: "plus").frame(width: 26, height: 22) }
-                        .help("Neue Vorlage")
-                    Button { duplicate() } label: { Image(systemName: "plus.square.on.square").frame(width: 26, height: 22) }
-                        .disabled(selected == nil)
-                        .help("Vorlage duplizieren")
-                    Button { deleteSelected() } label: { Image(systemName: "minus").frame(width: 26, height: 22) }
-                        .disabled(selected == nil || selectedID == NoteTemplate.defaultID)
-                        .help("Vorlage löschen")
-                    Spacer()
-                }
-                .buttonStyle(.borderless)
-                .padding(4)
-            }
-            .frame(width: 230)
-
-            Divider()
-
-            if let template = selected {
-                TemplateEditor(template: template) { library.saveTemplate($0) }
-                    .id(template.id)
-            } else {
-                Text("Wähle links eine Vorlage").foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-            }
-        }
-        .onAppear { if selected == nil { selectedID = library.templates.first?.id } }
-    }
-
-    private func ruleSummary(_ t: NoteTemplate) -> String {
-        if !t.folders.isEmpty { return String(localized: "Ordner: \(t.folders.joined(separator: ", "))") }
-        return t.id == NoteTemplate.defaultID ? String(localized: "Alle übrigen Meetings") : String(localized: "Kein Ordner zugewiesen")
-    }
-
-    private func addTemplate() {
-        let t = NoteTemplate(id: "t-\(UUID().uuidString.prefix(8).lowercased())", name: String(localized: "Neue Vorlage"),
-                             blocks: [.init(kind: .heading), .init(kind: .summary), .init(kind: .actionItems), .init(kind: .myNotes)])
-        library.saveTemplate(t)
-        selectedID = t.id
-    }
-
-    private func duplicate() {
-        guard var copy = selected else { return }
-        copy.id = "t-\(UUID().uuidString.prefix(8).lowercased())"
-        copy.name += String(localized: " (Kopie)")
-        copy.folders = []
-        copy.blocks = copy.blocks.map { NoteTemplate.Block(kind: $0.kind, text: $0.text) }
-        library.saveTemplate(copy)
-        selectedID = copy.id
-    }
-
-    private func deleteSelected() {
-        guard let t = selected, t.id != NoteTemplate.defaultID else { return }
-        let index = library.templates.firstIndex { $0.id == t.id } ?? 0
-        library.deleteTemplate(t)
-        let rest = library.templates.filter { $0.id != t.id }
-        selectedID = rest.isEmpty ? nil : rest[min(index, rest.count - 1)].id
-    }
-}
-
-/// Edits one template. Changes save by themselves shortly after you stop typing.
-private struct TemplateEditor: View {
-    @State private var template: NoteTemplate
-    let save: (NoteTemplate) -> Void
-    @EnvironmentObject private var library: LibraryStore
-    @State private var saved = true
-
-    init(template: NoteTemplate, save: @escaping (NoteTemplate) -> Void) {
-        _template = State(initialValue: template)
-        self.save = save
-    }
-
-    var body: some View {
-        Form {
-            Section {
-                TextField("Name", text: $template.name)
-                LabeledContent("Automatisch für") {
-                    folderMenu
-                }
-            } footer: {
-                template.id == NoteTemplate.defaultID
-                    ? Text("Die Standardvorlage gilt für alle Meetings, für deren Ordner keine andere Vorlage gewählt ist.")
-                    : Text("Neue Meetings in diesen Ordnern (und ihren Unterordnern) bekommen diese Vorlage.")
-            }
-
-            Section {
-                ForEach($template.blocks) { $block in
-                    let id = block.id
-                    let index = template.blocks.firstIndex { $0.id == id } ?? 0
-                    BlockRow(block: $block,
-                             canMoveUp: index > 0,
-                             canMoveDown: index < template.blocks.count - 1,
-                             moveUp: { move(id, by: -1) },
-                             moveDown: { move(id, by: 1) },
-                             remove: { withAnimation(.smooth(duration: 0.2)) { template.blocks.removeAll { $0.id == id } } })
-                }
-                if template.blocks.isEmpty {
-                    Text("Noch keine Bausteine.").foregroundStyle(.secondary)
-                }
-                Menu {
-                    ForEach(NoteTemplate.BlockKind.allCases) { kind in
-                        Button(kind.label) {
-                            withAnimation(.smooth(duration: 0.2)) { template.blocks.append(.init(kind: kind)) }
-                        }
-                    }
-                } label: {
-                    Label("Baustein hinzufügen", systemImage: "plus")
-                }
-                .menuStyle(.borderlessButton)
-                .fixedSize()
-            } header: {
-                Text("Aufbau der Notizen")
-            } footer: {
-                HStack(alignment: .firstTextBaseline) {
-                    Text("Bausteine mit „automatisch“ füllt FennecNotes nach dem Meeting aus dem Transkript. In Texten werden {title} und {date} ersetzt.")
-                    Spacer(minLength: 12)
-                    (saved ? Text("Gespeichert") : Text("Wird gespeichert …")).foregroundStyle(.tertiary).fixedSize()
-                }
-            }
-        }
-        .formStyle(.grouped)
-        .task(id: template) {
-            // Save shortly after the last change.
-            guard template != library.templates.first(where: { $0.id == template.id }) else { saved = true; return }
-            saved = false
-            try? await Task.sleep(for: .milliseconds(600))
-            guard !Task.isCancelled else { return }
-            save(template)
-            saved = true
-        }
-    }
-
-    /// Folders to pick from, as paths relative to the library.
-    private var folderPaths: [String] {
-        func walk(_ nodes: [FolderNode]) -> [String] {
-            nodes.flatMap { [library.relativePath($0.url)] + walk($0.children) }
-        }
-        return walk(library.tree)
-    }
-
-    private var folderMenu: some View {
-        Menu {
-            if folderPaths.isEmpty {
-                Text("Noch keine Ordner angelegt")
-            }
-            ForEach(folderPaths, id: \.self) { path in
-                Toggle(path.replacingOccurrences(of: "/", with: " › "), isOn: Binding(
-                    get: { template.folders.contains(path) },
-                    set: { on in
-                        if on { template.folders.append(path) } else { template.folders.removeAll { $0 == path } }
-                    }))
-            }
-            // Rules for folders that no longer exist can still be removed.
-            let missing = template.folders.filter { !folderPaths.contains($0) }
-            if !missing.isEmpty {
-                Divider()
-                ForEach(missing, id: \.self) { path in
-                    Button("„\(path)“ entfernen (Ordner fehlt)") { template.folders.removeAll { $0 == path } }
-                }
-            }
-        } label: {
-            Text(template.folders.isEmpty ? String(localized: "Keine Ordner") : template.folders.map { $0.replacingOccurrences(of: "/", with: " › ") }.joined(separator: ", "))
-                .lineLimit(1)
-        }
-        .fixedSize(horizontal: false, vertical: true)
-    }
-
-    private func move(_ id: UUID, by offset: Int) {
-        guard let index = template.blocks.firstIndex(where: { $0.id == id }) else { return }
-        let target = index + offset
-        guard template.blocks.indices.contains(target) else { return }
-        withAnimation(.smooth(duration: 0.2)) { template.blocks.swapAt(index, target) }
-    }
-}
-
-/// One building block: its kind, its text where it has one, and move / remove buttons.
-private struct BlockRow: View {
-    @Binding var block: NoteTemplate.Block
-    let canMoveUp: Bool
-    let canMoveDown: Bool
-    let moveUp: () -> Void
-    let moveDown: () -> Void
-    let remove: () -> Void
+    @Environment(\.theme) private var theme
     @State private var hovering = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 8) {
-                Image(systemName: symbol).foregroundStyle(.secondary).frame(width: 18)
-                Text(block.kind.label).fontWeight(.medium)
-                if block.kind.isAutomatic {
-                    Text("automatisch").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
-                        .padding(.horizontal, 6).padding(.vertical, 1)
-                        .background(.quaternary, in: Capsule())
+        Button(action: action) {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: symbol)
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(active ? theme.onAccent : theme.textSecondary)
+                    .frame(width: 32, height: 32)
+                    .background(active ? theme.accent : theme.bgSubtle, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                VStack(alignment: .leading, spacing: 2) {
+                    title.font(.inter(13.5, active ? .semibold : .regular)).foregroundStyle(theme.text)
+                    detail.font(.inter(12)).foregroundStyle(active ? theme.textSecondary : theme.textMuted)
+                        .lineLimit(2).truncationMode(.middle)
                 }
-                Spacer()
-                HStack(spacing: 2) {
-                    Button(action: moveUp) { Image(systemName: "chevron.up") }.disabled(!canMoveUp).help("Nach oben")
-                    Button(action: moveDown) { Image(systemName: "chevron.down") }.disabled(!canMoveDown).help("Nach unten")
-                    Button(action: remove) { Image(systemName: "trash") }.help("Entfernen")
+                Spacer(minLength: 4)
+                if active {
+                    Text("Aktiv").font(.inter(12, .medium)).foregroundStyle(theme.color("accent-text-strong"))
                 }
-                .buttonStyle(.borderless)
-                .opacity(hovering ? 1 : 0.35)
             }
-            if block.kind == .heading || block.kind == .text {
-                TextField(block.kind == .heading ? "{title} · {date}" : String(localized: "Markdown, z. B. ## Agenda"), text: $block.text, axis: .vertical)
-                    .font(.system(.body, design: .monospaced))
-                    .lineLimit(1...6)
-                    .textFieldStyle(.roundedBorder)
-                    .padding(.leading, 26)
+            .padding(14)
+            .frame(maxWidth: .infinity, minHeight: 64, alignment: .topLeading)
+            .background(active ? theme.color("surface-accent-strong") : (hovering ? theme.bgSubtle : theme.surface),
+                        in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .stroke(active ? theme.color("border-accent") : theme.border))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .accessibilityAddTraits(active ? .isSelected : [])
+    }
+}
+
+/// What the sync service carries, so nobody has to guess.
+private struct SyncedCard: View {
+    let location: LibraryLocation
+    let syncAudio: Bool
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        AsideCard(title: "Was synchronisiert wird") {
+            if location.kind == .local {
+                Text("Nichts: Die Bibliothek liegt nur auf diesem Mac. Wähle links einen Sync-Ordner, um sie auf andere Geräte zu bringen.")
+                    .font(.inter(12.5))
+                    .foregroundStyle(theme.textMuted)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                item("Notizen und Transkripte", on: true)
+                item("Zusammenfassungen", on: true)
+                item("Vorlagen und eigene Themes", on: true)
+                item("Gemerkte Stimmen", on: true)
+                item(syncAudio ? "Audio" : "Audio (aus)", on: syncAudio)
             }
         }
-        .padding(.vertical, 2)
-        .onHover { hovering = $0 }
     }
 
-    private var symbol: String {
-        switch block.kind {
-        case .heading: return "textformat.size"
-        case .summary: return "text.alignleft"
-        case .decisions: return "checkmark.seal"
-        case .actionItems: return "checklist"
-        case .openQuestions: return "questionmark.bubble"
-        case .participants: return "person.2"
-        case .text: return "text.quote"
-        case .myNotes: return "square.and.pencil"
+    private func item(_ title: LocalizedStringKey, on: Bool) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: on ? "checkmark" : "xmark")
+                .font(.system(size: 11, weight: .bold))
+                .foregroundStyle(on ? theme.accentText : theme.textMuted)
+                .frame(width: 14)
+            Text(title).font(.inter(13)).foregroundStyle(on ? theme.text : theme.textMuted)
+        }
+    }
+}
+
+/// Every place data can go, in one list, with a way to the setting that controls it.
+private struct LeavesMacCard: View {
+    let location: LibraryLocation
+    @EnvironmentObject private var app: AppState
+    @EnvironmentObject private var assistant: AssistantStore
+    @AppStorage(ModelDownloadConsent.defaultsKey) private var modelConsent = false
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        AsideCard(title: "Was deinen Mac verlässt") {
+            if location.kind != .local {
+                entry(Text(verbatim: location.name), Text("deine Bibliothek, über den Sync-Dienst"), link: nil)
+            }
+            if modelConsent {
+                entry(Text(verbatim: "Hugging Face (USA)"), Text("nur deine IP-Adresse, beim Laden der Sprachmodelle"),
+                      link: (.transcription, "models"))
+            }
+            if assistant.provider == .claude {
+                entry(Text(verbatim: "Anthropic (USA)"), Text("Fragen und passende Ausschnitte, weil Claude antwortet"),
+                      link: (.assistant, "provider"))
+            }
+            Text("Aufnahme, Transkription und Zusammenfassung laufen immer auf diesem Mac.")
+                .font(.inter(12))
+                .foregroundStyle(theme.textMuted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 2)
+        }
+    }
+
+    private func entry(_ title: Text, _ detail: Text, link: (SettingsPage, String)?) -> some View {
+        HStack(alignment: .top, spacing: 8) {
+            VStack(alignment: .leading, spacing: 1) {
+                title.font(.inter(13)).foregroundStyle(theme.text)
+                detail.font(.inter(12)).foregroundStyle(theme.textMuted).fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 4)
+            if let link {
+                Button("Ändern") {
+                    app.settingsPage = link.0
+                    app.settingsHighlight = link.1
+                }
+                .buttonStyle(.link)
+                .font(.inter(12))
+            }
         }
     }
 }

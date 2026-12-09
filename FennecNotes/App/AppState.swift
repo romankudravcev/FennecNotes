@@ -42,10 +42,17 @@ final class AppState: ObservableObject {
     /// Bumped by ⌥⌘T / ⌘E; the open note shows or hides its transcript drawer / switches to reading.
     @Published var transcriptToggleRequests = 0
     @Published var previewToggleRequests = 0
-    /// The settings page shown in the main window in place of the notes; nil shows the notes.
-    @Published var settingsPage: SettingsPage? {
-        didSet { if let settingsPage { UserDefaults.standard.set(settingsPage.rawValue, forKey: "settingsPage") } }
+    /// The settings are a tab of their own next to the note tabs (at most one). This is the
+    /// page it shows; it is remembered for the next time the settings open.
+    @Published var settingsPage: SettingsPage = SettingsPage(rawValue: UserDefaults.standard.string(forKey: "settingsPage") ?? "") ?? .recording {
+        didSet { UserDefaults.standard.set(settingsPage.rawValue, forKey: "settingsPage") }
     }
+    /// The settings tab is in the tab bar.
+    @Published private(set) var settingsTabOpen = false
+    /// The settings tab is the one in front (the open note stays loaded behind it).
+    @Published private(set) var showsSettings = false
+    /// A setting picked in the settings search: its page scrolls to it and marks it briefly.
+    @Published var settingsHighlight: String?
     /// The welcome tour is open (shown once on first launch, again from Hilfe › Einführung).
     @Published var showsOnboarding = false
     /// Set by `open(_:newTab:)` for the next selection.
@@ -69,7 +76,7 @@ final class AppState: ObservableObject {
             // Notes deleted elsewhere (Finder, another Mac) lose their tab.
             for id in self.tabs where self.ref(for: id) == nil { self.closeTab(id) }
             self.document?.diskChanged()
-            if let doc = self.document, self.selectedMeetingID != doc.ref.url { self.selectedMeetingID = doc.ref.url }
+            if let doc = self.document, self.selectedMeetingID != doc.ref.url { self.keepingSettings { self.selectedMeetingID = doc.ref.url } }
         }.store(in: &cancellables)
 
         // A new recording opens its meeting right away.
@@ -108,6 +115,9 @@ final class AppState: ObservableObject {
             return
         }
         // Shown in the current tab, unless it already has a tab or a new one was asked for.
+        // With the settings in front, a note that isn't open yet gets a tab of its own, so the
+        // note that was open behind the settings keeps its tab.
+        if showsSettings && !keepSettingsInFront { openInNewTab = true }
         let id = ref.info.id
         if !tabs.contains(id) {
             if let previous = document?.info.id, let index = tabs.firstIndex(of: previous) {
@@ -117,6 +127,7 @@ final class AppState: ObservableObject {
             }
         }
         openInNewTab = false
+        if !keepSettingsInFront { showsSettings = false }
         UserDefaults.standard.set(id.uuidString, forKey: "activeTab")
         if document?.info.id == ref.info.id { return }
         document?.saveNotes()
@@ -162,19 +173,37 @@ final class AppState: ObservableObject {
 
     // MARK: Settings
 
-    /// Opens the settings in the main window, on the given page or the one used last.
+    /// Set while a note is switched behind the settings (its tab closed, a sync change):
+    /// the settings stay in front.
+    private var keepSettingsInFront = false
+
+    private func keepingSettings(_ change: () -> Void) {
+        keepSettingsInFront = showsSettings
+        change()
+        keepSettingsInFront = false
+    }
+
+    /// ⌘, and the gear: opens the settings tab (or brings it to the front), on the given page
+    /// or the one used last.
     func openSettings(_ page: SettingsPage? = nil) {
         document?.saveNotes()
-        settingsPage = page ?? SettingsPage(rawValue: UserDefaults.standard.string(forKey: "settingsPage") ?? "") ?? .recording
+        if let page { settingsPage = page }
+        settingsTabOpen = true
+        showsSettings = true
     }
 
+    /// Clicking the settings tab.
+    func selectSettingsTab() {
+        guard settingsTabOpen else { return }
+        document?.saveNotes()
+        showsSettings = true
+    }
+
+    /// × on the settings tab or ⌘W while it is in front. The note behind it comes back.
     func closeSettings() {
-        settingsPage = nil
-    }
-
-    /// The gear bottom left: opens the settings, or goes back to the notes if they are open.
-    func toggleSettings() {
-        if settingsPage == nil { openSettings() } else { closeSettings() }
+        settingsTabOpen = false
+        showsSettings = false
+        settingsHighlight = nil
     }
 
     // MARK: Tabs
@@ -183,21 +212,23 @@ final class AppState: ObservableObject {
         library.meetings.first { $0.info.id == id }
     }
 
-    var activeTab: UUID? { document?.info.id }
+    /// The note tab in front; nil while the settings tab is in front.
+    var activeTab: UUID? { showsSettings ? nil : document?.info.id }
 
     /// Opens a note: switches to its tab if it has one, else shows it in the current tab
     /// (or a new tab, e.g. for ⌘-click, new notes and recordings).
     func open(_ ref: MeetingRef, newTab: Bool = false) {
-        // A note that opens (a new recording, a link from the questions) takes the place of the settings.
-        settingsPage = nil
+        // A note that opens (a new recording, a link from the questions) comes to the front;
+        // the settings tab stays open behind it.
         openInNewTab = newTab
         selectedMeetingID = ref.url
+        showsSettings = false
     }
 
     func selectTab(_ id: UUID) {
-        settingsPage = nil
         guard let ref = ref(for: id) else { closeTab(id); return }
         selectedMeetingID = ref.url
+        showsSettings = false
     }
 
     func selectTab(at index: Int) {
@@ -214,23 +245,28 @@ final class AppState: ObservableObject {
 
     func closeTab(_ id: UUID) {
         guard let index = tabs.firstIndex(of: id) else { return }
-        let wasActive = activeTab == id
+        // The note shown (or loaded behind the settings) is replaced; the settings stay in front.
+        let wasCurrent = document?.info.id == id
         tabs.remove(at: index)
-        guard wasActive else { return }
+        guard wasCurrent else { return }
         // Like a browser: the tab to the right takes its place, else the one to the left.
-        if tabs.isEmpty {
-            selectedMeetingID = nil
-        } else {
-            selectTab(tabs[min(index, tabs.count - 1)])
+        keepingSettings {
+            if tabs.isEmpty {
+                selectedMeetingID = nil
+            } else if let ref = ref(for: tabs[min(index, tabs.count - 1)]) {
+                selectedMeetingID = ref.url
+            }
         }
     }
 
+    /// ⌘W: the tab in front, settings included.
     func closeActiveTab() {
-        if let id = activeTab { closeTab(id) }
+        if showsSettings { closeSettings() } else if let id = activeTab { closeTab(id) }
     }
 
     func closeOtherTabs(than id: UUID) {
         tabs = tabs.filter { $0 == id }
+        closeSettings()
         selectTab(id)
     }
 
@@ -259,7 +295,7 @@ final class AppState: ObservableObject {
             let flags = event.modifierFlags.intersection([.command, .shift, .control, .option])
             let key = event.charactersIgnoringModifiers?.lowercased() ?? ""
             switch (flags, key) {
-            case ([.command], "w") where !self.tabs.isEmpty:
+            case ([.command], "w") where self.showsSettings || !self.tabs.isEmpty:
                 self.closeActiveTab()
             case ([.command], "t"):
                 self.newNote()

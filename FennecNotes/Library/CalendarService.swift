@@ -41,6 +41,11 @@ final class CalendarService: ObservableObject {
         status = EKEventStore.authorizationStatus(for: .event)
     }
 
+    /// Reads the permission again, e.g. after a trip to System Settings.
+    func refreshStatus() {
+        status = EKEventStore.authorizationStatus(for: .event)
+    }
+
     struct Upcoming: Equatable {
         var title: String
         var start: Date

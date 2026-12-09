@@ -4,7 +4,7 @@ import Foundation
 /// The speech models come from Hugging Face (USA), which sees the Mac's IP address while they
 /// download. Hugging Face is not certified under the EU-US Data Privacy Framework, so FennecNotes
 /// asks once before the first download (Art. 6 (1) a and Art. 49 (1) a GDPR).
-/// The answer can be changed in Einstellungen › Aufnahme.
+/// The answer can be changed in Einstellungen › Transkription.
 actor ModelDownloadConsent {
     static let shared = ModelDownloadConsent()
     static let defaultsKey = "modelDownloadConsent"
@@ -26,7 +26,7 @@ actor ModelDownloadConsent {
         let granted = await task.value
         asking = nil
         guard granted else {
-            throw CoreAudioError.message(String(localized: "Ohne die Sprachmodelle ist keine Transkription möglich. Den Download kannst du bei der nächsten Aufnahme oder unter Einstellungen › Aufnahme erlauben."))
+            throw CoreAudioError.message(String(localized: "Ohne die Sprachmodelle ist keine Transkription möglich. Den Download kannst du bei der nächsten Aufnahme oder unter Einstellungen › Transkription erlauben."))
         }
         UserDefaults.standard.set(true, forKey: Self.defaultsKey)
     }
@@ -37,7 +37,7 @@ actor ModelDownloadConsent {
         in diesem Fall kein Angemessenheitsbeschluss der EU: US-Behörden könnten auf die Daten zugreifen, \
         ohne dass dir dieselben Rechtsbehelfe wie in der EU zustehen.
         """)
-    static let consentNotice = String(localized: "Mit „Herunterladen“ willigst du in diese Übermittlung ein. Du kannst die Einwilligung unter Einstellungen › Aufnahme widerrufen.")
+    static let consentNotice = String(localized: "Mit „Herunterladen“ willigst du in diese Übermittlung ein. Du kannst die Einwilligung unter Einstellungen › Transkription widerrufen.")
 
     /// Stores the consent given by pressing „Herunterladen“ in the welcome tour.
     static func grant() {
