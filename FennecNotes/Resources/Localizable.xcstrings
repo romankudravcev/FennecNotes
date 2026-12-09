@@ -932,6 +932,16 @@
         }
       }
     },
+    "Aufnahme läuft" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recording"
+          }
+        }
+      }
+    },
     "Aufnahme starten" : {
       "localizations" : {
         "en" : {

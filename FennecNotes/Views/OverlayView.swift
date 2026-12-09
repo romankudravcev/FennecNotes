@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Content of the floating overlay. Always dark (hud-* tokens) so it reads over any app.
 /// One card that morphs between states: idle → countdown → pill → expanded → (small square) processing → done.
-/// Idle and pill are small and open up while the mouse is over them.
+/// Idle and recording are a small circle with the logo and open up while the mouse is over them.
 /// The panel covers the whole screen; the card docks at a corner or the middle of the top or bottom
 /// edge, follows the mouse while dragged and springs to the nearest dock when let go.
 struct OverlayView: View {
@@ -355,8 +355,9 @@ private struct IdleContent: View {
     private var text: some View { Text("Aufnahme starten").font(.inter(13, .medium)) }
 }
 
-/// While recording: just the dot and the running time. Under the mouse the waveform and the
-/// buttons (note, open up, stop) slide out on the side facing the screen.
+/// While recording: the same small circle as idle, but the logo is red and its bars bounce, so it
+/// reads as "recording" at a glance. Under the mouse the time, the waveform and the buttons
+/// (note, open up, stop) slide out on the side facing the screen; the logo stays under the mouse.
 private struct PillContent: View {
     @ObservedObject var controller: OverlayController
     let since: Date
@@ -369,14 +370,17 @@ private struct PillContent: View {
     var body: some View {
         HStack(spacing: 10) {
             if open && mirrored { controls }
-            HStack(spacing: 9) {
-                if mirrored { timer; PulsingDot(color: theme.record) } else { PulsingDot(color: theme.record); timer }
-            }
+            AnimatedFennecMark(active: true)
+                .frame(width: 16, height: 16)
+                .foregroundStyle(theme.record)
+                .accessibilityLabel("Aufnahme läuft")
             if open && !mirrored { controls }
         }
-        .padding(.leading, open && mirrored ? 7 : 13)
-        .padding(.trailing, open && !mirrored ? 7 : 13)
-        .padding(.vertical, open ? 7 : 8)
+        .padding(.leading, open ? (mirrored ? 7 : 8) : 0)
+        .padding(.trailing, open ? (mirrored ? 8 : 7) : 0)
+        .frame(minWidth: 32, minHeight: 32)
+        .padding(.vertical, open ? 6 : 0)
+        .help("Aufnahme läuft")
     }
 
     private var timer: some View {
@@ -388,7 +392,7 @@ private struct PillContent: View {
 
     private var controls: some View {
         HStack(spacing: 10) {
-            if mirrored { buttons; waveform } else { waveform; buttons }
+            if mirrored { buttons; waveform; timer } else { timer; waveform; buttons }
         }
         .fixedSize()
         .transition(reduceMotion ? .opacity
