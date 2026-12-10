@@ -78,7 +78,7 @@ private struct RecordingSettings: View {
 
             SettingsSection("Während der Aufnahme") {
                 SettingsCard {
-                    SettingsToggleRow("Schwebendes Overlay", detail: "Countdown, die letzten Zeilen und ein Feld für schnelle Notizen, über allen Apps.", isOn: $overlay.enabled)
+                    SettingsToggleRow("Schwebendes Overlay", detail: "Klein und immer da, über allen Apps: zum schnellen Starten, während der Aufnahme mit Zeit, letzten Zeilen und schnellen Notizen. Geht auf, wenn die Maus darüber ist.", isOn: $overlay.enabled)
                     if overlay.enabled {
                         CardDivider()
                         NoticeRow(text: Text("Bei Bildschirmfreigaben ist das Overlay als privat markiert, aber nicht jede App hält sich daran. Vor der ersten Freigabe einmal testen.")) {

@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// Content of the floating overlay. Always dark (hud-* tokens) so it reads over any app.
-/// One card that morphs between states: countdown → pill → expanded → (small square) processing → done.
+/// One card that morphs between states: idle → countdown → pill → expanded → (small square) processing → done.
+/// Idle and recording are a small circle with the logo and open up while the mouse is over them.
 /// The panel covers the whole screen; the card docks at a corner or the middle of the top or bottom
 /// edge, follows the mouse while dragged and springs to the nearest dock when let go.
 struct OverlayView: View {
@@ -9,10 +10,13 @@ struct OverlayView: View {
     @EnvironmentObject private var recording: RecordingController
     @Environment(\.theme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var miniHover = false
 
     private var spring: Animation {
         reduceMotion ? .easeInOut(duration: 0.2) : .spring(response: 0.5, dampingFraction: 0.82)
+    }
+
+    private var hoverSpring: Animation {
+        reduceMotion ? .easeInOut(duration: 0.15) : .spring(response: 0.32, dampingFraction: 0.86)
     }
 
     var body: some View {
@@ -31,6 +35,7 @@ struct OverlayView: View {
         .coordinateSpace(name: "overlay")
         .animation(spring, value: state.layoutKey)
         .animation(spring, value: anchor)
+        .animation(hoverSpring, value: controller.hovering)
         .foregroundStyle(hud("hud-text"))
     }
 
@@ -38,10 +43,11 @@ struct OverlayView: View {
     @ViewBuilder
     private func dockedCard(_ state: OverlayState, anchor: OverlayAnchor) -> some View {
         if controller.isMini {
+            let hover = controller.hovering
             let label = miniLabel(state)
-                .opacity(miniHover ? 1 : 0)
-                .offset(x: miniHover ? 0 : (anchor.isLeading ? -8 : 8))
-                .animation(.smooth(duration: 0.22), value: miniHover)
+                .opacity(hover ? 1 : 0)
+                .offset(x: hover ? 0 : (anchor.isLeading ? -8 : 8))
+                .animation(.smooth(duration: 0.22), value: hover)
             HStack(spacing: 8) {
                 if !anchor.isLeading { label }
                 card(state)
@@ -83,7 +89,7 @@ struct OverlayView: View {
     /// The shared card. Its size and corner radius animate as the content changes.
     private func card(_ state: OverlayState) -> some View {
         let isPill: Bool = { if case .pill = state { return true }; return false }()
-        let radius: CGFloat = controller.isMini ? 16 : (isPill ? 22 : 18)
+        let radius: CGFloat = controller.isMini || state == .idle ? 16 : (isPill ? (controller.hovering ? 22 : 16) : 18)
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         return ZStack(alignment: .topLeading) {
             content(state)
@@ -95,7 +101,6 @@ struct OverlayView: View {
         .overlay(shape.strokeBorder(hud("hud-border")))
         .clipShape(shape)
         .contentShape(shape)
-        .onHover { miniHover = $0 && controller.isMini }
         // Drag anywhere on the card (buttons and the text field still work as usual).
         .gesture(DragGesture(minimumDistance: 3, coordinateSpace: .named("overlay"))
             .onChanged { controller.dragChanged(translation: $0.translation) }
@@ -105,13 +110,18 @@ struct OverlayView: View {
 
     @ViewBuilder
     private func content(_ state: OverlayState) -> some View {
+        let open = controller.hovering
+        // Docked on the right, the small states open to the left, so what is under the mouse stays put.
+        let mirrored = controller.activeAnchor.isTrailing
         switch state {
+        case .idle:
+            IdleContent(open: open, mirrored: mirrored) { controller.startRecording() }
         case let .countdown(app, seconds):
             CountdownContent(app: app, seconds: seconds, total: max(recording.countdownSeconds, 1))
         case let .rehearsal(seconds):
             RehearsalContent(seconds: seconds) { controller.endRehearsal() }
         case let .pill(since):
-            PillContent(controller: controller, since: since)
+            PillContent(controller: controller, since: since, open: open, mirrored: mirrored)
         case let .expanded(since):
             ExpandedContent(controller: controller, since: since, feed: recording.feed)
         case let .processing(text):
@@ -306,31 +316,106 @@ private struct CountdownRing: View {
     }
 }
 
+/// Nothing is recorded: a small round button with the logo. Under the mouse it opens to
+/// "Aufnahme starten"; a click starts recording with the source last picked in the window.
+private struct IdleContent: View {
+    let open: Bool
+    let mirrored: Bool
+    let start: () -> Void
+    @Environment(\.theme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        Button(action: start) {
+            HStack(spacing: 8) {
+                if open && mirrored { label }
+                AnimatedFennecMark(active: false)
+                    .frame(width: 16, height: 16)
+                    .foregroundStyle(open ? theme.color("hud-text") : theme.color("hud-muted"))
+                if open && !mirrored { label }
+            }
+            .padding(.horizontal, open ? 11 : 0)
+            .frame(minWidth: 32, minHeight: 32)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help("Aufnahme starten")
+    }
+
+    private var label: some View {
+        HStack(spacing: 7) {
+            if mirrored { text; dot } else { dot; text }
+        }
+        .fixedSize()
+        .transition(reduceMotion ? .opacity
+            : .opacity.combined(with: .scale(scale: 0.92, anchor: mirrored ? .trailing : .leading)))
+    }
+
+    private var dot: some View { Circle().fill(theme.record).frame(width: 8, height: 8) }
+    private var text: some View { Text("Aufnahme starten").font(.inter(13, .medium)) }
+}
+
+/// While recording: the same small circle as idle, but the logo is red and its bars bounce, so it
+/// reads as "recording" at a glance. Under the mouse the time, the waveform and the buttons
+/// (note, open up, stop) slide out on the side facing the screen; the logo stays under the mouse.
 private struct PillContent: View {
     @ObservedObject var controller: OverlayController
     let since: Date
+    let open: Bool
+    let mirrored: Bool
     @EnvironmentObject private var recording: RecordingController
     @Environment(\.theme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         HStack(spacing: 10) {
-            PulsingDot(color: theme.record)
-            Text(since, style: .timer)
-                .font(.mono(13, .medium))
-                .monospacedDigit()
-                .frame(minWidth: 44, alignment: .leading)
-            Waveform(levels: recording.levels, color: theme.color("hud-accent-text"), idle: theme.color("hud-dim"))
-                .frame(width: 46, height: 22)
-            Button { controller.expanded = true } label: { Image(systemName: "square.and.pencil") }
-                .buttonStyle(HUDIconStyle()).help("Notiz hinzufügen")
-            Button { controller.expanded = true } label: { Image(systemName: "chevron.down") }
-                .buttonStyle(HUDIconStyle()).help("Aufklappen")
-            Button { recording.stop() } label: {
-                RoundedRectangle(cornerRadius: 2).fill(theme.color("on-record")).frame(width: 10, height: 10)
-            }
-            .buttonStyle(HUDIconStyle(fill: theme.record)).help("Aufnahme stoppen")
+            if open && mirrored { controls }
+            AnimatedFennecMark(active: true)
+                .frame(width: 16, height: 16)
+                .foregroundStyle(theme.record)
+                .accessibilityLabel("Aufnahme läuft")
+            if open && !mirrored { controls }
         }
-        .padding(.leading, 16).padding(.trailing, 7).padding(.vertical, 7)
+        .padding(.leading, open ? (mirrored ? 7 : 8) : 0)
+        .padding(.trailing, open ? (mirrored ? 8 : 7) : 0)
+        .frame(minWidth: 32, minHeight: 32)
+        .padding(.vertical, open ? 6 : 0)
+        .help("Aufnahme läuft")
+    }
+
+    private var timer: some View {
+        Text(since, style: .timer)
+            .font(.mono(13, .medium))
+            .monospacedDigit()
+            .frame(minWidth: 40, alignment: mirrored ? .trailing : .leading)
+    }
+
+    private var controls: some View {
+        HStack(spacing: 10) {
+            if mirrored { buttons; waveform; timer } else { timer; waveform; buttons }
+        }
+        .fixedSize()
+        .transition(reduceMotion ? .opacity
+            : .opacity.combined(with: .scale(scale: 0.92, anchor: mirrored ? .trailing : .leading)))
+    }
+
+    private var waveform: some View {
+        Waveform(levels: recording.levels, color: theme.color("hud-accent-text"), idle: theme.color("hud-dim"))
+            .frame(width: 46, height: 22)
+    }
+
+    /// Stop sits on the outer end, away from where the mouse came in.
+    @ViewBuilder
+    private var buttons: some View {
+        let note = Button { controller.expanded = true } label: { Image(systemName: "square.and.pencil") }
+            .buttonStyle(HUDIconStyle()).help("Notiz hinzufügen")
+        let expand = Button { controller.expanded = true } label: { Image(systemName: "chevron.down") }
+            .buttonStyle(HUDIconStyle()).help("Aufklappen")
+        let stop = Button { recording.stop() } label: {
+            RoundedRectangle(cornerRadius: 2).fill(theme.color("on-record")).frame(width: 10, height: 10)
+        }
+        .buttonStyle(HUDIconStyle(fill: theme.record)).help("Aufnahme stoppen")
+        if mirrored { stop; expand; note } else { note; expand; stop }
     }
 }
 

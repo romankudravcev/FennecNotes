@@ -63,6 +63,8 @@ enum OverlayAnchor: String, CaseIterable {
 /// What the overlay currently shows. Drives the animated transitions.
 enum OverlayState: Equatable {
     case hidden
+    /// Nothing going on: a small button to start a recording, always at hand.
+    case idle
     case countdown(MeetingApp, Int)
     /// "Probelauf" from the settings: the countdown card without a meeting, to try screen sharing.
     case rehearsal(Int)
@@ -75,6 +77,7 @@ enum OverlayState: Equatable {
     var layoutKey: String {
         switch self {
         case .hidden: return "hidden"
+        case .idle: return "idle"
         case .countdown, .rehearsal: return "countdown"
         case .pill: return "pill"
         case .expanded: return "expanded"
@@ -84,7 +87,8 @@ enum OverlayState: Equatable {
     }
 }
 
-/// Shows the overlay whenever something is happening: countdown, recording, processing, done.
+/// Shows the overlay while it is turned on: a small start button when idle, then countdown,
+/// recording, processing and done. Small by default; it opens up while the mouse is over it.
 @MainActor
 final class OverlayController: ObservableObject {
     @Published var expanded = false
@@ -100,6 +104,9 @@ final class OverlayController: ObservableObject {
     @Published private(set) var anchor = OverlayAnchor(rawValue: UserDefaults.standard.string(forKey: "overlayAnchor") ?? "") ?? .topTrailing
     /// Where the small status square docks after recording; top right unless dragged elsewhere.
     @Published private(set) var miniAnchor = OverlayAnchor(rawValue: UserDefaults.standard.string(forKey: "overlayMiniAnchor") ?? "") ?? .topTrailing
+    /// The mouse is over the card (or just left it): the small states open up to show more.
+    @Published private(set) var hovering = false
+    private var collapseWork: DispatchWorkItem?
     /// How far the card is dragged away from its dock right now.
     @Published private(set) var dragOffset: CGSize = .zero
     /// Gap between the card and the screen edge.
@@ -152,7 +159,7 @@ final class OverlayController: ObservableObject {
         if let finished { return .finished(finished) }
         if let rehearsal, case .idle = app.recording.phase { return .rehearsal(rehearsal) }
         switch app.recording.phase {
-        case .idle: return .hidden
+        case .idle: return .idle
         case let .countdown(app, seconds): return .countdown(app, seconds)
         case let .recording(_, since): return expanded ? .expanded(since) : .pill(since)
         case let .processing(text): return .processing(text)
@@ -276,10 +283,33 @@ final class OverlayController: ObservableObject {
             let local = NSPoint(x: mouse.x - panel.frame.minX, y: panel.frame.maxY - mouse.y)
             let inside = self.cardFrame.insetBy(dx: -6, dy: -6).contains(local)
             if panel.ignoresMouseEvents == inside { panel.ignoresMouseEvents = !inside }
+            self.setHovering(inside)
         }
         let mask: NSEvent.EventTypeMask = [.mouseMoved, .leftMouseDragged]
         if let global = NSEvent.addGlobalMonitorForEvents(matching: mask, handler: { handler($0) }) { mouseMonitors.append(global) }
         if let local = NSEvent.addLocalMonitorForEvents(matching: mask, handler: { handler($0); return $0 }) { mouseMonitors.append(local) }
+    }
+
+    /// Opens at once; closes a moment after the mouse leaves, so a quick pass over the edge doesn't flicker.
+    private func setHovering(_ inside: Bool) {
+        if inside {
+            collapseWork?.cancel()
+            collapseWork = nil
+            if !hovering { hovering = true }
+        } else if hovering, collapseWork == nil {
+            let work = DispatchWorkItem { [weak self] in
+                guard let self else { return }
+                self.collapseWork = nil
+                self.hovering = false
+            }
+            collapseWork = work
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35, execute: work)
+        }
+    }
+
+    /// The start button of the idle overlay: same source as picked at the record button in the window.
+    func startRecording() {
+        app.recording.startWithSavedSource()
     }
 
     private func showFinished(_ meeting: MeetingRef) {

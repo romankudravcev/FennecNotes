@@ -25,14 +25,8 @@ struct FennecNotesApp: App {
             CommandGroup(after: .newItem) {
                 Button("Neue Notiz") { app.newNote() }
                     .keyboardShortcut("n", modifiers: [.command])
-                Button("Aufnahme starten") {
-                    // Same source as picked at the record button.
-                    switch UserDefaults.standard.string(forKey: "recordSource") {
-                    case "teams": app.recording.start(.app(.teams))
-                    case "slack": app.recording.start(.app(.slack))
-                    default: app.recording.start(.micOnly)
-                    }
-                }
+                // Same source as picked at the record button.
+                Button("Aufnahme starten") { app.recording.startWithSavedSource() }
                     .keyboardShortcut("r", modifiers: [.command, .shift])
                 Button("Aufnahme stoppen") { app.recording.stop() }
                     .keyboardShortcut(".", modifiers: [.command])
