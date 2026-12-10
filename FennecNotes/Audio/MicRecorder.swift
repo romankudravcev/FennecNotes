@@ -24,6 +24,9 @@ final class MicRecorder {
     /// Host time of the first recorded sample, to line the mic up with the meeting audio.
     private(set) var firstHostTime: UInt64?
     private var framesWritten: Int64 = 0
+    /// Set when the engine restarts: the next buffer is checked for a gap. Only then, because
+    /// comparing every buffer would also catch normal clock drift and drop silence into speech.
+    private var checkGap = false
 
     /// Gaps shorter than this are clock jitter, not a device switch.
     private static let minGap = 0.25
@@ -37,6 +40,7 @@ final class MicRecorder {
         self.voiceProcessing = voiceProcessing
         firstHostTime = nil
         framesWritten = 0
+        checkGap = false
         converter = nil
 
         let format = try startEngine()
@@ -111,6 +115,7 @@ final class MicRecorder {
         engine.inputNode.removeTap(onBus: 0)
         engine.stop()
         converter = nil
+        checkGap = true
         // The new device may need a moment; try a few times before giving up.
         for attempt in 0..<5 {
             do {
@@ -129,12 +134,13 @@ final class MicRecorder {
               let converted = convert(buffer, to: fileFormat) else { return }
 
         if let hostTime {
-            if let first = firstHostTime {
-                // Fill a gap (device switch) with silence, so later speech stays at the right time.
+            if let first = firstHostTime, checkGap {
+                // Fill the gap of the device switch with silence, so later speech stays at the right time.
+                checkGap = false
                 let expected = AVAudioTime.seconds(forHostTime: first) + Double(framesWritten) / fileFormat.sampleRate
                 let gap = AVAudioTime.seconds(forHostTime: hostTime) - expected
                 if gap > Self.minGap { writeSilence(seconds: gap, to: file, format: fileFormat) }
-            } else {
+            } else if firstHostTime == nil {
                 firstHostTime = hostTime
             }
         }

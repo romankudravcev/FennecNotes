@@ -29,6 +29,9 @@ final class ProcessTapRecorder {
     private var inputFormat: AVAudioFormat?
     private var converter: AVAudioConverter?
     private var framesWritten: Int64 = 0
+    /// Set after the device was rebuilt or changed rate: the next buffer is checked for a gap.
+    /// Only then, because comparing every buffer would also catch normal clock drift.
+    private var checkGap = false
 
     /// The rate the aggregate device delivers samples at right now.
     private var deviceRate: Double = 0
@@ -83,6 +86,7 @@ final class ProcessTapRecorder {
                 inputFormat = nil
                 converter = nil
                 framesWritten = 0
+                checkGap = false
                 firstHostTime = nil
             }
             isRunning = true
@@ -170,6 +174,7 @@ final class ProcessTapRecorder {
               let newUID = newID.readString(kAudioDevicePropertyDeviceUID),
               newUID != aggregateOutputUID else { return }
         teardownAggregate()
+        ioQueue.sync { checkGap = true }
         do {
             try buildAggregate()
             try startIO()
@@ -187,11 +192,12 @@ final class ProcessTapRecorder {
         else { return }
 
         if time.mFlags.contains(.hostTimeValid) {
-            if let first = firstHostTime {
+            if let first = firstHostTime, checkGap {
+                checkGap = false
                 let expected = AVAudioTime.seconds(forHostTime: first) + Double(framesWritten) / fileFormat.sampleRate
                 let gap = AVAudioTime.seconds(forHostTime: time.mHostTime) - expected
                 if gap > Self.minGap { writeSilence(seconds: gap, to: file, format: fileFormat) }
-            } else {
+            } else if firstHostTime == nil {
                 firstHostTime = time.mHostTime
             }
         }
@@ -241,6 +247,7 @@ final class ProcessTapRecorder {
             guard let self, let rate = try? device.read(kAudioDevicePropertyNominalSampleRate, default: Float64(0)),
                   rate > 0 else { return }
             self.setDeviceRate(rate)
+            self.checkGap = true   // runs on ioQueue, like the IOProc
         }
         var addr = Self.address(kAudioDevicePropertyNominalSampleRate)
         if AudioObjectAddPropertyListenerBlock(aggregateID, &addr, ioQueue, listener) == noErr {

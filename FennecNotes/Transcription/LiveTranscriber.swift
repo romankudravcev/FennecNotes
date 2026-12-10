@@ -76,7 +76,7 @@ final class LiveTrack {
         loop = Task.detached(priority: .userInitiated) { [weak self] in
             while !Task.isCancelled {
                 try? await Task.sleep(for: LiveTrack.tick)
-                guard let self else { return }
+                guard !Task.isCancelled, let self else { return }
                 await self.step()
             }
         }
