@@ -2615,6 +2615,16 @@
         }
       }
     },
+    "Fasse zusammen …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Summarizing …"
+          }
+        }
+      }
+    },
     "Fertig · klicken zum Öffnen" : {
       "localizations" : {
         "en" : {
@@ -5174,6 +5184,16 @@
         }
       }
     },
+    "Schreibe Transkript …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Writing transcript …"
+          }
+        }
+      }
+    },
     "Schwebendes Overlay" : {
       "localizations" : {
         "en" : {
@@ -5390,6 +5410,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Storage & Sync"
+          }
+        }
+      }
+    },
+    "Speichere …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saving …"
           }
         }
       }
@@ -6798,12 +6828,12 @@
         }
       }
     },
-    "Zum Verschieben das Overlay ziehen; es merkt sich Bildschirm und Ecke." : {
+    "Zum Verschieben das Overlay ziehen: in eine Ecke oder an die Mitte eines Randes. Es merkt sich Bildschirm und Platz." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drag the overlay to move it; it remembers the screen and corner."
+            "value" : "Drag the overlay to move it: into a corner or to the middle of an edge. It remembers the screen and the spot."
           }
         }
       }

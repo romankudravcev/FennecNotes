@@ -29,17 +29,75 @@ final class OverlayPanel: NSPanel {
     // Lets the quick-note field receive typing without activating the whole app.
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
+
+    // MARK: Dragging
+    //
+    // The card is dragged here rather than with a SwiftUI gesture: most of the card is buttons, and a
+    // button holds on to the mouse until it is let go, so the card only jumped after the drag.
+    // A press is held back until the mouse either moves (then it drags the card and the press never
+    // reaches the buttons) or is let go without moving (then press and release go through as a click).
+
+    /// Translation since the press in SwiftUI's orientation (y grows downwards); `ended` on release.
+    var onDrag: ((CGSize, _ ended: Bool) -> Void)?
+    /// A press is being held back or the card is being dragged.
+    private(set) var isTracking = false
+    private var pressed: NSEvent?
+    private var pressLocation: NSPoint = .zero
+    private var dragging = false
+
+    override func sendEvent(_ event: NSEvent) {
+        switch event.type {
+        case .leftMouseDown where !isTextInput(at: event.locationInWindow):
+            pressed = event
+            pressLocation = NSEvent.mouseLocation
+            dragging = false
+            isTracking = true
+        case .leftMouseDragged where isTracking:
+            let translation = translationSincePress()
+            if !dragging, hypot(translation.width, translation.height) >= 3 { dragging = true }
+            if dragging { onDrag?(translation, false) }
+        case .leftMouseUp where isTracking:
+            if dragging {
+                onDrag?(translationSincePress(), true)
+            } else if let pressed {
+                super.sendEvent(pressed)
+                super.sendEvent(event)
+            }
+            pressed = nil
+            dragging = false
+            isTracking = false
+        default:
+            super.sendEvent(event)
+        }
+    }
+
+    private func translationSincePress() -> CGSize {
+        let now = NSEvent.mouseLocation
+        return CGSize(width: now.x - pressLocation.x, height: pressLocation.y - now.y)
+    }
+
+    /// Text fields keep their own mouse handling (placing the cursor, selecting by dragging).
+    private func isTextInput(at point: NSPoint) -> Bool {
+        var view = contentView?.hitTest(point)
+        while let current = view {
+            if current is NSText || current is NSTextField { return true }
+            view = current.superview
+        }
+        return false
+    }
 }
 
-/// Where the card docks: the four corners and the middle of the top and bottom edge.
+/// Where the card docks: the four corners and the middle of each edge.
 enum OverlayAnchor: String, CaseIterable {
-    case topLeading, top, topTrailing, bottomLeading, bottom, bottomTrailing
+    case topLeading, top, topTrailing, leading, trailing, bottomLeading, bottom, bottomTrailing
 
     var alignment: Alignment {
         switch self {
         case .topLeading: return .topLeading
         case .top: return .top
         case .topTrailing: return .topTrailing
+        case .leading: return .leading
+        case .trailing: return .trailing
         case .bottomLeading: return .bottomLeading
         case .bottom: return .bottom
         case .bottomTrailing: return .bottomTrailing
@@ -47,15 +105,35 @@ enum OverlayAnchor: String, CaseIterable {
     }
 
     var isTop: Bool { [.topLeading, .top, .topTrailing].contains(self) }
-    var isLeading: Bool { self == .topLeading || self == .bottomLeading }
-    var isTrailing: Bool { self == .topTrailing || self == .bottomTrailing }
+    var isBottom: Bool { [.bottomLeading, .bottom, .bottomTrailing].contains(self) }
+    /// Middle of the left or right edge.
+    var isSide: Bool { self == .leading || self == .trailing }
+    var isLeading: Bool { [.topLeading, .leading, .bottomLeading].contains(self) }
+    var isTrailing: Bool { [.topTrailing, .trailing, .bottomTrailing].contains(self) }
+
+    /// While tucked away the head is tilted so its ears lean towards the screen, like peeking
+    /// round the edge (degrees, clockwise). At the top edge it hangs down, almost upside down.
+    var peekTilt: Double {
+        switch self {
+        case .trailing: return -55
+        case .leading: return 55
+        case .topTrailing: return -123
+        case .topLeading: return 123
+        case .top: return 170
+        case .bottomTrailing: return -32
+        case .bottomLeading: return 32
+        case .bottom: return -11
+        }
+    }
 
     /// Centre of a card of `card` size docked here, in a canvas of `canvas` size (top-left origin).
     func cardCenter(canvas: CGSize, card: CGSize, margin: CGFloat) -> CGPoint {
         let x: CGFloat = isLeading ? margin + card.width / 2
             : isTrailing ? canvas.width - margin - card.width / 2
             : canvas.width / 2
-        let y: CGFloat = isTop ? margin + card.height / 2 : canvas.height - margin - card.height / 2
+        let y: CGFloat = isTop ? margin + card.height / 2
+            : isBottom ? canvas.height - margin - card.height / 2
+            : canvas.height / 2
         return CGPoint(x: x, y: y)
     }
 }
@@ -107,12 +185,39 @@ final class OverlayController: ObservableObject {
     /// The mouse is over the card (or just left it): the small states open up to show more.
     @Published private(set) var hovering = false
     private var collapseWork: DispatchWorkItem?
+    /// The mouse is close to where the card docks: a tucked-away idle card comes out.
+    @Published private(set) var near = false
     /// How far the card is dragged away from its dock right now.
     @Published private(set) var dragOffset: CGSize = .zero
     /// Gap between the card and the screen edge.
     static let margin: CGFloat = 14
     /// Within this distance of a dock the card is pulled towards it while dragging.
     private static let magnetRadius: CGFloat = 110
+    /// Size of the small circle (idle, recording, processing).
+    static let circle: CGFloat = 32
+    /// How much of the tucked-away circle stays on screen: at an edge, and in a corner (both ways).
+    private static let peekEdge: CGFloat = 14
+    private static let peekCorner: CGFloat = 18
+    /// The mouse comes this close to the dock: out it comes. It goes back in only once the mouse is
+    /// a bit further away, so it doesn't flicker at the boundary.
+    private static let nearRadius: CGFloat = 60
+    private static let farRadius: CGFloat = 90
+
+    /// Idle and nothing near: the circle hides mostly behind the screen edge (or in the corner),
+    /// with a bit left showing so you know where to go. Recording, countdown and processing stay out.
+    var isTucked: Bool {
+        state == .idle && !near && !hovering && dragOffset == .zero && panel?.isTracking != true
+    }
+
+    /// How far the tucked-away circle is pushed out of the screen, towards its dock's edge or corner.
+    var tuckOffset: CGSize {
+        guard isTucked else { return .zero }
+        let anchor = activeAnchor
+        let corner = (anchor.isLeading || anchor.isTrailing) && (anchor.isTop || anchor.isBottom)
+        let shift = Self.margin + Self.circle - (corner ? Self.peekCorner : Self.peekEdge)
+        return CGSize(width: anchor.isLeading ? -shift : anchor.isTrailing ? shift : 0,
+                      height: anchor.isTop ? -shift : anchor.isBottom ? shift : 0)
+    }
 
     /// After recording the overlay shrinks to a small square (processing, then done).
     var isMini: Bool {
@@ -178,6 +283,10 @@ final class OverlayController: ObservableObject {
             let host = NSHostingView(rootView: root)
             host.autoresizingMask = [.width, .height]
             panel.contentView = host
+            panel.onDrag = { [weak self] translation, ended in
+                guard let self else { return }
+                if ended { self.dragEnded(translation: translation) } else { self.dragChanged(translation: translation) }
+            }
             self.panel = panel
             startMouseTracking()
             // Screens added, removed or resized: cover the new usable area.
@@ -279,11 +388,15 @@ final class OverlayController: ObservableObject {
     private func startMouseTracking() {
         let handler: (NSEvent?) -> Void = { [weak self] _ in
             guard let self, let panel = self.panel, panel.isVisible else { return }
+            // While pressed or dragged the panel keeps the mouse, even if the magnet pulls the card
+            // a little away from it; otherwise the release would go to the app below.
+            if panel.isTracking { return }
             let mouse = NSEvent.mouseLocation
             let local = NSPoint(x: mouse.x - panel.frame.minX, y: panel.frame.maxY - mouse.y)
             let inside = self.cardFrame.insetBy(dx: -6, dy: -6).contains(local)
             if panel.ignoresMouseEvents == inside { panel.ignoresMouseEvents = !inside }
             self.setHovering(inside)
+            self.updateNear(local)
         }
         let mask: NSEvent.EventTypeMask = [.mouseMoved, .leftMouseDragged]
         if let global = NSEvent.addGlobalMonitorForEvents(matching: mask, handler: { handler($0) }) { mouseMonitors.append(global) }
@@ -303,8 +416,18 @@ final class OverlayController: ObservableObject {
                 self.hovering = false
             }
             collapseWork = work
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35, execute: work)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.12, execute: work)
         }
+    }
+
+    /// Near means: within reach of where the card sits when it is out (not where it hides).
+    private func updateNear(_ point: NSPoint) {
+        let size = cardFrame.size == .zero ? CGSize(width: Self.circle, height: Self.circle) : cardFrame.size
+        let center = activeAnchor.cardCenter(canvas: canvasSize, card: size, margin: Self.margin)
+        let dock = CGRect(x: center.x - size.width / 2, y: center.y - size.height / 2, width: size.width, height: size.height)
+        let radius = near ? Self.farRadius : Self.nearRadius
+        let isNear = dock.insetBy(dx: -radius, dy: -radius).contains(point)
+        if isNear != near { near = isNear }
     }
 
     /// The start button of the idle overlay: same source as picked at the record button in the window.
