@@ -41,6 +41,8 @@ final class AppState: ObservableObject {
     @Published var sidebarToggleRequests = 0
     /// Bumped by ⌥⌘T / ⌘E; the open note shows or hides its transcript drawer / switches to reading.
     @Published var transcriptToggleRequests = 0
+    /// Bumped by ⌘J; the open note shows or hides its questions window (the AI button bottom right).
+    @Published var meetingAskToggleRequests = 0
     @Published var previewToggleRequests = 0
     /// The settings are a tab of their own next to the note tabs (at most one). This is the
     /// page it shows; it is remembered for the next time the settings open.

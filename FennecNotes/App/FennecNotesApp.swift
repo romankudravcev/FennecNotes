@@ -46,6 +46,9 @@ struct FennecNotesApp: App {
                 Button("Transkript ein-/ausblenden") { app.transcriptToggleRequests += 1 }
                     .keyboardShortcut("t", modifiers: [.command, .option])
                     .disabled(app.document == nil)
+                Button("Fragen zu diesem Meeting") { app.meetingAskToggleRequests += 1 }
+                    .keyboardShortcut("j", modifiers: [.command])
+                    .disabled(app.document == nil || app.frontTool != nil)
             }
             SettingsCommands(app: app)
             HelpCommands(app: app)

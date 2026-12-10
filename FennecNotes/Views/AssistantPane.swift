@@ -1,12 +1,15 @@
 import SwiftUI
 
-/// "Fragen" in the transcript drawer: ask about this meeting or its folder. Everything about
-/// the question (where to search, which model) sits in the input field's bottom row, so the
-/// drawer shows little more than the conversation. Questions about all meetings have a tab of
-/// their own (⌘K); the scope menu leads there.
+/// The questions about one meeting, in the window that the AI button in the notes' bottom right
+/// corner opens: ask about this meeting or its folder. Everything about the question (where to
+/// search, which model) sits in the input field's bottom row, so the window shows little more
+/// than the conversation. Questions about all meetings have a tab of their own (⌘K); the scope
+/// menu leads there.
 struct AssistantPane: View {
     @ObservedObject var document: MeetingDocument
     @ObservedObject var chat: AssistantChat
+    /// Put the cursor into the input field when the pane appears.
+    var autofocus = false
     @EnvironmentObject private var assistant: AssistantStore
     @EnvironmentObject private var app: AppState
     @Environment(\.theme) private var theme
@@ -19,7 +22,7 @@ struct AssistantPane: View {
             } else {
                 ChatMessages(chat: chat, currentMeetingID: document.info.id)
             }
-            ChatComposer(chat: chat, placeholder: placeholder, send: send) {
+            ChatComposer(chat: chat, placeholder: placeholder, autofocus: autofocus, send: send) {
                 ComposerChip(symbol: scopeSymbol, label: scopeLabel, help: Text("Worin gesucht wird")) {
                     Picker("Suchen in", selection: $chat.scope) {
                         Label("Dieses Meeting", systemImage: "doc.text").tag(AssistantScope.meeting)

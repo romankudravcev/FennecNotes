@@ -1673,12 +1673,22 @@
         }
       }
     },
-    "Fragen zu diesem Meeting stellen" : {
+    "Fragen zu diesem Meeting" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ask about this meeting"
+          }
+        }
+      }
+    },
+    "Fragen zu diesem Meeting (⌘J)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask about this meeting (⌘J)"
           }
         }
       }
@@ -5284,6 +5294,16 @@
       },
       "extractionState" : "manual"
     },
+    "Schließen (esc)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close (esc)"
+          }
+        }
+      }
+    },
     "Schlüssel funktioniert" : {
       "localizations" : {
         "en" : {
@@ -6638,12 +6658,12 @@
         }
       }
     },
-    "Wer deine Fragen zu Meetings beantwortet. Fragen stellst du zu einem Meeting in der Transkript-Schublade unter „Fragen“, zu allen Meetings mit „Meetings fragen“ (⌘K)." : {
+    "Wer deine Fragen zu Meetings beantwortet. Fragen stellst du zu einem Meeting über den runden Knopf unten rechts in der Notiz (⌘J), zu allen Meetings mit „Meetings fragen“ (⌘K)." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Who answers your questions about meetings. Ask about one meeting in the transcript drawer under “Ask”, about all meetings with “Ask meetings” (⌘K)."
+            "value" : "Who answers your questions about meetings. Ask about one meeting with the round button at the bottom right of the note (⌘J), about all meetings with “Ask meetings” (⌘K)."
           }
         }
       }

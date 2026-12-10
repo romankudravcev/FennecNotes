@@ -49,6 +49,8 @@ struct ChatComposer<Scope: View>: View {
     var large = false
     /// Bump to put the cursor into the field.
     var focusRequests = 0
+    /// Puts the cursor into the field when it appears.
+    var autofocus = false
     var send: (String) -> Void
     @ViewBuilder var scope: () -> Scope
     @Environment(\.theme) private var theme
@@ -93,7 +95,10 @@ struct ChatComposer<Scope: View>: View {
             .strokeBorder(focused ? theme.accent.opacity(0.6) : theme.border))
         .shadow(color: .black.opacity(large ? 0.06 : 0), radius: 10, y: 4)
         .onChange(of: focusRequests) { _, _ in focused = true }
-        .onAppear { if large { focused = true } }
+        .onAppear {
+            // A beat later, so it also works while the view is still sliding in.
+            if large || autofocus { DispatchQueue.main.async { focused = true } }
+        }
     }
 
     private func submit() {
