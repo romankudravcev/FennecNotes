@@ -48,6 +48,8 @@ final class RecordingController: ObservableObject {
     private var liveTracks: [LiveTrack] = []
     private var workDir: URL?
     private var startedAt: Date?
+    /// A start is under way (permission check, creating the meeting); further starts are ignored.
+    private var starting = false
 
     init(library: LibraryStore, documentFor: @escaping (MeetingRef) -> MeetingDocument) {
         self.library = library
@@ -106,8 +108,12 @@ final class RecordingController: ObservableObject {
     }
 
     func start(_ source: RecordingSource, title: String? = nil) {
-        guard !isRecording else { return }
+        guard !isRecording, !starting else { return }
+        // Set at once: the phase only turns to recording after the permission check, so a quick
+        // second click (or click plus shortcut) would otherwise start a second meeting.
+        starting = true
         Task {
+            defer { starting = false }
             guard await MicRecorder.requestPermission() else {
                 statusMessage = String(localized: "Kein Mikrofonzugriff. Bitte in Systemeinstellungen › Datenschutz › Mikrofon erlauben.")
                 phase = .idle
