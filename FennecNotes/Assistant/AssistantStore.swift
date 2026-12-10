@@ -88,7 +88,7 @@ struct ClaudeModel: Identifiable, Hashable {
     static func named(_ id: String) -> ClaudeModel { all.first { $0.id == id } ?? fallback }
 }
 
-/// Settings for the question chat, one chat per open meeting and the library-wide chat (kept while the app runs).
+/// Settings for the question chat, one chat per meeting and the library-wide chat (saved on this Mac, see `ChatArchive`).
 @MainActor
 final class AssistantStore: ObservableObject {
     private let defaults = UserDefaults.standard

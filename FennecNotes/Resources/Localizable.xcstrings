@@ -101,6 +101,16 @@
         }
       }
     },
+    "%@ · %lld Fragen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$lld questions"
+          }
+        }
+      }
+    },
     "%@ · %lld Meetings ganz gelesen" : {
       "localizations" : {
         "en" : {
@@ -117,6 +127,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ · %2$lld of %3$lld passages"
+          }
+        }
+      }
+    },
+    "%@ · 1 Frage" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · 1 question"
           }
         }
       }
@@ -197,6 +217,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld people"
+          }
+        }
+      }
+    },
+    "%lld Sprecher · %lld Min." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld speakers · %2$lld min"
           }
         }
       }
@@ -347,6 +377,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Forget all remembered voices?"
+          }
+        }
+      }
+    },
+    "Alle löschen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete all"
           }
         }
       }
@@ -1603,6 +1643,16 @@
         }
       }
     },
+    "Diese Woche" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This week"
+          }
+        }
+      }
+    },
     "Durchsucht die Meetings …" : {
       "localizations" : {
         "en" : {
@@ -1623,12 +1673,32 @@
         }
       }
     },
+    "Fass das Meeting in drei Sätzen zusammen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sum up the meeting in three sentences."
+          }
+        }
+      }
+    },
     "Frag deine Meetings" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ask your meetings"
+          }
+        }
+      }
+    },
+    "Frag dieses Meeting" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask this meeting"
           }
         }
       }
@@ -1689,6 +1759,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ask about this meeting (⌘J)"
+          }
+        }
+      }
+    },
+    "Größer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Larger"
+          }
+        }
+      }
+    },
+    "Heute" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today"
+          }
+        }
+      }
+    },
+    "Ich lese Notizen, Zusammenfassung und Transkript von „%@“ und zeige dir, wo es gesagt wurde." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I read the notes, summary and transcript of “%@” and show you where it was said."
+          }
+        }
+      }
+    },
+    "Ich suche in allen deinen Meetings." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I search all your meetings."
+          }
+        }
+      }
+    },
+    "Ich suche in allen Meetings im Ordner „%@“." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I search all meetings in the folder “%@”."
           }
         }
       }
@@ -3748,6 +3868,16 @@
         }
       }
     },
+    "Kleiner" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smaller"
+          }
+        }
+      }
+    },
     "Knöpfe" : {
       "localizations" : {
         "en" : {
@@ -5263,6 +5393,16 @@
         }
       }
     },
+    "Quellen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sources"
+          }
+        }
+      }
+    },
     "Rechtsklick auf eine Farbe setzt sie zurück auf automatisch." : {
       "localizations" : {
         "en" : {
@@ -6006,6 +6146,16 @@
         }
       }
     },
+    "Text kopieren" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy text"
+          }
+        }
+      }
+    },
     "Theme" : {
       "localizations" : {
         "en" : {
@@ -6288,6 +6438,16 @@
         }
       }
     },
+    "Unterhaltung löschen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete conversation"
+          }
+        }
+      }
+    },
     "Verarbeitung fehlgeschlagen: %@" : {
       "localizations" : {
         "en" : {
@@ -6324,6 +6484,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Connected · 1 model"
+          }
+        }
+      }
+    },
+    "Verlauf" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "History"
           }
         }
       }
@@ -6514,6 +6684,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "What's said in the meeting stays on your Mac"
+          }
+        }
+      }
+    },
+    "Was möchtest du wissen?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What would you like to know?"
           }
         }
       }
@@ -7024,6 +7204,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Drag the overlay to move it: into a corner or to the middle of an edge. It remembers the screen and the spot."
+          }
+        }
+      }
+    },
+    "Zur aktuellen Stelle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jump to current position"
           }
         }
       }

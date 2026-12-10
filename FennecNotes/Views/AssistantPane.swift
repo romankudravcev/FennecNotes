@@ -16,7 +16,7 @@ struct AssistantPane: View {
     @State private var askingConsent: String?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
             if chat.entries.isEmpty {
                 emptyState
             } else {
@@ -70,36 +70,68 @@ struct AssistantPane: View {
     // MARK: Empty state
 
     private var emptyState: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Spacer(minLength: 0)
-            Image(systemName: "sparkles").font(.system(size: 20)).foregroundStyle(theme.accentText)
-            (chat.scope == .meeting ? Text("Frag etwas zu diesem Meeting.") : Text("Frag etwas zu deinen Meetings."))
-                .font(.display(15)).foregroundStyle(theme.text)
-            VStack(alignment: .leading, spacing: 6) {
-                ForEach(suggestions, id: \.self) { suggestion in
-                    SuggestionButton(text: suggestion) { send(suggestion) }
+        ScrollView {
+            VStack(spacing: 18) {
+                VStack(spacing: 10) {
+                    AIOrb(size: 56)
+                        .shadow(color: theme.aiColors[0].opacity(0.35), radius: 16, y: 4)
+                        .padding(.bottom, 4)
+                    (chat.scope == .meeting ? Text("Was möchtest du wissen?") : Text("Frag etwas zu deinen Meetings."))
+                        .font(.display(19))
+                        .foregroundStyle(theme.text)
+                    Text(intro)
+                        .font(.inter(12.5))
+                        .foregroundStyle(theme.textMuted)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: 320)
+                }
+                VStack(spacing: 8) {
+                    ForEach(suggestions, id: \.text) { suggestion in
+                        SuggestionButton(text: suggestion.text, symbol: suggestion.symbol) { send(suggestion.text) }
+                    }
+                }
+                if !assistant.provider.isLocal {
+                    Label("Frage und passende Ausschnitte gehen an Anthropic (USA).", systemImage: "exclamationmark.icloud")
+                        .font(.inter(11.5))
+                        .foregroundStyle(theme.textMuted)
                 }
             }
-            if !assistant.provider.isLocal {
-                Label("Frage und passende Ausschnitte gehen an Anthropic (USA).", systemImage: "exclamationmark.icloud")
-                    .font(.inter(11.5))
-                    .foregroundStyle(theme.textMuted)
-            }
-            Spacer(minLength: 0)
+            .padding(.vertical, 16)
+            .frame(maxWidth: .infinity)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .scrollBounceBehavior(.basedOnSize)
+        .scrollIndicators(.never)
+        .frame(maxHeight: .infinity)
     }
 
-    private var suggestions: [String] {
+    private var intro: String {
         switch chat.scope {
         case .meeting:
-            [String(localized: "Was wurde entschieden?"),
-             String(localized: "Welche Aufgaben gibt es, und wer übernimmt sie?"),
-             String(localized: "Welche Fragen sind offen geblieben?")]
+            String(localized: "Ich lese Notizen, Zusammenfassung und Transkript von „\(document.info.title)“ und zeige dir, wo es gesagt wurde.")
+        case .folder:
+            String(localized: "Ich suche in allen Meetings im Ordner „\(folderName)“.")
+        case .library:
+            String(localized: "Ich suche in allen deinen Meetings.")
+        }
+    }
+
+    private struct Suggestion {
+        let text: String
+        let symbol: String
+    }
+
+    private var suggestions: [Suggestion] {
+        switch chat.scope {
+        case .meeting:
+            [Suggestion(text: String(localized: "Was wurde entschieden?"), symbol: "checkmark.seal"),
+             Suggestion(text: String(localized: "Welche Aufgaben gibt es, und wer übernimmt sie?"), symbol: "checklist"),
+             Suggestion(text: String(localized: "Welche Fragen sind offen geblieben?"), symbol: "questionmark.bubble"),
+             Suggestion(text: String(localized: "Fass das Meeting in drei Sätzen zusammen."), symbol: "text.alignleft")]
         case .folder, .library:
-            [String(localized: "Worüber haben wir zuletzt gesprochen?"),
-             String(localized: "Welche Aufgaben sind noch offen?"),
-             String(localized: "Was wurde bisher entschieden?")]
+            [Suggestion(text: String(localized: "Worüber haben wir zuletzt gesprochen?"), symbol: "clock.arrow.circlepath"),
+             Suggestion(text: String(localized: "Welche Aufgaben sind noch offen?"), symbol: "checklist"),
+             Suggestion(text: String(localized: "Was wurde bisher entschieden?"), symbol: "checkmark.seal")]
         }
     }
 

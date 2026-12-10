@@ -1,46 +1,113 @@
 import Foundation
 
 /// Which meetings a question is about.
-enum AssistantScope: String, CaseIterable, Identifiable {
+enum AssistantScope: String, CaseIterable, Identifiable, Codable {
     case meeting, folder, library
     var id: String { rawValue }
 }
 
-/// The questions and answers about one meeting, or (without a meeting) about a folder or the
-/// whole library in the "Fragen" tab. Kept while the app runs, not saved.
+/// The questions and answers about one meeting (the AI button in a note), or without a meeting
+/// about a folder or the whole library (the "Fragen" tab). Saved on this Mac with earlier
+/// conversations, see `ChatArchive`.
 @MainActor
 final class AssistantChat: ObservableObject {
-    struct Entry: Identifiable {
-        enum Role { case question, answer }
-        let id = UUID()
-        let role: Role
+    struct Entry: Identifiable, Codable {
+        enum Role: String, Codable { case question, answer }
+        var id = UUID()
+        var role: Role
         var text: String
         var error: String?
         /// "Claude Opus 5.5 · 12 von 40 Abschnitten"
         var caption: String?
         var isPending = false
         /// The meetings behind `[M2 12:34]` citations, by number.
-        var meetings: [(id: UUID, title: String)] = []
+        var meetings: [CitedMeeting] = []
         var scope: AssistantScope = .meeting
     }
 
-    /// The meeting the chat belongs to (the drawer); nil for the library-wide chat.
+    /// One conversation: the current one, or an earlier one in the history.
+    struct Conversation: Identifiable, Codable {
+        var id = UUID()
+        var started = Date()
+        var updated = Date()
+        var entries: [Entry] = []
+
+        /// The first question, as the conversation's name in the history.
+        var title: String {
+            entries.first { $0.role == .question }?.text ?? String(localized: "Neue Unterhaltung")
+        }
+        var questionCount: Int { entries.filter { $0.role == .question }.count }
+    }
+
+    /// The meeting the chat belongs to (a note's AI button); nil for the library-wide chat.
     let meetingID: UUID?
     @Published private(set) var entries: [Entry] = []
     @Published private(set) var isResponding = false
     @Published var scope: AssistantScope
     /// The folder searched with `.folder`. Nil: the meeting's own folder.
     @Published var folder: URL?
+    /// Earlier conversations, newest first.
+    @Published private(set) var history: [Conversation] = []
+    private var current = Conversation()
     private var task: Task<Void, Never>?
+
+    /// How many earlier conversations are kept per meeting (and for the library).
+    private static let historyLimit = 50
 
     init(meetingID: UUID?) {
         self.meetingID = meetingID
         scope = meetingID == nil ? .library : .meeting
+        if let saved = ChatArchive.load(meetingID) {
+            current = saved.current ?? Conversation()
+            // An answer that was still coming when the app quit stays as far as it got.
+            for index in current.entries.indices { current.entries[index].isPending = false }
+            entries = current.entries
+            history = saved.history
+        }
     }
 
-    func clear() {
+    /// Starts a new conversation; the current one goes into the history.
+    func newConversation() {
         stop()
+        archiveCurrent()
+        save()
+    }
+
+    /// Picks up an earlier conversation; the current one goes into the history in its place.
+    func open(_ conversation: Conversation) {
+        guard conversation.id != current.id, let index = history.firstIndex(where: { $0.id == conversation.id }) else { return }
+        stop()
+        history.remove(at: index)
+        archiveCurrent()
+        current = conversation
+        entries = conversation.entries
+        save()
+    }
+
+    func delete(_ conversation: Conversation) {
+        history.removeAll { $0.id == conversation.id }
+        save()
+    }
+
+    func deleteHistory() {
+        history = []
+        save()
+    }
+
+    private func archiveCurrent() {
+        current.entries = entries
+        if current.questionCount > 0 {
+            history.insert(current, at: 0)
+            if history.count > Self.historyLimit { history.removeLast(history.count - Self.historyLimit) }
+        }
+        current = Conversation()
         entries = []
+    }
+
+    private func save() {
+        current.entries = entries.filter { !($0.isPending && $0.text.isEmpty) }
+        current.updated = Date()
+        ChatArchive.save(ChatArchive.Contents(current: current.entries.isEmpty ? nil : current, history: history), for: meetingID)
     }
 
     func stop() {
@@ -70,6 +137,7 @@ final class AssistantChat: ObservableObject {
             defer {
                 self?.isResponding = false
                 self?.update(answerID) { $0.isPending = false }
+                self?.save()
             }
             do {
                 let backend = try assistant.makeBackend()
@@ -207,5 +275,43 @@ final class AssistantChat: ObservableObject {
         guard text.contains("<think>") else { return text }
         return text.replacingOccurrences(of: "<think>[\\s\\S]*?(</think>|$)", with: "", options: .regularExpression)
             .trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+}
+
+/// The conversations of one chat on disk: `~/Library/Application Support/FennecNotes/Chats/<meeting id or "library">.json`.
+/// Only on this Mac, not in the synced library: the answers quote meetings, and each Mac may use another model.
+enum ChatArchive {
+    struct Contents: Codable {
+        var current: AssistantChat.Conversation?
+        var history: [AssistantChat.Conversation]
+    }
+
+    private static var folder: URL {
+        URL.applicationSupportDirectory.appending(path: "FennecNotes/Chats", directoryHint: .isDirectory)
+    }
+
+    private static func url(for meetingID: UUID?) -> URL {
+        folder.appending(path: (meetingID?.uuidString ?? "library") + ".json")
+    }
+
+    static func load(_ meetingID: UUID?) -> Contents? {
+        guard let data = try? Data(contentsOf: url(for: meetingID)) else { return nil }
+        return try? JSONDecoder.iso.decode(Contents.self, from: data)
+    }
+
+    static func save(_ contents: Contents, for meetingID: UUID?) {
+        let url = url(for: meetingID)
+        if contents.current == nil && contents.history.isEmpty {
+            try? FileManager.default.removeItem(at: url)
+            return
+        }
+        do {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            let encoder = JSONEncoder()
+            encoder.dateEncodingStrategy = .iso8601
+            try encoder.encode(contents).write(to: url, options: .atomic)
+        } catch {
+            // Losing the history is not worth an alert; the conversation is still on screen.
+        }
     }
 }

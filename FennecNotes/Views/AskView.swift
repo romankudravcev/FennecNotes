@@ -17,30 +17,27 @@ struct AskView: View {
     var body: some View {
         GeometryReader { proxy in
             let side = max(24, (proxy.size.width - Self.column) / 2)
-            VStack(spacing: 0) {
-                if chat.entries.isEmpty {
-                    ScrollView {
-                        welcome
-                            .frame(maxWidth: Self.column)
+            ZStack(alignment: .top) {
+                AIGlow(height: chat.entries.isEmpty ? 360 : 200)
+                    .frame(maxWidth: 900)
+                VStack(spacing: 0) {
+                    topBar
+                        .padding(.horizontal, chat.entries.isEmpty ? 16 : side - 8).padding(.top, 10)
+                    if chat.entries.isEmpty {
+                        ScrollView {
+                            welcome
+                                .frame(maxWidth: Self.column)
+                                .padding(.horizontal, 24)
+                                .frame(maxWidth: .infinity, minHeight: max(0, proxy.size.height - 50))
+                        }
+                        .scrollBounceBehavior(.basedOnSize)
+                    } else {
+                        ChatMessages(chat: chat, maxContentWidth: Self.column, spacing: 22)
                             .padding(.horizontal, 24)
-                            .frame(maxWidth: .infinity, minHeight: proxy.size.height)
+                        composer
+                            .frame(maxWidth: Self.column)
+                            .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 20)
                     }
-                    .scrollBounceBehavior(.basedOnSize)
-                } else {
-                    HStack {
-                        Text(scopeLabel)
-                            .font(.inter(12, .medium))
-                            .foregroundStyle(theme.textMuted)
-                            .lineLimit(1)
-                        Spacer()
-                        ChatResetButton(chat: chat)
-                    }
-                    .padding(.horizontal, side).padding(.top, 12).padding(.bottom, 4)
-                    ChatMessages(chat: chat, maxContentWidth: Self.column, spacing: 18)
-                        .padding(.horizontal, 24)
-                    composer
-                        .frame(maxWidth: Self.column)
-                        .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 18)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -54,18 +51,35 @@ struct AskView: View {
         .animation(.smooth(duration: 0.25), value: chat.entries.isEmpty)
     }
 
+    /// Where it searches on the left, history and new conversation on the right.
+    private var topBar: some View {
+        HStack(spacing: 8) {
+            if !chat.entries.isEmpty {
+                AIOrb(size: 22, active: chat.isResponding)
+                Text(scopeLabel)
+                    .font(.inter(12.5, .medium))
+                    .foregroundStyle(theme.textSecondary)
+                    .lineLimit(1)
+            }
+            Spacer()
+            ChatHistoryButton(chat: chat)
+            ChatResetButton(chat: chat)
+        }
+        .frame(height: 32)
+        .animation(.smooth(duration: 0.2), value: chat.history.isEmpty)
+    }
+
     // MARK: Welcome
 
     private var welcome: some View {
-        VStack(alignment: .leading, spacing: 22) {
-            VStack(alignment: .leading, spacing: 8) {
-                Image(systemName: "sparkles")
-                    .font(.system(size: 24, weight: .medium))
-                    .foregroundStyle(theme.accentText)
-                    .padding(.bottom, 4)
-                Text("Frag deine Meetings").font(.display(26)).foregroundStyle(theme.text)
+        VStack(alignment: .leading, spacing: 24) {
+            VStack(alignment: .leading, spacing: 10) {
+                AIOrb(size: 60)
+                    .shadow(color: theme.aiColors[0].opacity(0.4), radius: 20, y: 6)
+                    .padding(.bottom, 8)
+                Text("Frag deine Meetings").font(.display(30)).foregroundStyle(theme.text)
                 Text(intro)
-                    .font(.inter(13.5))
+                    .font(.inter(14))
                     .foregroundStyle(theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
