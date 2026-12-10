@@ -15,6 +15,11 @@ struct OverlayView: View {
         reduceMotion ? .easeInOut(duration: 0.2) : .spring(response: 0.5, dampingFraction: 0.82)
     }
 
+    /// Coming out of the edge: a little overshoot, like peeking out.
+    private var tuckSpring: Animation {
+        reduceMotion ? .easeInOut(duration: 0.2) : .spring(response: 0.42, dampingFraction: 0.66)
+    }
+
     private var hoverSpring: Animation {
         reduceMotion ? .easeInOut(duration: 0.15) : .spring(response: 0.32, dampingFraction: 0.86)
     }
@@ -26,6 +31,8 @@ struct OverlayView: View {
             Color.clear
             if state != .hidden {
                 dockedCard(state, anchor: anchor)
+                    .scaleEffect(controller.isTucked && !reduceMotion ? 0.9 : 1)
+                    .offset(controller.tuckOffset)
                     .offset(controller.dragOffset)
                     .transition(cardTransition(anchor))
             }
@@ -36,6 +43,7 @@ struct OverlayView: View {
         .animation(spring, value: state.layoutKey)
         .animation(spring, value: anchor)
         .animation(hoverSpring, value: controller.hovering)
+        .animation(tuckSpring, value: controller.isTucked)
         .foregroundStyle(hud("hud-text"))
     }
 

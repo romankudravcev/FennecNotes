@@ -170,12 +170,39 @@ final class OverlayController: ObservableObject {
     /// The mouse is over the card (or just left it): the small states open up to show more.
     @Published private(set) var hovering = false
     private var collapseWork: DispatchWorkItem?
+    /// The mouse is close to where the card docks: a tucked-away idle card comes out.
+    @Published private(set) var near = false
     /// How far the card is dragged away from its dock right now.
     @Published private(set) var dragOffset: CGSize = .zero
     /// Gap between the card and the screen edge.
     static let margin: CGFloat = 14
     /// Within this distance of a dock the card is pulled towards it while dragging.
     private static let magnetRadius: CGFloat = 110
+    /// Size of the small circle (idle, recording, processing).
+    static let circle: CGFloat = 32
+    /// How much of the tucked-away circle stays on screen: at an edge, and in a corner (both ways).
+    private static let peekEdge: CGFloat = 14
+    private static let peekCorner: CGFloat = 20
+    /// The mouse comes this close to the dock: out it comes. It goes back in only once the mouse is
+    /// a bit further away, so it doesn't flicker at the boundary.
+    private static let nearRadius: CGFloat = 60
+    private static let farRadius: CGFloat = 90
+
+    /// Idle and nothing near: the circle hides mostly behind the screen edge (or in the corner),
+    /// with a bit left showing so you know where to go. Recording, countdown and processing stay out.
+    var isTucked: Bool {
+        state == .idle && !near && !hovering && dragOffset == .zero && panel?.isTracking != true
+    }
+
+    /// How far the tucked-away circle is pushed out of the screen, towards its dock's edge or corner.
+    var tuckOffset: CGSize {
+        guard isTucked else { return .zero }
+        let anchor = activeAnchor
+        let corner = (anchor.isLeading || anchor.isTrailing) && (anchor.isTop || anchor.isBottom)
+        let shift = Self.margin + Self.circle - (corner ? Self.peekCorner : Self.peekEdge)
+        return CGSize(width: anchor.isLeading ? -shift : anchor.isTrailing ? shift : 0,
+                      height: anchor.isTop ? -shift : anchor.isBottom ? shift : 0)
+    }
 
     /// After recording the overlay shrinks to a small square (processing, then done).
     var isMini: Bool {
@@ -354,6 +381,7 @@ final class OverlayController: ObservableObject {
             let inside = self.cardFrame.insetBy(dx: -6, dy: -6).contains(local)
             if panel.ignoresMouseEvents == inside { panel.ignoresMouseEvents = !inside }
             self.setHovering(inside)
+            self.updateNear(local)
         }
         let mask: NSEvent.EventTypeMask = [.mouseMoved, .leftMouseDragged]
         if let global = NSEvent.addGlobalMonitorForEvents(matching: mask, handler: { handler($0) }) { mouseMonitors.append(global) }
@@ -375,6 +403,16 @@ final class OverlayController: ObservableObject {
             collapseWork = work
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.12, execute: work)
         }
+    }
+
+    /// Near means: within reach of where the card sits when it is out (not where it hides).
+    private func updateNear(_ point: NSPoint) {
+        let size = cardFrame.size == .zero ? CGSize(width: Self.circle, height: Self.circle) : cardFrame.size
+        let center = activeAnchor.cardCenter(canvas: canvasSize, card: size, margin: Self.margin)
+        let dock = CGRect(x: center.x - size.width / 2, y: center.y - size.height / 2, width: size.width, height: size.height)
+        let radius = near ? Self.farRadius : Self.nearRadius
+        let isNear = dock.insetBy(dx: -radius, dy: -radius).contains(point)
+        if isNear != near { near = isNear }
     }
 
     /// The start button of the idle overlay: same source as picked at the record button in the window.
