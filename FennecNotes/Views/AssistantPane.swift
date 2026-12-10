@@ -71,13 +71,14 @@ struct AssistantPane: View {
 
     private var emptyState: some View {
         ScrollView {
-            VStack(spacing: 18) {
-                VStack(spacing: 10) {
-                    AIOrb(size: 56)
-                        .shadow(color: theme.aiColors[0].opacity(0.35), radius: 16, y: 4)
-                        .padding(.bottom, 4)
+            VStack(spacing: 16) {
+                VStack(spacing: 8) {
+                    Image(systemName: "sparkles")
+                        .font(.system(size: 20, weight: .medium))
+                        .foregroundStyle(theme.accentText)
+                        .padding(.bottom, 2)
                     (chat.scope == .meeting ? Text("Was möchtest du wissen?") : Text("Frag etwas zu deinen Meetings."))
-                        .font(.display(19))
+                        .font(.display(17))
                         .foregroundStyle(theme.text)
                     Text(intro)
                         .font(.inter(12.5))

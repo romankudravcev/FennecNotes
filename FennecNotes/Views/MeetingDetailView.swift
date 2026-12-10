@@ -431,6 +431,7 @@ private struct TranscriptPane: View {
                 Spacer()
             } else {
                 speakerChips
+                mergeUndoBar
                 ForEach(document.voiceSuggestions.keys.sorted(), id: \.self) { label in
                     VoiceSuggestionBar(label: label, color: speakerStyle(label).0,
                                        options: document.voiceSuggestions[label] ?? [],
@@ -460,7 +461,7 @@ private struct TranscriptPane: View {
             }
             Button("Abbrechen", role: .cancel) { renamingSpeaker = nil }
         } message: {
-            Text("Gilt für alle Abschnitte von „\(renamingSpeaker ?? "")“ in diesem Meeting. Die Stimme wird gemerkt und in späteren Meetings automatisch erkannt.")
+            Text("Gilt für alle Abschnitte von „\(renamingSpeaker ?? "")“ in diesem Meeting. Die Stimme wird gemerkt und in späteren Meetings automatisch erkannt. Hat ein anderer Sprecher schon diesen Namen, werden beide zu einer Person zusammengeführt.")
         }
     }
 
@@ -484,13 +485,49 @@ private struct TranscriptPane: View {
                 let named = document.info.speakerNames[label]
                 SpeakerChip(name: named ?? label, color: style.0, background: style.1,
                             me: isMe(label), unnamed: named == nil && !isMe(label),
-                            share: share(of: label)) {
+                            share: share(of: label), others: others(than: label)) {
                     nameInput = named ?? ""
                     renamingSpeaker = label
+                } merge: { target in
+                    withAnimation(.smooth(duration: 0.3)) { document.mergeSpeaker(label, into: target) }
                 }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// The other speakers, as targets for "same person as …".
+    private func others(than label: String) -> [SpeakerOption] {
+        speakers.filter { $0 != label }.map { SpeakerOption(label: $0, name: document.displayName(forSpeaker: $0)) }
+    }
+
+    /// "Sprecher B → Anna" just happened: a bar to undo it.
+    @ViewBuilder
+    private var mergeUndoBar: some View {
+        if let merge = document.lastMerge {
+            HStack(spacing: 8) {
+                Image(systemName: "person.2.fill").font(.system(size: 11)).foregroundStyle(theme.accentText)
+                Text("„\(merge.fromName)“ gehört jetzt zu „\(merge.intoName)“.")
+                    .font(.inter(12))
+                    .foregroundStyle(theme.textSecondary)
+                    .lineLimit(2)
+                Spacer(minLength: 4)
+                Button("Rückgängig") { withAnimation(.smooth(duration: 0.3)) { document.undoMerge() } }
+                    .buttonStyle(.borderless)
+                    .font(.inter(12, .semibold))
+                    .foregroundStyle(theme.accentText)
+                Button { withAnimation(.smooth(duration: 0.2)) { document.dismissMergeUndo() } } label: {
+                    Image(systemName: "xmark").font(.system(size: 9, weight: .bold)).frame(width: 18, height: 18)
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(theme.textMuted)
+                .help("Ausblenden")
+            }
+            .padding(.horizontal, 10).padding(.vertical, 7)
+            .background(theme.surfaceAccent.opacity(0.7), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(theme.border))
+            .transition(.opacity.combined(with: .move(edge: .top)))
+        }
     }
 
     /// How much of the meeting a speaker talks, 0…1.
@@ -522,12 +559,15 @@ private struct TranscriptPane: View {
                         let style = speakerStyle(turn.speaker)
                         TurnView(turn: turn, name: document.info.speakerNames[turn.speaker] ?? turn.speaker,
                                  color: style.0, background: style.1, me: isMe(turn.speaker),
-                                 activeSegment: player.activeSegment, playing: player.isPlaying, canPlay: player.hasAudio) { segment in
+                                 activeSegment: player.activeSegment, playing: player.isPlaying, canPlay: player.hasAudio,
+                                 others: others(than: turn.speaker)) { segment in
                             following = true
                             player.play(segment)
                         } rename: {
                             nameInput = document.info.speakerNames[turn.speaker] ?? ""
                             renamingSpeaker = turn.speaker
+                        } merge: { target in
+                            withAnimation(.smooth(duration: 0.3)) { document.mergeSpeaker(turn.speaker, into: target) }
                         }
                         .id(turn.id)
                     }
@@ -647,12 +687,18 @@ private struct SpeakerChip: View {
     let unnamed: Bool
     /// 0…1 of the speaking time.
     let share: Double
+    /// The other speakers this one could be.
+    let others: [SpeakerOption]
     let rename: () -> Void
+    let merge: (String) -> Void
     @Environment(\.theme) private var theme
     @State private var hovering = false
 
     var body: some View {
-        Button(action: rename) {
+        Menu {
+            Button("Benennen …", action: rename)
+            SpeakerMergeMenu(others: others, merge: merge)
+        } label: {
             HStack(spacing: 7) {
                 SpeakerAvatar(name: name, color: color, background: background, me: me, size: 22)
                 Text(name)
@@ -679,10 +725,35 @@ private struct SpeakerChip: View {
             }
             .contentShape(Capsule())
         }
+        .menuStyle(.button)
         .buttonStyle(.plain)
+        .menuIndicator(.hidden)
+        .fixedSize()
         .onHover { hovering = $0 }
         .animation(.smooth(duration: 0.15), value: hovering)
-        .help("Sprecher benennen")
+        .help("Benennen oder mit einem anderen Sprecher zusammenführen")
+    }
+}
+
+/// Another speaker of the meeting, as a choice in "Gleiche Person wie".
+private struct SpeakerOption: Hashable {
+    let label: String
+    let name: String
+}
+
+/// "Gleiche Person wie ▸ Anna / Sprecher C …": the recognition split one person in two.
+private struct SpeakerMergeMenu: View {
+    let others: [SpeakerOption]
+    let merge: (String) -> Void
+
+    var body: some View {
+        if !others.isEmpty {
+            Menu("Gleiche Person wie") {
+                ForEach(others, id: \.self) { other in
+                    Button(other.name) { merge(other.label) }
+                }
+            }
+        }
     }
 }
 
@@ -696,8 +767,10 @@ private struct TurnView: View {
     let activeSegment: UUID?
     let playing: Bool
     let canPlay: Bool
+    let others: [SpeakerOption]
     let play: (TranscriptSegment) -> Void
     let rename: () -> Void
+    let merge: (String) -> Void
     @Environment(\.theme) private var theme
 
     static let gutter: CGFloat = 30
@@ -706,15 +779,24 @@ private struct TurnView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .center, spacing: Self.gap) {
-                Button(action: rename) {
-                    SpeakerAvatar(name: name, color: color, background: background, me: me, size: Self.gutter)
+                Menu {
+                    Button("Benennen …", action: rename)
+                    SpeakerMergeMenu(others: others, merge: merge)
+                } label: {
+                    HStack(spacing: Self.gap) {
+                        SpeakerAvatar(name: name, color: color, background: background, me: me, size: Self.gutter)
+                        Text(name)
+                            .font(.inter(13.5, .semibold))
+                            .foregroundStyle(color)
+                            .lineLimit(1)
+                    }
+                    .contentShape(Rectangle())
                 }
+                .menuStyle(.button)
                 .buttonStyle(.plain)
-                .help("Sprecher benennen")
-                Text(name)
-                    .font(.inter(13.5, .semibold))
-                    .foregroundStyle(color)
-                    .lineLimit(1)
+                .menuIndicator(.hidden)
+                .fixedSize()
+                .help("Benennen oder mit einem anderen Sprecher zusammenführen")
                 Text(turn.segments[0].start.timestamp)
                     .font(.mono(11.5))
                     .foregroundStyle(theme.textMuted)

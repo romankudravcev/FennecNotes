@@ -38,82 +38,24 @@ private struct ClaudeConsentAlert: ViewModifier {
     }
 }
 
-// MARK: The AI's look
+// MARK: The AI's mark
 
-extension Theme {
-    /// The assistant's colors: the accent drifting towards two speaker colors, so it reads as
-    /// "the AI" in every theme without leaving the theme's palette.
-    var aiColors: [Color] {
-        let accent = hex["accent"] ?? "#c6f432"
-        return [Color(hex: accent),
-                Color(hex: mix(accent, hex["speaker-4"] ?? accent, 0.75)),
-                Color(hex: mix(accent, hex["speaker-me"] ?? accent, 0.7)),
-                Color(hex: accent)]
-    }
-
-    /// The same as a gradient along a line, for buttons and borders.
-    var aiGradient: LinearGradient {
-        LinearGradient(colors: Array(aiColors.dropLast()), startPoint: .topLeading, endPoint: .bottomTrailing)
-    }
-}
-
-/// The assistant's mark: a glossy ball in the AI colors with sparkles. While `active` the colors
-/// turn and it breathes, so you see it is working.
-struct AIOrb: View {
+/// The assistant's mark: sparkles on a plain accent circle. While `active` the sparkles pulse.
+struct AIMark: View {
     var size: CGFloat = 28
     var active = false
     var symbol = "sparkles"
     @Environment(\.theme) private var theme
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        TimelineView(.animation(paused: !active || reduceMotion)) { context in
-            let t = context.date.timeIntervalSinceReferenceDate
-            let angle = active && !reduceMotion ? Angle.degrees((t * 120).truncatingRemainder(dividingBy: 360)) : .degrees(-40)
-            let breathe: CGFloat = active && !reduceMotion ? 1 + 0.04 * sin(t * 3) : 1
-            ZStack {
-                Circle().fill(AngularGradient(colors: theme.aiColors, center: .center, angle: angle))
-                // Soft light from the top left and a little shade at the bottom: a ball, not a disc.
-                Circle().fill(RadialGradient(colors: [.white.opacity(0.55), .white.opacity(0)],
-                                             center: UnitPoint(x: 0.3, y: 0.22), startRadius: 0, endRadius: size * 0.55))
-                    .blendMode(.softLight)
-                Circle().fill(LinearGradient(colors: [.clear, .black.opacity(0.18)], startPoint: .center, endPoint: .bottom))
-                Image(systemName: symbol)
-                    .font(.system(size: size * 0.4, weight: .semibold))
-                    .foregroundStyle(theme.onAccent)
-                    .shadow(color: .black.opacity(0.12), radius: 1, y: 0.5)
-            }
-            .overlay(Circle().strokeBorder(.white.opacity(theme.isDark ? 0.18 : 0.35), lineWidth: 0.75))
+        Image(systemName: symbol)
+            .font(.system(size: size * 0.42, weight: .semibold))
+            .foregroundStyle(theme.onAccent)
+            .symbolEffect(.pulse, isActive: active)
+            .contentTransition(.symbolEffect(.replace))
             .frame(width: size, height: size)
-            .scaleEffect(breathe)
-        }
-        .frame(width: size, height: size)
-        .accessibilityHidden(true)
-    }
-}
-
-/// A soft glow in the AI colors behind the top of a chat, fading out downwards.
-struct AIGlow: View {
-    var height: CGFloat = 180
-    @Environment(\.theme) private var theme
-
-    var body: some View {
-        let colors = theme.aiColors
-        let strength = theme.isDark ? 0.22 : 0.3
-        ZStack {
-            Ellipse().fill(colors[0].opacity(strength)).frame(width: height * 1.6, height: height * 0.9)
-                .offset(x: -height * 0.55, y: -height * 0.3)
-            Ellipse().fill(colors[1].opacity(strength)).frame(width: height * 1.5, height: height * 0.85)
-                .offset(x: height * 0.45, y: -height * 0.35)
-            Ellipse().fill(colors[2].opacity(strength * 0.8)).frame(width: height * 1.4, height: height * 0.7)
-                .offset(x: 0, y: -height * 0.05)
-        }
-        .blur(radius: height * 0.28)
-        .frame(maxWidth: .infinity)
-        .frame(height: height)
-        .mask(LinearGradient(colors: [.black, .black.opacity(0.6), .clear], startPoint: .top, endPoint: .bottom))
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
+            .background(theme.accent, in: Circle())
+            .accessibilityHidden(true)
     }
 }
 
@@ -161,7 +103,7 @@ struct ChatComposer<Scope: View>: View {
     @FocusState private var focused: Bool
 
     private var canSend: Bool { !input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-    private var radius: CGFloat { large ? 18 : 16 }
+    private var radius: CGFloat { large ? 14 : 12 }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -179,20 +121,13 @@ struct ChatComposer<Scope: View>: View {
                 Button {
                     if chat.isResponding { chat.stop() } else { submit() }
                 } label: {
-                    ZStack {
-                        if chat.isResponding || canSend {
-                            Circle().fill(theme.aiGradient)
-                        } else {
-                            Circle().fill(theme.bgSubtle)
-                        }
-                        Image(systemName: chat.isResponding ? "stop.fill" : "arrow.up")
-                            .font(.system(size: large ? 13 : 12, weight: .bold))
-                            .foregroundStyle(chat.isResponding || canSend ? theme.onAccent : theme.textMuted)
-                            .contentTransition(.symbolEffect(.replace))
-                    }
-                    .frame(width: large ? 32 : 30, height: large ? 32 : 30)
-                    .shadow(color: theme.aiColors[0].opacity(canSend ? 0.35 : 0), radius: 6, y: 2)
-                    .contentShape(Circle())
+                    Image(systemName: chat.isResponding ? "stop.fill" : "arrow.up")
+                        .font(.system(size: large ? 12.5 : 11.5, weight: .bold))
+                        .foregroundStyle(chat.isResponding || canSend ? theme.onAccent : theme.textMuted)
+                        .contentTransition(.symbolEffect(.replace))
+                        .frame(width: large ? 30 : 28, height: large ? 30 : 28)
+                        .background(chat.isResponding || canSend ? theme.accent : theme.bgSubtle, in: Circle())
+                        .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
                 .disabled(!chat.isResponding && !canSend)
@@ -204,16 +139,8 @@ struct ChatComposer<Scope: View>: View {
         .padding(.leading, 12).padding(.trailing, 8)
         .padding(.top, 12).padding(.bottom, 8)
         .background(theme.surface, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
-        .overlay {
-            // At rest a hairline; while typing a thin border in the AI colors.
-            RoundedRectangle(cornerRadius: radius, style: .continuous)
-                .strokeBorder(theme.border)
-                .opacity(focused ? 0 : 1)
-            RoundedRectangle(cornerRadius: radius, style: .continuous)
-                .strokeBorder(theme.aiGradient, lineWidth: 1.25)
-                .opacity(focused ? 0.9 : 0)
-        }
-        .shadow(color: .black.opacity(theme.isDark ? 0.25 : 0.07), radius: focused ? 14 : 8, y: 4)
+        .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous)
+            .strokeBorder(focused ? theme.accent.opacity(0.55) : theme.border))
         .animation(.smooth(duration: 0.2), value: focused)
         .onChange(of: focusRequests) { _, _ in focused = true }
         .onAppear {
@@ -251,7 +178,7 @@ struct ComposerChip<Content: View>: View {
             }
             .foregroundStyle(hovering ? theme.text : theme.textSecondary)
             .padding(.horizontal, 9).frame(height: 26)
-            .background(hovering ? theme.bgSubtle : theme.bgSubtle.opacity(0.5), in: Capsule())
+            .background(hovering ? theme.bgSubtle : .clear, in: Capsule())
             .contentShape(Capsule())
         }
         .menuStyle(.button)
@@ -455,26 +382,18 @@ struct SuggestionButton: View {
                 if let symbol {
                     Image(systemName: symbol)
                         .font(.system(size: 12, weight: .medium))
-                        .foregroundStyle(theme.accentText)
-                        .frame(width: 26, height: 26)
-                        .background(theme.surfaceAccent, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                        .foregroundStyle(theme.textMuted)
+                        .frame(width: 18)
                 }
                 Text(text)
                     .font(.inter(13))
                     .multilineTextAlignment(.leading)
                     .foregroundStyle(hovering ? theme.text : theme.textSecondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "arrow.up.right")
-                    .font(.system(size: 10, weight: .semibold))
-                    .foregroundStyle(theme.textMuted)
-                    .opacity(hovering ? 1 : 0)
             }
-            .padding(.horizontal, 10).padding(.vertical, 9)
-            .background(theme.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .strokeBorder(hovering ? theme.color("border-accent") : theme.border))
-            .offset(y: hovering ? -1 : 0)
-            .shadow(color: .black.opacity(hovering ? (theme.isDark ? 0.25 : 0.06) : 0), radius: 6, y: 3)
+            .padding(.horizontal, 10).padding(.vertical, 8)
+            .background(hovering ? theme.bgSubtle : .clear, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(theme.border))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -500,7 +419,7 @@ struct ChatMessages: View {
                 LazyVStack(alignment: .leading, spacing: spacing) {
                     ForEach(chat.entries) { entry in
                         ChatEntryView(entry: entry, currentMeetingID: currentMeetingID).id(entry.id)
-                            .transition(.asymmetric(insertion: .opacity.combined(with: .offset(y: 8)), removal: .opacity))
+                            .transition(.opacity)
                     }
                 }
                 .padding(.vertical, 12)
@@ -551,19 +470,10 @@ private struct ChatEntryView: View {
                     .textSelection(.enabled)
                     .foregroundStyle(theme.text)
                     .padding(.horizontal, 14).padding(.vertical, 9)
-                    .background(theme.surfaceAccent,
-                                in: UnevenRoundedRectangle(topLeadingRadius: 16, bottomLeadingRadius: 16,
-                                                           bottomTrailingRadius: 5, topTrailingRadius: 16, style: .continuous))
-                    .overlay(UnevenRoundedRectangle(topLeadingRadius: 16, bottomLeadingRadius: 16,
-                                                    bottomTrailingRadius: 5, topTrailingRadius: 16, style: .continuous)
-                        .strokeBorder(theme.color("border-accent").opacity(0.5)))
+                    .background(theme.surfaceAccent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
         case .answer:
-            HStack(alignment: .top, spacing: 10) {
-                AIOrb(size: 22, active: entry.isPending)
-                    .padding(.top, 1)
-                answer
-            }
+            answer
         }
     }
 
@@ -574,23 +484,22 @@ private struct ChatEntryView: View {
         return VStack(alignment: .leading, spacing: 10) {
             if entry.isPending && visible.isEmpty && entry.error == nil {
                 HStack(spacing: 8) {
+                    ProgressView().controlSize(.small)
                     (entry.text.contains("<think>") ? Text("Denkt nach …")
                         : entry.scope == .meeting ? Text("Liest das Meeting …") : Text("Durchsucht die Meetings …"))
-                        .font(.inter(13))
+                        .font(.inter(12.5))
                         .foregroundStyle(theme.textMuted)
-                        .shimmering()
                 }
                 .frame(minHeight: 22)
             }
             if !visible.isEmpty {
                 Text(Self.render(visible, entry: entry, currentMeetingID: currentMeetingID))
                     .font(.inter(13.5))
-                    .lineSpacing(4)
+                    .lineSpacing(3)
                     .textSelection(.enabled)
                     .foregroundStyle(theme.text)
                     .tint(theme.accentText)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, 2)
             }
             if let error = entry.error {
                 Label(error, systemImage: "exclamationmark.triangle")
@@ -718,10 +627,10 @@ private struct SourceChip: View {
                     .foregroundStyle(theme.textMuted)
                     .opacity(hovering ? 1 : 0.5)
             }
-            .padding(.horizontal, 10).frame(height: 28)
+            .padding(.horizontal, 9).frame(height: 26)
             .frame(maxWidth: 280, alignment: .leading)
-            .background(hovering ? theme.surfaceAccent : theme.surface, in: Capsule())
-            .overlay(Capsule().strokeBorder(hovering ? theme.color("border-accent") : theme.border))
+            .background(hovering ? theme.bgSubtle : theme.surface, in: Capsule())
+            .overlay(Capsule().strokeBorder(theme.border))
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -729,34 +638,6 @@ private struct SourceChip: View {
         .help(Text("„\(ref?.info.title ?? title)“ öffnen"))
         .disabled(ref == nil)
     }
-}
-
-// MARK: Shimmer
-
-private struct Shimmer: ViewModifier {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    @ViewBuilder
-    func body(content: Content) -> some View {
-        if reduceMotion {
-            content
-        } else {
-            TimelineView(.animation) { context in
-                let phase = (context.date.timeIntervalSinceReferenceDate * 0.7).truncatingRemainder(dividingBy: 1)
-                content.mask {
-                    LinearGradient(stops: [.init(color: .black.opacity(0.45), location: phase - 0.25),
-                                           .init(color: .black, location: phase),
-                                           .init(color: .black.opacity(0.45), location: phase + 0.25)],
-                                   startPoint: .leading, endPoint: .trailing)
-                }
-            }
-        }
-    }
-}
-
-extension View {
-    /// A light sweeping over text that stands for "working on it".
-    func shimmering() -> some View { modifier(Shimmer()) }
 }
 
 // MARK: Links

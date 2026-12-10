@@ -11,6 +11,20 @@ final class MeetingDocument: ObservableObject {
     @Published var conflictMessage: String?
     /// Speaker label → voices it might be, for speakers that weren't recognised for sure.
     @Published private(set) var voiceSuggestions: [String: [VoiceSuggestion]] = [:]
+    /// The last two speakers put together, so it can be undone while the meeting is open.
+    @Published private(set) var lastMerge: SpeakerMerge?
+
+    struct SpeakerMerge: Equatable {
+        /// The label that went away and the one it went into.
+        let from: String
+        let into: String
+        /// Names shown for both at the time, for the undo bar.
+        let fromName: String
+        let intoName: String
+        fileprivate let segments: [TranscriptSegment]
+        fileprivate let names: [String: String]
+        fileprivate let dismissed: [String]?
+    }
 
     private let library: LibraryStore
     private var notesOnDisk = ""
@@ -175,6 +189,13 @@ final class MeetingDocument: ObservableObject {
 
     func renameSpeaker(_ label: String, to name: String) {
         let name = name.trimmingCharacters(in: .whitespaces)
+        // The name another speaker of this meeting already has: the recognition split one person
+        // in two, so the two become one.
+        if !name.isEmpty, let other = info.speakerNames.first(where: { $0.key != label && $0.value.caseInsensitiveCompare(name) == .orderedSame })?.key,
+           segments.contains(where: { $0.speaker == other }) {
+            mergeSpeaker(label, into: other)
+            return
+        }
         library.updateInfo(ref) { $0.speakerNames[label] = name.isEmpty ? nil : name }
         if let updated = library.meetings.first(where: { $0.info.id == ref.info.id }) { ref = updated }
         if !name.isEmpty { rememberVoice(of: label, as: name) }
@@ -218,5 +239,52 @@ final class MeetingDocument: ObservableObject {
 
     func displayName(for segment: TranscriptSegment) -> String {
         info.speakerNames[segment.speaker] ?? segment.speaker
+    }
+
+    func displayName(forSpeaker label: String) -> String {
+        info.speakerNames[label] ?? label
+    }
+
+    // MARK: Merging speakers
+
+    /// The speaker recognition sometimes hears one person as two. Gives every part of `label` to
+    /// `target`; `target` keeps its name, or takes `label`'s if it had none. Undo with `undoMerge()`.
+    func mergeSpeaker(_ label: String, into target: String) {
+        guard label != target, segments.contains(where: { $0.speaker == label }) else { return }
+        let undo = SpeakerMerge(from: label, into: target,
+                                fromName: displayName(forSpeaker: label), intoName: displayName(forSpeaker: target),
+                                segments: segments, names: info.speakerNames, dismissed: info.dismissedVoiceSuggestions)
+        setTranscript(segments.map { segment in
+            var segment = segment
+            if segment.speaker == label { segment.speaker = target }
+            return segment
+        })
+        library.updateInfo(ref) { info in
+            if info.speakerNames[target] == nil, let name = info.speakerNames[label] { info.speakerNames[target] = name }
+            info.speakerNames[label] = nil
+            // The label is gone; don't offer names for it any more.
+            var dismissed = info.dismissedVoiceSuggestions ?? []
+            if !dismissed.contains(label) { dismissed.append(label) }
+            info.dismissedVoiceSuggestions = dismissed
+        }
+        if let updated = library.meetings.first(where: { $0.info.id == ref.info.id }) { ref = updated }
+        lastMerge = undo
+        refreshVoiceSuggestions()
+    }
+
+    func undoMerge() {
+        guard let merge = lastMerge else { return }
+        setTranscript(merge.segments)
+        library.updateInfo(ref) { info in
+            info.speakerNames = merge.names
+            info.dismissedVoiceSuggestions = merge.dismissed
+        }
+        if let updated = library.meetings.first(where: { $0.info.id == ref.info.id }) { ref = updated }
+        lastMerge = nil
+        refreshVoiceSuggestions()
+    }
+
+    func dismissMergeUndo() {
+        lastMerge = nil
     }
 }

@@ -18,8 +18,6 @@ struct AskView: View {
         GeometryReader { proxy in
             let side = max(24, (proxy.size.width - Self.column) / 2)
             ZStack(alignment: .top) {
-                AIGlow(height: chat.entries.isEmpty ? 360 : 200)
-                    .frame(maxWidth: 900)
                 VStack(spacing: 0) {
                     topBar
                         .padding(.horizontal, chat.entries.isEmpty ? 16 : side - 8).padding(.top, 10)
@@ -55,7 +53,10 @@ struct AskView: View {
     private var topBar: some View {
         HStack(spacing: 8) {
             if !chat.entries.isEmpty {
-                AIOrb(size: 22, active: chat.isResponding)
+                Image(systemName: "sparkles")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(theme.accentText)
+                    .symbolEffect(.pulse, isActive: chat.isResponding)
                 Text(scopeLabel)
                     .font(.inter(12.5, .medium))
                     .foregroundStyle(theme.textSecondary)
@@ -74,10 +75,11 @@ struct AskView: View {
     private var welcome: some View {
         VStack(alignment: .leading, spacing: 24) {
             VStack(alignment: .leading, spacing: 10) {
-                AIOrb(size: 60)
-                    .shadow(color: theme.aiColors[0].opacity(0.4), radius: 20, y: 6)
-                    .padding(.bottom, 8)
-                Text("Frag deine Meetings").font(.display(30)).foregroundStyle(theme.text)
+                Image(systemName: "sparkles")
+                    .font(.system(size: 24, weight: .medium))
+                    .foregroundStyle(theme.accentText)
+                    .padding(.bottom, 4)
+                Text("Frag deine Meetings").font(.display(26)).foregroundStyle(theme.text)
                 Text(intro)
                     .font(.inter(14))
                     .foregroundStyle(theme.textSecondary)

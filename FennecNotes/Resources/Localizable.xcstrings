@@ -1162,6 +1162,16 @@
         }
       }
     },
+    "Ausblenden" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide"
+          }
+        }
+      }
+    },
     "Ausprobieren" : {
       "localizations" : {
         "en" : {
@@ -1418,6 +1428,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Name"
+          }
+        }
+      }
+    },
+    "Benennen oder mit einem anderen Sprecher zusammenführen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name, or merge with another speaker"
+          }
+        }
+      }
+    },
+    "Benennen …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name…"
           }
         }
       }
@@ -1759,6 +1789,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ask about this meeting (⌘J)"
+          }
+        }
+      }
+    },
+    "Gilt für alle Abschnitte von „%@“ in diesem Meeting. Die Stimme wird gemerkt und in späteren Meetings automatisch erkannt. Hat ein anderer Sprecher schon diesen Namen, werden beide zu einer Person zusammengeführt." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Applies to every section by “%@” in this meeting. The voice is remembered and recognized automatically in later meetings. If another speaker already has this name, the two become one person."
+          }
+        }
+      }
+    },
+    "Gleiche Person wie" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same person as"
           }
         }
       }
@@ -3251,16 +3301,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yesterday"
-          }
-        }
-      }
-    },
-    "Gilt für alle Abschnitte von „%@“ in diesem Meeting. Die Stimme wird gemerkt und in späteren Meetings automatisch erkannt." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Applies to every section by “%@” in this meeting. The voice is remembered and recognized automatically in later meetings."
           }
         }
       }
@@ -5413,6 +5453,16 @@
         }
       }
     },
+    "Rückgängig" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo"
+          }
+        }
+      }
+    },
     "Rückgängig (⌘Z)" : {
       "localizations" : {
         "en" : {
@@ -7504,6 +7554,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Transcription isn't possible without the speech models. You can allow the download at your next recording or under Settings › Transcription."
+          }
+        }
+      }
+    },
+    "„%@“ gehört jetzt zu „%@“." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” now belongs to “%2$@”."
           }
         }
       }

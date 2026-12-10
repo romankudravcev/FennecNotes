@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// The AI in a note: a glowing orb in the notes' bottom right corner. A click (or ⌘J) opens a
+/// The AI in a note: a round button in the notes' bottom right corner. A click (or ⌘J) opens a
 /// window above it with the questions about this meeting; the notes stay visible and editable
-/// next to it. Closes with the orb, the × or esc. Conversations are kept, earlier ones are in the
+/// next to it. Closes with the button, the × or esc. Conversations are kept, earlier ones are in the
 /// history (clock button).
 struct MeetingAskOverlay: View {
     @ObservedObject var document: MeetingDocument
@@ -15,17 +15,17 @@ struct MeetingAskOverlay: View {
     /// The bigger window: wider and as tall as the notes allow.
     @AppStorage("askWindowLarge") private var large = false
 
-    static let spring = Animation.spring(response: 0.38, dampingFraction: 0.8)
+    static let spring = Animation.spring(response: 0.32, dampingFraction: 0.86)
     private static let inset: CGFloat = 20
     private static let gap: CGFloat = 14
 
     private var cardWidth: CGFloat {
-        min(large ? 620 : 460, available.width - 2 * Self.inset)
+        min(large ? 620 : 420, available.width - 2 * Self.inset)
     }
 
     private var cardHeight: CGFloat {
         let room = available.height - AskOrbButton.size - Self.gap - 2 * Self.inset
-        let wanted: CGFloat = large ? .infinity : (chat.entries.isEmpty ? 520 : 660)
+        let wanted: CGFloat = large ? .infinity : (chat.entries.isEmpty ? 460 : 600)
         return max(260, min(wanted, room))
     }
 
@@ -36,9 +36,7 @@ struct MeetingAskOverlay: View {
                 card
                     .frame(width: max(280, cardWidth), height: cardHeight)
                     .transition(reduceMotion ? .opacity
-                                : .scale(scale: 0.6, anchor: .bottomTrailing)
-                                    .combined(with: .opacity)
-                                    .combined(with: .offset(y: 12)))
+                                : .scale(scale: 0.92, anchor: .bottomTrailing).combined(with: .opacity))
             }
             AskOrbButton(chat: chat, open: open) { toggle() }
         }
@@ -52,39 +50,30 @@ struct MeetingAskOverlay: View {
     }
 
     private var card: some View {
-        let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
         return VStack(spacing: 0) {
             header
+            Rectangle().fill(theme.border).frame(height: 1)
             AssistantPane(document: document, chat: chat, autofocus: true)
-                .padding(.horizontal, 16).padding(.bottom, 16)
+                .padding(.horizontal, 14).padding(.top, 4).padding(.bottom, 14)
         }
-        .background {
-            ZStack(alignment: .top) {
-                theme.bgApp
-                AIGlow(height: 220)
-            }
-        }
+        .background(theme.bgApp)
         .clipShape(shape)
-        .overlay(shape.strokeBorder(theme.isDark ? Color.white.opacity(0.09) : Color.black.opacity(0.07)))
+        .overlay(shape.strokeBorder(theme.borderStrong))
         .background {
-            // Shadow and a faint colored halo from a shape behind the card, not from its text.
+            // The shadow comes from a shape behind the card, not from its text.
             shape.fill(theme.bgApp)
-                .shadow(color: theme.aiColors[1].opacity(theme.isDark ? 0.18 : 0.22), radius: 40, y: 6)
-                .shadow(color: .black.opacity(theme.isDark ? 0.45 : 0.16), radius: 30, y: 16)
+                .shadow(color: .black.opacity(theme.isDark ? 0.4 : 0.14), radius: 20, y: 8)
         }
     }
 
     private var header: some View {
-        HStack(spacing: 10) {
-            AIOrb(size: 30, active: chat.isResponding)
-            VStack(alignment: .leading, spacing: 1) {
-                Text("Fragen").font(.display(16)).foregroundStyle(theme.text)
-                Text(document.info.title)
-                    .font(.inter(11.5))
-                    .foregroundStyle(theme.textMuted)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-            }
+        HStack(spacing: 8) {
+            Image(systemName: "sparkles")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(theme.accentText)
+                .symbolEffect(.pulse, isActive: chat.isResponding)
+            Text("Fragen").font(.display(15)).foregroundStyle(theme.text)
             Spacer(minLength: 6)
             HStack(spacing: 0) {
                 ChatHistoryButton(chat: chat)
@@ -99,12 +88,12 @@ struct MeetingAskOverlay: View {
             .animation(.smooth(duration: 0.2), value: chat.entries.isEmpty)
             .animation(.smooth(duration: 0.2), value: chat.history.isEmpty)
         }
-        .padding(.leading, 16).padding(.trailing, 10).padding(.top, 14).padding(.bottom, 6)
+        .padding(.leading, 14).padding(.trailing, 8).padding(.vertical, 8)
     }
 }
 
-/// The orb in the corner. On hover a label slides out next to it; while an answer comes in its
-/// colors turn; a small dot says there is a conversation behind it.
+/// The button in the corner. On hover a small label appears next to it; while an answer comes in
+/// the sparkles pulse; a small dot says there is a conversation behind it.
 private struct AskOrbButton: View {
     @ObservedObject var chat: AssistantChat
     let open: Bool
@@ -112,26 +101,24 @@ private struct AskOrbButton: View {
     @Environment(\.theme) private var theme
     @State private var hovering = false
 
-    static let size: CGFloat = 52
+    static let size: CGFloat = 44
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 10) {
                 if hovering && !open {
                     HStack(spacing: 6) {
-                        Text("Frag dieses Meeting").font(.inter(13, .semibold))
+                        Text("Frag dieses Meeting").font(.inter(12.5, .medium))
                         Text(verbatim: "⌘J").font(.inter(11.5)).foregroundStyle(theme.textMuted)
                     }
                     .foregroundStyle(theme.text)
-                    .padding(.horizontal, 14).frame(height: 36)
-                    .background(.regularMaterial, in: Capsule())
+                    .padding(.horizontal, 10).frame(height: 28)
+                    .background(theme.bgApp, in: Capsule())
                     .overlay(Capsule().strokeBorder(theme.border))
-                    .shadow(color: .black.opacity(theme.isDark ? 0.3 : 0.1), radius: 10, y: 4)
-                    .transition(.move(edge: .trailing).combined(with: .opacity))
+                    .transition(.opacity)
                 }
-                AIOrb(size: Self.size, active: chat.isResponding && !open, symbol: open ? "xmark" : "sparkles")
-                    .shadow(color: theme.aiColors[0].opacity(hovering ? 0.55 : 0.35), radius: hovering ? 18 : 12, y: 4)
-                    .shadow(color: .black.opacity(theme.isDark ? 0.4 : 0.15), radius: 6, y: 3)
+                AIMark(size: Self.size, active: chat.isResponding && !open, symbol: open ? "xmark" : "sparkles")
+                    .shadow(color: .black.opacity(theme.isDark ? 0.35 : 0.15), radius: 6, y: 2)
                     .overlay(alignment: .topTrailing) {
                         if !open && !chat.entries.isEmpty && !chat.isResponding {
                             Circle()
@@ -142,7 +129,7 @@ private struct AskOrbButton: View {
                                 .transition(.scale.combined(with: .opacity))
                         }
                     }
-                    .scaleEffect(hovering ? 1.06 : 1)
+                    .scaleEffect(hovering ? 1.04 : 1)
             }
             .contentShape(Rectangle())
         }
