@@ -47,10 +47,16 @@ final class AppState: ObservableObject {
     @Published var settingsPage: SettingsPage = SettingsPage(rawValue: UserDefaults.standard.string(forKey: "settingsPage") ?? "") ?? .recording {
         didSet { UserDefaults.standard.set(settingsPage.rawValue, forKey: "settingsPage") }
     }
-    /// The settings tab is in the tab bar.
-    @Published private(set) var settingsTabOpen = false
-    /// The settings tab is the one in front (the open note stays loaded behind it).
-    @Published private(set) var showsSettings = false
+    /// Tabs that aren't notes, at most one of each: "Fragen" (questions about all meetings) and the settings.
+    enum ToolTab: Hashable { case ask, settings }
+    /// The tool tabs in the tab bar.
+    @Published private(set) var toolTabs: Set<ToolTab> = []
+    /// The tool tab in front, if any (the open note stays loaded behind it).
+    @Published private(set) var frontTool: ToolTab?
+    var settingsTabOpen: Bool { toolTabs.contains(.settings) }
+    var showsSettings: Bool { frontTool == .settings }
+    var askTabOpen: Bool { toolTabs.contains(.ask) }
+    var showsAsk: Bool { frontTool == .ask }
     /// A setting picked in the settings search: its page scrolls to it and marks it briefly.
     @Published var settingsHighlight: String?
     /// The welcome tour is open (shown once on first launch, again from Hilfe › Einführung).
@@ -115,9 +121,9 @@ final class AppState: ObservableObject {
             return
         }
         // Shown in the current tab, unless it already has a tab or a new one was asked for.
-        // With the settings in front, a note that isn't open yet gets a tab of its own, so the
-        // note that was open behind the settings keeps its tab.
-        if showsSettings && !keepSettingsInFront { openInNewTab = true }
+        // With a tool tab (settings, questions) in front, a note that isn't open yet gets a tab
+        // of its own, so the note that was open behind it keeps its tab.
+        if frontTool != nil && !keepToolInFront { openInNewTab = true }
         let id = ref.info.id
         if !tabs.contains(id) {
             if let previous = document?.info.id, let index = tabs.firstIndex(of: previous) {
@@ -127,7 +133,7 @@ final class AppState: ObservableObject {
             }
         }
         openInNewTab = false
-        if !keepSettingsInFront { showsSettings = false }
+        if !keepToolInFront { frontTool = nil }
         UserDefaults.standard.set(id.uuidString, forKey: "activeTab")
         if document?.info.id == ref.info.id { return }
         document?.saveNotes()
@@ -171,39 +177,66 @@ final class AppState: ObservableObject {
         showsOnboarding = false
     }
 
-    // MARK: Settings
+    // MARK: Settings and questions
 
-    /// Set while a note is switched behind the settings (its tab closed, a sync change):
-    /// the settings stay in front.
-    private var keepSettingsInFront = false
+    /// Set while a note is switched behind a tool tab (its tab closed, a sync change):
+    /// the tool tab stays in front.
+    private var keepToolInFront = false
 
     private func keepingSettings(_ change: () -> Void) {
-        keepSettingsInFront = showsSettings
+        keepToolInFront = frontTool != nil
         change()
-        keepSettingsInFront = false
+        keepToolInFront = false
     }
 
     /// ⌘, and the gear: opens the settings tab (or brings it to the front), on the given page
     /// or the one used last.
     func openSettings(_ page: SettingsPage? = nil) {
-        document?.saveNotes()
         if let page { settingsPage = page }
-        settingsTabOpen = true
-        showsSettings = true
+        openTool(.settings)
     }
 
     /// Clicking the settings tab.
     func selectSettingsTab() {
-        guard settingsTabOpen else { return }
-        document?.saveNotes()
-        showsSettings = true
+        selectTool(.settings)
     }
 
     /// × on the settings tab or ⌘W while it is in front. The note behind it comes back.
     func closeSettings() {
-        settingsTabOpen = false
-        showsSettings = false
+        closeTool(.settings)
         settingsHighlight = nil
+    }
+
+    /// ⌘K and "Fragen" in the sidebar: the questions about all meetings, as a tab of its own.
+    /// Bumped each time, so the tab can put the cursor into its input field.
+    @Published private(set) var askFocusRequests = 0
+
+    func openAsk() {
+        openTool(.ask)
+        askFocusRequests += 1
+    }
+
+    func selectAskTab() { selectTool(.ask) }
+
+    func closeAsk() { closeTool(.ask) }
+
+    private func openTool(_ tool: ToolTab) {
+        document?.saveNotes()
+        toolTabs.insert(tool)
+        frontTool = tool
+    }
+
+    private func selectTool(_ tool: ToolTab) {
+        guard toolTabs.contains(tool) else { return }
+        document?.saveNotes()
+        frontTool = tool
+    }
+
+    /// Closing the tool in front brings back the other tool tab, else the note behind it.
+    private func closeTool(_ tool: ToolTab) {
+        toolTabs.remove(tool)
+        guard frontTool == tool else { return }
+        frontTool = document == nil ? toolTabs.first : nil
     }
 
     // MARK: Tabs
@@ -212,23 +245,23 @@ final class AppState: ObservableObject {
         library.meetings.first { $0.info.id == id }
     }
 
-    /// The note tab in front; nil while the settings tab is in front.
-    var activeTab: UUID? { showsSettings ? nil : document?.info.id }
+    /// The note tab in front; nil while a tool tab (settings, questions) is in front.
+    var activeTab: UUID? { frontTool != nil ? nil : document?.info.id }
 
     /// Opens a note: switches to its tab if it has one, else shows it in the current tab
     /// (or a new tab, e.g. for ⌘-click, new notes and recordings).
     func open(_ ref: MeetingRef, newTab: Bool = false) {
         // A note that opens (a new recording, a link from the questions) comes to the front;
-        // the settings tab stays open behind it.
+        // the settings and questions tabs stay open behind it.
         openInNewTab = newTab
         selectedMeetingID = ref.url
-        showsSettings = false
+        frontTool = nil
     }
 
     func selectTab(_ id: UUID) {
         guard let ref = ref(for: id) else { closeTab(id); return }
         selectedMeetingID = ref.url
-        showsSettings = false
+        frontTool = nil
     }
 
     func selectTab(at index: Int) {
@@ -245,7 +278,7 @@ final class AppState: ObservableObject {
 
     func closeTab(_ id: UUID) {
         guard let index = tabs.firstIndex(of: id) else { return }
-        // The note shown (or loaded behind the settings) is replaced; the settings stay in front.
+        // The note shown (or loaded behind a tool tab) is replaced; the tool tab stays in front.
         let wasCurrent = document?.info.id == id
         tabs.remove(at: index)
         guard wasCurrent else { return }
@@ -259,14 +292,19 @@ final class AppState: ObservableObject {
         }
     }
 
-    /// ⌘W: the tab in front, settings included.
+    /// ⌘W: the tab in front, settings and questions included.
     func closeActiveTab() {
-        if showsSettings { closeSettings() } else if let id = activeTab { closeTab(id) }
+        switch frontTool {
+        case .settings: closeSettings()
+        case .ask: closeAsk()
+        case nil: if let id = activeTab { closeTab(id) }
+        }
     }
 
     func closeOtherTabs(than id: UUID) {
         tabs = tabs.filter { $0 == id }
         closeSettings()
+        closeAsk()
         selectTab(id)
     }
 
@@ -295,7 +333,7 @@ final class AppState: ObservableObject {
             let flags = event.modifierFlags.intersection([.command, .shift, .control, .option])
             let key = event.charactersIgnoringModifiers?.lowercased() ?? ""
             switch (flags, key) {
-            case ([.command], "w") where self.showsSettings || !self.tabs.isEmpty:
+            case ([.command], "w") where self.frontTool != nil || !self.tabs.isEmpty:
                 self.closeActiveTab()
             case ([.command], "t"):
                 self.newNote()

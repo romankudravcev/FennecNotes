@@ -30,6 +30,9 @@ struct FennecNotesApp: App {
                     .keyboardShortcut("r", modifiers: [.command, .shift])
                 Button("Aufnahme stoppen") { app.recording.stop() }
                     .keyboardShortcut(".", modifiers: [.command])
+                Divider()
+                Button("Meetings fragen …") { app.openAsk() }
+                    .keyboardShortcut("k", modifiers: [.command])
             }
             CommandGroup(after: .sidebar) {
                 Button("Seitenleiste ein-/ausblenden") {

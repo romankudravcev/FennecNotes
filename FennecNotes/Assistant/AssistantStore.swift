@@ -88,7 +88,7 @@ struct ClaudeModel: Identifiable, Hashable {
     static func named(_ id: String) -> ClaudeModel { all.first { $0.id == id } ?? fallback }
 }
 
-/// Settings for the question chat and one chat per open meeting (kept while the app runs).
+/// Settings for the question chat, one chat per open meeting and the library-wide chat (kept while the app runs).
 @MainActor
 final class AssistantStore: ObservableObject {
     private let defaults = UserDefaults.standard
@@ -206,6 +206,8 @@ final class AssistantStore: ObservableObject {
     private static let claudeKeyAccount = "anthropic-api-key"
 
     private var chats: [UUID: AssistantChat] = [:]
+    /// The "Fragen" tab: questions about a folder or all meetings, without one meeting open.
+    let libraryChat: AssistantChat
 
     init() {
         provider = AssistantProvider(rawValue: defaults.string(forKey: "assistantProvider") ?? "") ?? .apple
@@ -218,6 +220,7 @@ final class AssistantStore: ObservableObject {
         claudeModel = defaults.string(forKey: "assistantClaudeModel") ?? ClaudeModel.fallback.id
         claudeConsent = defaults.bool(forKey: "assistantClaudeConsent")
         hasClaudeKey = Keychain.read(account: Self.claudeKeyAccount) != nil
+        libraryChat = AssistantChat(meetingID: nil)
     }
 
     /// Characters of meetings the chosen model reads per question.

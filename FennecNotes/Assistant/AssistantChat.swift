@@ -6,7 +6,8 @@ enum AssistantScope: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 }
 
-/// The questions and answers about one meeting (kept while the app runs, not saved).
+/// The questions and answers about one meeting, or (without a meeting) about a folder or the
+/// whole library in the "Fragen" tab. Kept while the app runs, not saved.
 @MainActor
 final class AssistantChat: ObservableObject {
     struct Entry: Identifiable {
@@ -23,14 +24,18 @@ final class AssistantChat: ObservableObject {
         var scope: AssistantScope = .meeting
     }
 
-    let meetingID: UUID
+    /// The meeting the chat belongs to (the drawer); nil for the library-wide chat.
+    let meetingID: UUID?
     @Published private(set) var entries: [Entry] = []
     @Published private(set) var isResponding = false
-    @Published var scope: AssistantScope = .meeting
+    @Published var scope: AssistantScope
+    /// The folder searched with `.folder`. Nil: the meeting's own folder.
+    @Published var folder: URL?
     private var task: Task<Void, Never>?
 
-    init(meetingID: UUID) {
+    init(meetingID: UUID?) {
         self.meetingID = meetingID
+        scope = meetingID == nil ? .library : .meeting
     }
 
     func clear() {
@@ -70,10 +75,9 @@ final class AssistantChat: ObservableObject {
                 let backend = try assistant.makeBackend()
                 // Disk reads and the search run off the main thread; the open meeting is taken from
                 // memory, so notes typed a moment ago are included.
-                let meetingID = self?.meetingID
                 let materials = await Task.detached(priority: .userInitiated) {
                     refs.map { ref in
-                        if ref.info.id == meetingID, let current { return current }
+                        if let current, ref.info.id == current.id { return current }
                         return MeetingMaterial.load(ref)
                     }
                 }.value
@@ -150,16 +154,20 @@ final class AssistantChat: ObservableObject {
 
     private func meetings(for scope: AssistantScope, app: AppState) -> [MeetingRef] {
         let library = app.library
-        guard let this = library.meetings.first(where: { $0.info.id == meetingID }) else { return [] }
+        let this = meetingID.flatMap { id in library.meetings.first { $0.info.id == id } }
         switch scope {
-        case .meeting: return [this]
-        case .folder: return library.meetings(in: this.folderURL, recursive: true)
-        case .library: return library.meetings
+        case .meeting:
+            return this.map { [$0] } ?? []
+        case .folder:
+            guard let url = folder ?? this?.folderURL else { return library.meetings }
+            return library.meetings(in: url, recursive: true)
+        case .library:
+            return library.meetings
         }
     }
 
     private func currentMaterial(app: AppState) -> MeetingMaterial? {
-        guard let document = app.document, document.info.id == meetingID else { return nil }
+        guard let document = app.document else { return nil }
         return MeetingMaterial(info: document.info, notes: document.notes, segments: document.segments, summary: document.summary)
     }
 
@@ -170,7 +178,7 @@ final class AssistantChat: ObservableObject {
         let today = Date().formatted(.dateTime.weekday(.wide).day().month(.wide).year())
         let citation = scope == .meeting
             ? "Cite the moments you rely on with their timestamp in square brackets, exactly as in the transcript, e.g. [12:34]."
-            : "Cite the moments you rely on with meeting number and timestamp in square brackets, exactly as in the transcript, e.g. [M2 12:34]. Say which meeting you mean by its title."
+            : "Cite the moments you rely on with meeting number and timestamp in square brackets, exactly as in the transcript, e.g. [M2 12:34]. Say which meeting you mean by its title and date, so the user knows where it was said."
         return """
         You answer the user's questions about their meetings. The meeting material (transcripts, the user's own \
         notes and generated summaries) is provided separately. Today is \(today).

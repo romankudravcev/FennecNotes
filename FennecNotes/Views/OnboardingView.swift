@@ -398,6 +398,7 @@ private struct StartPage: View {
                 KeyHint(keys: "⇧⌘R", label: "Aufnahme starten")
                 KeyHint(keys: "⌘.", label: "Aufnahme stoppen")
                 KeyHint(keys: "⌘N", label: "Neue Notiz")
+                KeyHint(keys: "⌘K", label: "Meetings fragen")
                 KeyHint(keys: "⌘,", label: "Einstellungen")
             }
 

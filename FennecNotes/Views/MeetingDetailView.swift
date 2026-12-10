@@ -408,12 +408,14 @@ private struct TranscriptPane: View {
                     }
                 }
                 .buttonStyle(DrawerTabStyle(selected: asking))
-                .help("Fragen zu diesem Meeting oder allen Meetings stellen")
+                .help("Fragen zu diesem Meeting stellen")
                 Spacer()
+                if asking { ChatResetButton(chat: assistant.chat(for: document.info.id)) }
             }
+            .frame(minHeight: 26)
 
             if asking {
-                AssistantPane(document: document, chat: assistant.chat(for: document.info.id), compact: compact)
+                AssistantPane(document: document, chat: assistant.chat(for: document.info.id))
             } else if isLive {
                 LiveTextBox(title: LanguageRegistry.fallback.meLabel, color: theme.color("speaker-me"), feed: recording.feed, mic: true)
                 if case .recording(.app, _) = recording.phase {
