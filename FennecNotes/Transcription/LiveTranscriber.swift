@@ -96,10 +96,10 @@ final class LiveTrack {
     func finish() async -> String {
         // Wait for a step that's still transcribing: otherwise it commits its phrase while this
         // takes the same audio as the rest, and the last line shows up twice.
-        let running = loop
+        let pending = loop
         loop = nil
-        running?.cancel()
-        await running?.value
+        pending?.cancel()
+        await pending?.value
         let (rest, restStart): ([Float], Date) = queue.sync {
             running = false
             defer { phrase.removeAll() }
