@@ -102,11 +102,8 @@ actor LiveSpeakerID {
 
     func prepare() async {
         guard !profiles.isEmpty, diarizer == nil else { return }
-        let manager = OfflineDiarizerManager(config: .default)
         do {
-            try await ModelDownloadConsent.shared.require()
-            try await manager.prepareModels()
-            diarizer = manager
+            diarizer = try await DiarizerStore.makeManager()
         } catch {
             diarizer = nil   // live names are a nicety; the final transcript still recognises voices
         }
@@ -136,10 +133,7 @@ final class SpeakerEmbedder: @unchecked Sendable {
     func embedding(audio url: URL, spans: [Range<Double>]) async throws -> [Float]? {
         guard !spans.isEmpty else { return nil }
         if diarizer == nil {
-            try await ModelDownloadConsent.shared.require()
-            let manager = OfflineDiarizerManager(config: .default)
-            try await manager.prepareModels()
-            diarizer = manager
+            diarizer = try await DiarizerStore.makeManager()
         }
         guard let diarizer else { return nil }
         let samples = try await AudioConverter().resampleAudioFile(url)

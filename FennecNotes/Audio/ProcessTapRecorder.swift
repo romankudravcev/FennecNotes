@@ -4,30 +4,50 @@ import Foundation
 
 /// Nimmt nur den Ton bestimmter Prozesse (Teams/Slack) über einen Core Audio Process Tap auf.
 /// Ablauf: Tap erstellen → privates Aggregate-Device mit dem Tap → IOProc schreibt in eine Datei.
+///
+/// The aggregate device runs on the clock of the output device, and that can change during a call:
+/// its sample rate drops when a Bluetooth headset switches to call mode, and the device itself goes
+/// away when headphones are unplugged or the user picks another output. So:
+/// - buffers are labelled with the aggregate's *current* rate and resampled to the file's rate,
+/// - the aggregate is rebuilt on the new output device when the default output changes,
+/// - a pause while that happens is filled with silence, so the track stays in step with the mic.
 final class ProcessTapRecorder {
     var onLevel: ((Float) -> Void)?
     var onBuffer: ((AVAudioPCMBuffer) -> Void)?
 
     private var tapID = AudioObjectID.unknown
+    private var tapUUID = UUID()
     private var aggregateID = AudioObjectID.unknown
+    private var aggregateOutputUID: String?
     private var ioProcID: AudioDeviceIOProcID?
-    private var file: AVAudioFile?
-    /// Format the file is written in. Fixed for the whole recording.
-    private var fileFormat: AVAudioFormat?
-    /// Channel layout of the tap (rate comes from the aggregate device, see `deviceRate`).
+    /// Channel layout of the tap (the rate comes from the aggregate device, see `deviceRate`).
     private var tapASBD = AudioStreamBasicDescription()
-    /// The rate the aggregate device actually delivers samples at. It follows the output device and can
-    /// change mid-recording (Bluetooth headset switching to call mode, voice processing on the mic, …).
-    private var deviceRate: Double = 0
-    private let rateLock = NSLock()
+
+    // Used on `ioQueue` only (the IOProc runs there).
+    private var file: AVAudioFile?
+    private var fileFormat: AVAudioFormat?
     private var inputFormat: AVAudioFormat?
     private var converter: AVAudioConverter?
-    private var rateListener: AudioObjectPropertyListenerBlock?
-    private let queue = DispatchQueue(label: "fennec.processtap", qos: .userInitiated)
+    private var framesWritten: Int64 = 0
 
-    var isRunning: Bool { aggregateID.isValid }
+    /// The rate the aggregate device delivers samples at right now.
+    private var deviceRate: Double = 0
+    private let rateLock = NSLock()
+
+    private var rateListener: AudioObjectPropertyListenerBlock?
+    private var outputListener: AudioObjectPropertyListenerBlock?
+    /// IOProc callbacks.
+    private let ioQueue = DispatchQueue(label: "fennec.processtap", qos: .userInitiated)
+    /// Building and tearing down the aggregate device. Kept off `ioQueue`: stopping a device
+    /// waits for its IOProc, which would deadlock if both ran on the same serial queue.
+    private let controlQueue = DispatchQueue(label: "fennec.processtap.control")
+
+    private(set) var isRunning = false
     /// Host time of the first recorded sample, to line the meeting audio up with the mic.
     private(set) var firstHostTime: UInt64?
+
+    /// Gaps shorter than this are clock jitter, not a device switch.
+    private static let minGap = 0.25
 
     func start(processObjectIDs: [AudioObjectID], fileURL: URL) throws {
         guard !isRunning else { return }
@@ -37,68 +57,37 @@ final class ProcessTapRecorder {
         description.name = "FennecNotes Tap"
         description.isPrivate = true
         description.muteBehavior = .unmuted
+        tapUUID = description.uuid
 
         var newTap = AudioObjectID.unknown
         try check(AudioHardwareCreateProcessTap(description, &newTap), "Process-Tap erstellen")
         tapID = newTap
 
         do {
-            let outputID = try AudioObjectID.defaultOutputDevice()
-            guard let outputUID = outputID.readString(kAudioDevicePropertyDeviceUID) else {
-                throw CoreAudioError.message("UID des Ausgabegeräts nicht lesbar")
-            }
-
-            let aggregate: [String: Any] = [
-                kAudioAggregateDeviceNameKey: "FennecNotes Aggregate",
-                kAudioAggregateDeviceUIDKey: UUID().uuidString,
-                kAudioAggregateDeviceMainSubDeviceKey: outputUID,
-                kAudioAggregateDeviceIsPrivateKey: true,
-                kAudioAggregateDeviceIsStackedKey: false,
-                kAudioAggregateDeviceTapAutoStartKey: true,
-                kAudioAggregateDeviceSubDeviceListKey: [[kAudioSubDeviceUIDKey: outputUID]],
-                kAudioAggregateDeviceTapListKey: [[
-                    kAudioSubTapDriftCompensationKey: true,
-                    kAudioSubTapUIDKey: description.uuid.uuidString,
-                ]],
-            ]
-
-            var newAggregate = AudioObjectID.unknown
-            try check(AudioHardwareCreateAggregateDevice(aggregate as CFDictionary, &newAggregate),
-                      "Aggregate-Device erstellen")
-            aggregateID = newAggregate
-
             tapASBD = try tapID.read(kAudioTapPropertyFormat, default: AudioStreamBasicDescription())
-            // The tap's own format can claim 48 kHz while the aggregate runs at the output device's rate
-            // (e.g. 24 kHz on AirPods during a call). Label the file with the rate samples really arrive at,
-            // otherwise the others sound fast and high-pitched.
-            let rate = currentDeviceRate() ?? tapASBD.mSampleRate
-            setDeviceRate(rate)
-            guard let format = makeInputFormat(rate: rate) else {
+            try controlQueue.sync { try buildAggregate() }
+
+            // Label the file with the rate samples really arrive at. The tap's own format can say
+            // 48 kHz while the aggregate runs at 24 kHz (AirPods in a call): the others would sound
+            // fast and high-pitched.
+            guard let format = makeInputFormat(rate: currentRate()) else {
                 throw CoreAudioError.message("Tap-Format nicht unterstützt")
             }
-            fileFormat = format
-            file = try AVAudioFile(forWriting: fileURL,
-                                   settings: format.settings,
-                                   commonFormat: .pcmFormatFloat32,
-                                   interleaved: format.isInterleaved)
-            listenForRateChanges()
-
-            firstHostTime = nil
-            try check(AudioDeviceCreateIOProcIDWithBlock(&ioProcID, aggregateID, queue) { [weak self] _, inputData, inputTime, _, _ in
-                guard let self, let file = self.file, let fileFormat = self.fileFormat,
-                      let inFormat = self.formatForCurrentRate(),
-                      let raw = AVAudioPCMBuffer(pcmFormat: inFormat, bufferListNoCopy: inputData, deallocator: nil),
-                      let buffer = self.toFileFormat(raw, fileFormat: fileFormat)
-                else { return }
-                if self.firstHostTime == nil, inputTime.pointee.mFlags.contains(.hostTimeValid) {
-                    self.firstHostTime = inputTime.pointee.mHostTime
-                }
-                try? file.write(from: buffer)
-                self.onLevel?(buffer.rmsLevel)
-                self.onBuffer?(buffer)
-            }, "IOProc erstellen")
-
-            try check(AudioDeviceStart(aggregateID, ioProcID), "Tap-Aufnahme starten")
+            let file = try AVAudioFile(forWriting: fileURL,
+                                       settings: format.settings,
+                                       commonFormat: .pcmFormatFloat32,
+                                       interleaved: format.isInterleaved)
+            ioQueue.sync {
+                self.file = file
+                fileFormat = format
+                inputFormat = nil
+                converter = nil
+                framesWritten = 0
+                firstHostTime = nil
+            }
+            isRunning = true
+            try controlQueue.sync { try startIO() }
+            listenForOutputChanges()
         } catch {
             stop()
             throw error
@@ -106,42 +95,140 @@ final class ProcessTapRecorder {
     }
 
     func stop() {
-        if aggregateID.isValid {
-            if let rateListener {
-                var addr = Self.rateAddress
-                AudioObjectRemovePropertyListenerBlock(aggregateID, &addr, queue, rateListener)
-            }
-            AudioDeviceStop(aggregateID, ioProcID)
-            if let ioProcID { AudioDeviceDestroyIOProcID(aggregateID, ioProcID) }
-            AudioHardwareDestroyAggregateDevice(aggregateID)
+        removeOutputListener()
+        controlQueue.sync {
+            teardownAggregate()
+            if tapID.isValid { AudioHardwareDestroyProcessTap(tapID) }
+            tapID = .unknown
         }
-        if tapID.isValid {
-            AudioHardwareDestroyProcessTap(tapID)
-        }
-        ioProcID = nil
-        aggregateID = .unknown
-        tapID = .unknown
-        rateListener = nil
-        queue.sync {
+        ioQueue.sync {
             file = nil
             fileFormat = nil
             inputFormat = nil
             converter = nil
         }
+        isRunning = false
+    }
+
+    // MARK: - Aggregate device (on `controlQueue`)
+
+    private func buildAggregate() throws {
+        let outputID = try AudioObjectID.defaultOutputDevice()
+        guard let outputUID = outputID.readString(kAudioDevicePropertyDeviceUID) else {
+            throw CoreAudioError.message("UID des Ausgabegeräts nicht lesbar")
+        }
+        let aggregate: [String: Any] = [
+            kAudioAggregateDeviceNameKey: "FennecNotes Aggregate",
+            kAudioAggregateDeviceUIDKey: UUID().uuidString,
+            kAudioAggregateDeviceMainSubDeviceKey: outputUID,
+            kAudioAggregateDeviceIsPrivateKey: true,
+            kAudioAggregateDeviceIsStackedKey: false,
+            kAudioAggregateDeviceTapAutoStartKey: true,
+            kAudioAggregateDeviceSubDeviceListKey: [[kAudioSubDeviceUIDKey: outputUID]],
+            kAudioAggregateDeviceTapListKey: [[
+                kAudioSubTapDriftCompensationKey: true,
+                kAudioSubTapUIDKey: tapUUID.uuidString,
+            ]],
+        ]
+        var newAggregate = AudioObjectID.unknown
+        try check(AudioHardwareCreateAggregateDevice(aggregate as CFDictionary, &newAggregate),
+                  "Aggregate-Device erstellen")
+        aggregateID = newAggregate
+        aggregateOutputUID = outputUID
+        setDeviceRate(readAggregateRate() ?? tapASBD.mSampleRate)
+        listenForRateChanges()
+    }
+
+    private func startIO() throws {
+        try check(AudioDeviceCreateIOProcIDWithBlock(&ioProcID, aggregateID, ioQueue) { [weak self] _, inputData, inputTime, _, _ in
+            self?.handle(inputData, time: inputTime.pointee)
+        }, "IOProc erstellen")
+        try check(AudioDeviceStart(aggregateID, ioProcID), "Tap-Aufnahme starten")
+    }
+
+    private func teardownAggregate() {
+        guard aggregateID.isValid else { return }
+        if let rateListener {
+            var addr = Self.address(kAudioDevicePropertyNominalSampleRate)
+            AudioObjectRemovePropertyListenerBlock(aggregateID, &addr, ioQueue, rateListener)
+        }
+        rateListener = nil
+        if let ioProcID {
+            AudioDeviceStop(aggregateID, ioProcID)
+            AudioDeviceDestroyIOProcID(aggregateID, ioProcID)
+        }
+        AudioHardwareDestroyAggregateDevice(aggregateID)
+        ioProcID = nil
+        aggregateID = .unknown
+        aggregateOutputUID = nil
+    }
+
+    /// The default output changed: move the aggregate to the new device, keep tap and file.
+    private func outputChanged() {
+        guard isRunning, tapID.isValid,
+              let newID = try? AudioObjectID.defaultOutputDevice(),
+              let newUID = newID.readString(kAudioDevicePropertyDeviceUID),
+              newUID != aggregateOutputUID else { return }
+        teardownAggregate()
+        do {
+            try buildAggregate()
+            try startIO()
+        } catch {
+            teardownAggregate()   // nothing more to record; the file keeps what it has
+        }
+    }
+
+    // MARK: - IO (on `ioQueue`)
+
+    private func handle(_ inputData: UnsafePointer<AudioBufferList>, time: AudioTimeStamp) {
+        guard let file, let fileFormat, let inFormat = formatForCurrentRate(),
+              let raw = AVAudioPCMBuffer(pcmFormat: inFormat, bufferListNoCopy: inputData, deallocator: nil),
+              let buffer = toFileFormat(raw, fileFormat: fileFormat)
+        else { return }
+
+        if time.mFlags.contains(.hostTimeValid) {
+            if let first = firstHostTime {
+                let expected = AVAudioTime.seconds(forHostTime: first) + Double(framesWritten) / fileFormat.sampleRate
+                let gap = AVAudioTime.seconds(forHostTime: time.mHostTime) - expected
+                if gap > Self.minGap { writeSilence(seconds: gap, to: file, format: fileFormat) }
+            } else {
+                firstHostTime = time.mHostTime
+            }
+        }
+        if (try? file.write(from: buffer)) != nil { framesWritten += Int64(buffer.frameLength) }
+        onLevel?(buffer.rmsLevel)
+        onBuffer?(buffer)
+    }
+
+    private func writeSilence(seconds: Double, to file: AVAudioFile, format: AVAudioFormat) {
+        var remaining = AVAudioFrameCount(min(seconds, 30) * format.sampleRate)
+        while remaining > 0 {
+            let chunk = min(remaining, 48_000)
+            guard let silence = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: chunk) else { return }
+            silence.frameLength = chunk   // freshly allocated buffers are zeroed
+            guard (try? file.write(from: silence)) != nil else { return }
+            framesWritten += Int64(chunk)
+            remaining -= chunk
+        }
     }
 
     // MARK: - Sample rate
 
-    private static var rateAddress: AudioObjectPropertyAddress {
-        AudioObjectPropertyAddress(mSelector: kAudioDevicePropertyNominalSampleRate,
+    private static func address(_ selector: AudioObjectPropertySelector) -> AudioObjectPropertyAddress {
+        AudioObjectPropertyAddress(mSelector: selector,
                                    mScope: kAudioObjectPropertyScopeGlobal,
                                    mElement: kAudioObjectPropertyElementMain)
     }
 
-    private func currentDeviceRate() -> Double? {
+    private func readAggregateRate() -> Double? {
         guard let rate = try? aggregateID.read(kAudioDevicePropertyNominalSampleRate, default: Float64(0)),
               rate > 0 else { return nil }
         return rate
+    }
+
+    private func currentRate() -> Double {
+        rateLock.lock(); defer { rateLock.unlock() }
+        return deviceRate
     }
 
     private func setDeviceRate(_ rate: Double) {
@@ -149,14 +236,35 @@ final class ProcessTapRecorder {
     }
 
     private func listenForRateChanges() {
+        let device = aggregateID
         let listener: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
-            guard let self, let rate = self.currentDeviceRate() else { return }
+            guard let self, let rate = try? device.read(kAudioDevicePropertyNominalSampleRate, default: Float64(0)),
+                  rate > 0 else { return }
             self.setDeviceRate(rate)
         }
-        var addr = Self.rateAddress
-        if AudioObjectAddPropertyListenerBlock(aggregateID, &addr, queue, listener) == noErr {
+        var addr = Self.address(kAudioDevicePropertyNominalSampleRate)
+        if AudioObjectAddPropertyListenerBlock(aggregateID, &addr, ioQueue, listener) == noErr {
             rateListener = listener
         }
+    }
+
+    private func listenForOutputChanges() {
+        // Registered on `controlQueue`, so it already runs there.
+        let listener: AudioObjectPropertyListenerBlock = { [weak self] _, _ in self?.outputChanged() }
+        for selector in [kAudioHardwarePropertyDefaultSystemOutputDevice, kAudioHardwarePropertyDefaultOutputDevice] {
+            var addr = Self.address(selector)
+            AudioObjectAddPropertyListenerBlock(.system, &addr, controlQueue, listener)
+        }
+        outputListener = listener
+    }
+
+    private func removeOutputListener() {
+        guard let outputListener else { return }
+        for selector in [kAudioHardwarePropertyDefaultSystemOutputDevice, kAudioHardwarePropertyDefaultOutputDevice] {
+            var addr = Self.address(selector)
+            AudioObjectRemovePropertyListenerBlock(.system, &addr, controlQueue, outputListener)
+        }
+        self.outputListener = nil
     }
 
     private func makeInputFormat(rate: Double) -> AVAudioFormat? {
@@ -167,7 +275,7 @@ final class ProcessTapRecorder {
 
     /// Format of the incoming buffers at the device's current rate; rebuilt only when the rate changes.
     private func formatForCurrentRate() -> AVAudioFormat? {
-        rateLock.lock(); let rate = deviceRate; rateLock.unlock()
+        let rate = currentRate()
         if let inputFormat, inputFormat.sampleRate == rate { return inputFormat }
         inputFormat = makeInputFormat(rate: rate)
         converter = nil

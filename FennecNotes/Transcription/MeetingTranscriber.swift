@@ -60,7 +60,7 @@ final class MeetingTranscriber {
     static let sampleRate = 16_000.0
 
     let engine: TranscriptionEngine
-    private var diarizer: OfflineDiarizerManager?
+    private var diarizerReady = false
     /// Voice embedding per speaker label of the meeting track from the last `transcribe` call.
     private(set) var lastSpeakerEmbeddings: [String: [Float]] = [:]
 
@@ -71,18 +71,17 @@ final class MeetingTranscriber {
     func prepare(progress: @escaping (String) -> Void) async throws {
         progress(String(localized: "Lade Spracherkennung (\(engine.name)) …"))
         try await engine.prepare()
-        if diarizer == nil {
+        if !diarizerReady {
             progress(String(localized: "Lade Sprechererkennung …"))
-            try await ModelDownloadConsent.shared.require()
-            let diarizer = OfflineDiarizerManager(config: .default)
-            try await diarizer.prepareModels()
-            self.diarizer = diarizer
+            _ = try await DiarizerStore.shared.models()
+            diarizerReady = true
         }
     }
 
     func transcribe(micURL: URL?, systemURL: URL?,
                     language: SupportedLanguage = LanguageRegistry.fallback,
                     vocabulary: [String] = [],
+                    maxSpeakers: Int? = nil,
                     progress: @escaping (String) -> Void) async throws -> ([TranscriptSegment], TranscriptionStats) {
         let started = Date()
         var stats = TranscriptionStats()
@@ -108,7 +107,8 @@ final class MeetingTranscriber {
             let turns: [Turn]
             let voices: [String: [Float]]
             do {
-                let diarized = try await speakerTurns(samples)
+                // Only the meeting track has several voices; on the mic it's just you (plus echo).
+                let diarized = try await speakerTurns(samples, maxSpeakers: source == .system ? maxSpeakers : nil)
                 turns = diarized.0
                 voices = diarized.1
             } catch {
@@ -134,8 +134,7 @@ final class MeetingTranscriber {
                     speaker = language.meLabel
                 } else {
                     if speakerNames[turn.speaker] == nil {
-                        let letter = String(Character(UnicodeScalar(UInt8(65 + speakerNames.count % 26))))
-                        speakerNames[turn.speaker] = "\(language.speakerPrefix) \(letter)"
+                        speakerNames[turn.speaker] = "\(language.speakerPrefix) \(Self.letter(speakerNames.count))"
                     }
                     speaker = speakerNames[turn.speaker]!
                 }
@@ -157,7 +156,7 @@ final class MeetingTranscriber {
 
     // MARK: - Helpers
 
-    private struct Turn { var speaker: String; var start: Double; var end: Double }
+    struct Turn { var speaker: String; var start: Double; var end: Double }
 
     /// Seconds of audio added before and after each turn.
     private static let edgePadding = 0.25
@@ -168,14 +167,40 @@ final class MeetingTranscriber {
     /// overlapping windows), this just keeps timestamps and playback useful.
     private static let maxTurn = 90.0
 
+    /// Two speakers of one meeting whose voices are at least this similar are the same person.
+    /// Cross-meeting matching already treats 0.65 as "same voice"; inside one meeting, on the same
+    /// line and codec, one person scores higher still, so this errs on the side of keeping people apart.
+    static let sameSpeakerSimilarity: Float = 0.7
+    /// A speaker with less than this much speech has a shaky voice print (a cough, a "ja",
+    /// a burst of noise). It joins the closest other speaker if that one is at least loosely similar.
+    private static let minSpeakerSeconds = 4.0
+    private static let smallSpeakerSimilarity: Float = 0.5
+    /// A turn this short between two turns of the same other person is a mislabelled bit of them.
+    private static let maxStrayTurn = 1.0
+
     /// Diarisierung und Zusammenführen kurzer, aufeinanderfolgender Abschnitte desselben Sprechers.
-    private func speakerTurns(_ samples: [Float]) async throws -> ([Turn], [String: [Float]]) {
-        guard let diarizer else { throw CoreAudioError.message(String(localized: "Sprechererkennung nicht geladen")) }
+    private func speakerTurns(_ samples: [Float], maxSpeakers: Int?) async throws -> ([Turn], [String: [Float]]) {
+        var config = OfflineDiarizerConfig.default
+        // One speaker at a time: overlapping turns would transcribe the same audio twice
+        // and put the words under both names.
+        config.postProcessing.exclusiveSegments = true
+        // The invite says how many people can talk at most; more clusters than that are one
+        // person split in two. Only an upper bound: people who don't show up are no problem.
+        if let maxSpeakers, maxSpeakers >= 2 { config.clustering.maxSpeakers = maxSpeakers }
+        let diarizer = try await DiarizerStore.makeManager(config: config)
         let result = try await diarizer.process(audio: samples)
-        let voices = result.speakerDatabase ?? [:]
-        let raw = result.segments
+        var voices = (result.speakerDatabase ?? [:]).filter { !$0.value.isEmpty && $0.value.allSatisfy(\.isFinite) }
+        var raw = result.segments
             .map { Turn(speaker: "\($0.speakerId)", start: Double($0.startTimeSeconds), end: Double($0.endTimeSeconds)) }
             .sorted { $0.start < $1.start }
+
+        // The diarizer sometimes splits one person into two (other mic distance, a laugh, a codec
+        // change). Join speakers that sound the same, then those with too little speech to judge.
+        let renames = Self.mergeSpeakers(turns: raw, voices: &voices)
+        if !renames.isEmpty {
+            raw = raw.map { var t = $0; t.speaker = renames[t.speaker] ?? t.speaker; return t }
+        }
+        raw = Self.absorbStrayTurns(raw)
 
         var merged: [Turn] = []
         for turn in raw {
@@ -193,6 +218,76 @@ final class MeetingTranscriber {
         return (turns, voices)
     }
 
+    /// Joins speakers that are one person. Returns old label → label it was merged into, and
+    /// updates `voices` to the speech-weighted average of the merged voices.
+    static func mergeSpeakers(turns: [Turn], voices: inout [String: [Float]]) -> [String: String] {
+        var seconds: [String: Double] = [:]
+        for turn in turns { seconds[turn.speaker, default: 0] += turn.end - turn.start }
+        var renames: [String: String] = [:]
+
+        func merge(_ from: String, into to: String) {
+            guard let a = voices[from], let b = voices[to], a.count == b.count else { return }
+            // A speaker without turns still counts a little, so the average never collapses to zero.
+            let wa = Float(max(seconds[from] ?? 0, 0.1)), wb = Float(max(seconds[to] ?? 0, 0.1))
+            let total = wa + wb
+            voices[to] = VoiceMath.normalized(zip(VoiceMath.normalized(a), VoiceMath.normalized(b))
+                .map { ($0 * wa + $1 * wb) / total })
+            voices[from] = nil
+            seconds[to, default: 0] += seconds[from] ?? 0
+            seconds[from] = nil
+            for (key, value) in renames where value == from { renames[key] = to }
+            renames[from] = to
+        }
+
+        // 1. Clearly the same voice: merge the most similar pair first, then look again.
+        while true {
+            let labels = voices.keys.sorted()
+            var best: (String, String, Float)?
+            for i in labels.indices {
+                for j in labels.indices where j > i {
+                    let s = VoiceMath.similarity(voices[labels[i]]!, voices[labels[j]]!)
+                    if s >= sameSpeakerSimilarity, s > (best?.2 ?? -1) { best = (labels[i], labels[j], s) }
+                }
+            }
+            guard case let (a, b, _)? = best else { break }
+            // The one with more speech keeps its label.
+            if (seconds[a] ?? 0) >= (seconds[b] ?? 0) { merge(b, into: a) } else { merge(a, into: b) }
+        }
+
+        // 2. Tiny speakers go to the closest bigger one, if it's at all similar.
+        for label in voices.keys.sorted(by: { (seconds[$0] ?? 0) < (seconds[$1] ?? 0) })
+        where (seconds[label] ?? 0) < minSpeakerSeconds && voices.count > 1 {
+            guard let voice = voices[label] else { continue }
+            let closest = voices.filter { $0.key != label && (seconds[$0.key] ?? 0) >= minSpeakerSeconds }
+                .map { ($0.key, VoiceMath.similarity(voice, $0.value)) }
+                .max { $0.1 < $1.1 }
+            if case let (target, score)? = closest, score >= smallSpeakerSimilarity { merge(label, into: target) }
+        }
+        return renames
+    }
+
+    /// A short turn wedged between two turns of one other speaker, with hardly any gap,
+    /// is almost always that speaker (a breath or laugh the diarizer gave to someone else).
+    static func absorbStrayTurns(_ turns: [Turn]) -> [Turn] {
+        guard turns.count >= 3 else { return turns }
+        var result = turns
+        for i in 1..<(result.count - 1) {
+            let prev = result[i - 1], turn = result[i], next = result[i + 1]
+            if prev.speaker == next.speaker, turn.speaker != prev.speaker,
+               turn.end - turn.start <= maxStrayTurn,
+               turn.start - prev.end < joinGap, next.start - turn.end < joinGap {
+                result[i].speaker = prev.speaker
+            }
+        }
+        return result
+    }
+
+    /// A, B, … Z, then A2, B2, … so labels never repeat.
+    static func letter(_ index: Int) -> String {
+        let char = String(Character(UnicodeScalar(UInt8(65 + index % 26))))
+        return index < 26 ? char : char + "\(index / 26 + 1)"
+    }
+
     private func slice(_ samples: [Float], from start: Double, to end: Double) -> [Float] {
         let lower = max(0, Int(start * Self.sampleRate))
         let upper = min(samples.count, Int(end * Self.sampleRate))
@@ -202,6 +297,44 @@ final class MeetingTranscriber {
             chunk += [Float](repeating: 0, count: Int(Self.sampleRate) - chunk.count)
         }
         return chunk
+    }
+}
+
+/// Loads the speaker-recognition models once. Recording, live names and voice learning each get
+/// their own manager (with their own settings) on the same models, instead of three copies in memory.
+actor DiarizerStore {
+    static let shared = DiarizerStore()
+    private var loaded: OfflineDiarizerModels?
+    private var loading: Task<OfflineDiarizerModels, Error>?
+
+    func models() async throws -> OfflineDiarizerModels {
+        if let loaded { return loaded }
+        if let loading { return try await loading.value }
+        try await ModelDownloadConsent.shared.require()
+        let task = Task { try await Self.load() }
+        loading = task
+        defer { loading = nil }
+        let models = try await task.value
+        loaded = models
+        return models
+    }
+
+    /// A manager on the shared models.
+    static func makeManager(config: OfflineDiarizerConfig = .default) async throws -> OfflineDiarizerManager {
+        let models = try await shared.models()
+        let manager = OfflineDiarizerManager(config: config)
+        manager.initialize(models: models)
+        return manager
+    }
+
+    private static func load() async throws -> OfflineDiarizerModels {
+        do {
+            return try await OfflineDiarizerModels.load()
+        } catch {
+            // A damaged cache: FluidAudio's own loader clears it and downloads again.
+            try await OfflineDiarizerManager().prepareModels(forceRedownload: true)
+            return try await OfflineDiarizerModels.load()
+        }
     }
 }
 
