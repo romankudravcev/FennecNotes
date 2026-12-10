@@ -373,7 +373,7 @@ final class OverlayController: ObservableObject {
                 self.hovering = false
             }
             collapseWork = work
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35, execute: work)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.12, execute: work)
         }
     }
 

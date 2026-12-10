@@ -1,11 +1,26 @@
 import AVFoundation
 import Foundation
 
+/// The three steps after a recording as the user sees them; the details stay in the window.
+enum ProcessingStage: Equatable {
+    case transcribing, summarizing, saving
+
+    var label: String {
+        switch self {
+        case .transcribing: return String(localized: "Schreibe Transkript …")
+        case .summarizing: return String(localized: "Fasse zusammen …")
+        case .saving: return String(localized: "Speichere …")
+        }
+    }
+}
+
 /// Detection → countdown → recording into a new meeting in the library → transcript + summary.
 @MainActor
 final class RecordingController: ObservableObject {
     @Published private(set) var phase: Phase = .idle
     @Published private(set) var meeting: MeetingRef?
+    /// Coarse step while processing, for the overlay: the detailed text is in `phase`.
+    @Published private(set) var stage: ProcessingStage = .transcribing
     /// Live transcript and loudness change many times a second while recording. They live in
     /// their own objects so only the views showing them redraw, not the whole window.
     let feed = LiveFeed()
@@ -267,6 +282,7 @@ final class RecordingController: ObservableObject {
     }
 
     private func process(meeting: MeetingRef, workDir: URL, systemOffset: Double) {
+        stage = .transcribing
         phase = .processing(String(localized: "Bereite Transkription vor …"))
         Task {
             let progress: (String) -> Void = { text in Task { @MainActor in self.showProgress(text) } }
@@ -325,6 +341,7 @@ final class RecordingController: ObservableObject {
                 if !recognized.isEmpty { document.diskChanged() }
 
                 if AppleSummaryEngine.isAvailable, !segments.isEmpty {
+                    stage = .summarizing
                     phase = .processing(String(localized: "Erstelle Zusammenfassung …"))
                     let result = try await summarizer.summarize(transcript: segments.plainText, notes: document.notes,
                                                                 language: language, progress: progress)
@@ -339,6 +356,7 @@ final class RecordingController: ObservableObject {
                     statusMessage = String(localized: "Apple Intelligence ist \(AppleSummaryEngine.availabilityDescription). Es wurde keine Zusammenfassung erstellt.")
                 }
 
+                stage = .saving
                 phase = .processing(String(localized: "Speichere Audio …"))
                 try await storeAudio(from: workDir, for: meeting, micBoost: micBoost)
             } catch {
@@ -384,6 +402,7 @@ final class RecordingController: ObservableObject {
     func regenerateSummary(for document: MeetingDocument) {
         guard !document.segments.isEmpty, phase == .idle else { return }
         let language = LanguageRegistry.all.first { $0.id == document.info.language } ?? LanguageRegistry.detect(document.segments.map(\.text).joined(separator: " "))
+        stage = .summarizing
         phase = .processing(String(localized: "Erstelle Zusammenfassung …"))
         Task {
             do {

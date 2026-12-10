@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Content of the floating overlay. Always dark (hud-* tokens) so it reads over any app.
 /// One card that morphs between states: idle → countdown → pill → expanded → (small square) processing → done.
-/// Idle and recording are a small circle with the logo and open up while the mouse is over them.
+/// Idle, recording, processing and done are a small circle (32 pt) that opens up to the side on hover.
 /// The panel covers the whole screen; the card docks at a corner or the middle of the top or bottom
 /// edge, follows the mouse while dragged and springs to the nearest dock when let go.
 struct OverlayView: View {
@@ -39,40 +39,9 @@ struct OverlayView: View {
         .foregroundStyle(hud("hud-text"))
     }
 
-    /// The card, plus (for the small square) a label that slides out on hover, on the side facing the screen.
-    @ViewBuilder
+    /// The card. All small states (idle, recording, processing, done) open up in place on hover.
     private func dockedCard(_ state: OverlayState, anchor: OverlayAnchor) -> some View {
-        if controller.isMini {
-            let hover = controller.hovering
-            let label = miniLabel(state)
-                .opacity(hover ? 1 : 0)
-                .offset(x: hover ? 0 : (anchor.isLeading ? -8 : 8))
-                .animation(.smooth(duration: 0.22), value: hover)
-            HStack(spacing: 8) {
-                if !anchor.isLeading { label }
-                card(state)
-                if anchor.isLeading { label }
-            }
-        } else {
-            card(state)
-        }
-    }
-
-    private func miniLabel(_ state: OverlayState) -> some View {
-        let text: String
-        switch state {
-        case let .processing(step): text = step
-        case .finished: text = String(localized: "Fertig · klicken zum Öffnen")
-        default: text = ""
-        }
-        return Text(text)
-            .font(.inter(12, .medium))
-            .lineLimit(1)
-            .padding(.horizontal, 10).frame(height: 28)
-            .background(hud("hud-bg"), in: Capsule())
-            .overlay(Capsule().strokeBorder(hud("hud-border")))
-            .fixedSize()
-            .allowsHitTesting(false)
+        card(state)
     }
 
     private func cardTransition(_ anchor: OverlayAnchor) -> AnyTransition {
@@ -97,7 +66,8 @@ struct OverlayView: View {
     /// The shared card. Its size and corner radius animate as the content changes.
     private func card(_ state: OverlayState) -> some View {
         let isPill: Bool = { if case .pill = state { return true }; return false }()
-        let radius: CGFloat = controller.isMini || state == .idle ? 16 : (isPill ? (controller.hovering ? 22 : 16) : 18)
+        // The small states are 32 pt high, open or not: a circle that grows into a capsule.
+        let radius: CGFloat = controller.isMini || state == .idle || isPill ? 16 : 18
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         return ZStack(alignment: .topLeading) {
             content(state)
@@ -130,51 +100,78 @@ struct OverlayView: View {
         case let .expanded(since):
             ExpandedContent(controller: controller, since: since, feed: recording.feed)
         case let .processing(text):
-            MiniStatus(progress: MiniStatus.progress(from: text), done: false) {
+            MiniStatus(progress: MiniStatus.progress(from: text), done: false, label: recording.stage.label,
+                       open: open, mirrored: mirrored) {
                 if let meeting = recording.meeting { controller.openMeeting(meeting) }
             }
         case let .finished(meeting):
-            MiniStatus(progress: 1, done: true) { controller.openMeeting(meeting) }
+            MiniStatus(progress: 1, done: true, label: String(localized: "Fertig · klicken zum Öffnen"),
+                       open: open, mirrored: mirrored) { controller.openMeeting(meeting) }
         case .hidden:
             EmptyView()
         }
     }
 }
 
-/// After recording: a small square with the logo; a ring around it shows the work going on.
+/// After recording: the same small circle, with a ring running round its edge while the work goes on.
 /// The ring fills while the transcript is made (when the steps can be counted), spins while it can't,
-/// and closes into a check mark when everything is done. Click opens the meeting.
+/// and closes into a check mark when everything is done. Under the mouse it opens to a short step
+/// ("Schreibe Transkript …"); the details are in the window. Click opens the meeting.
 private struct MiniStatus: View {
     /// 0…1 when known, nil while waiting on something without steps (summary, loading).
     let progress: Double?
     let done: Bool
-    let open: () -> Void
+    let label: String
+    let open: Bool
+    let mirrored: Bool
+    let action: () -> Void
     @Environment(\.theme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        Button(action: open) {
-            ZStack {
-                Circle().stroke(theme.color("hud-surface"), lineWidth: 3)
-                ring
-                if done {
-                    DrawnCheckmark(color: theme.color("hud-accent-text"))
-                        .frame(width: 36, height: 36)
-                        .transition(.scale(scale: 0.6).combined(with: .opacity))
-                } else {
-                    AnimatedFennecMark(active: true)
-                        .frame(width: 20, height: 20)
-                        .foregroundStyle(theme.color("hud-text"))
-                        .transition(.opacity)
-                }
+        Button(action: action) {
+            HStack(spacing: 8) {
+                if open && mirrored { text }
+                circle
+                if open && !mirrored { text }
             }
-            .frame(width: 40, height: 40)
-            .padding(9)
+            .padding(.leading, open && mirrored ? 12 : 0)
+            .padding(.trailing, open && !mirrored ? 12 : 0)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .animation(.smooth(duration: 0.35), value: done)
         .help(done ? LocalizedStringKey("Meeting öffnen") : "Wird ausgewertet – klicken zum Öffnen")
+    }
+
+    private var circle: some View {
+        ZStack {
+            Circle().stroke(theme.color("hud-surface"), lineWidth: 2)
+            ring
+            if done {
+                DrawnCheckmark(color: theme.color("hud-accent-text"), inset: 9, lineWidth: 2.5)
+                    .transition(.scale(scale: 0.6).combined(with: .opacity))
+            } else {
+                AnimatedFennecMark(active: true)
+                    .frame(width: 14, height: 14)
+                    .foregroundStyle(theme.color("hud-text"))
+                    .transition(.opacity)
+            }
+        }
+        // The ring sits right inside the card's edge.
+        .padding(2)
+        .frame(width: 32, height: 32)
+    }
+
+    private var text: some View {
+        Text(label)
+            .font(.inter(13, .medium))
+            .lineLimit(1)
+            .fixedSize()
+            .contentTransition(.opacity)
+            .animation(.easeInOut(duration: 0.25), value: label)
+            .transition(reduceMotion ? .opacity
+                : .opacity.combined(with: .scale(scale: 0.92, anchor: mirrored ? .trailing : .leading)))
     }
 
     @ViewBuilder
@@ -183,7 +180,7 @@ private struct MiniStatus: View {
         if done || progress != nil {
             Circle()
                 .trim(from: 0, to: done ? 1 : max(0.04, progress ?? 0))
-                .stroke(accent, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                .stroke(accent, style: StrokeStyle(lineWidth: 2, lineCap: .round))
                 .rotationEffect(.degrees(-90))
                 .animation(.smooth(duration: 0.5), value: progress)
                 .animation(.smooth(duration: 0.5), value: done)
@@ -193,7 +190,7 @@ private struct MiniStatus: View {
                 let t = timeline.date.timeIntervalSinceReferenceDate
                 Circle()
                     .trim(from: 0, to: 0.28)
-                    .stroke(accent, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+                    .stroke(accent, style: StrokeStyle(lineWidth: 2, lineCap: .round))
                     .rotationEffect(.radians(reduceMotion ? 0 : t * 4.2))
             }
         }
@@ -381,10 +378,9 @@ private struct PillContent: View {
                 .accessibilityLabel("Aufnahme läuft")
             if open && !mirrored { controls }
         }
-        .padding(.leading, open ? (mirrored ? 7 : 8) : 0)
-        .padding(.trailing, open ? (mirrored ? 8 : 7) : 0)
+        .padding(.leading, open ? (mirrored ? 4 : 8) : 0)
+        .padding(.trailing, open ? (mirrored ? 8 : 4) : 0)
         .frame(minWidth: 32, minHeight: 32)
-        .padding(.vertical, open ? 6 : 0)
         .help("Aufnahme läuft")
     }
 
@@ -396,7 +392,7 @@ private struct PillContent: View {
     }
 
     private var controls: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 8) {
             if mirrored { buttons; waveform; timer } else { timer; waveform; buttons }
         }
         .fixedSize()
@@ -406,20 +402,21 @@ private struct PillContent: View {
 
     private var waveform: some View {
         Waveform(levels: recording.levels, color: theme.color("hud-accent-text"), idle: theme.color("hud-dim"))
-            .frame(width: 46, height: 22)
+            .frame(width: 40, height: 16)
     }
 
+    /// Small buttons, so the open card keeps the height of the closed circle.
     /// Stop sits on the outer end, away from where the mouse came in.
     @ViewBuilder
     private var buttons: some View {
         let note = Button { controller.expanded = true } label: { Image(systemName: "square.and.pencil") }
-            .buttonStyle(HUDIconStyle()).help("Notiz hinzufügen")
+            .buttonStyle(HUDIconStyle(size: 24)).help("Notiz hinzufügen")
         let expand = Button { controller.expanded = true } label: { Image(systemName: "chevron.down") }
-            .buttonStyle(HUDIconStyle()).help("Aufklappen")
+            .buttonStyle(HUDIconStyle(size: 24)).help("Aufklappen")
         let stop = Button { recording.stop() } label: {
-            RoundedRectangle(cornerRadius: 2).fill(theme.color("on-record")).frame(width: 10, height: 10)
+            RoundedRectangle(cornerRadius: 2).fill(theme.color("on-record")).frame(width: 8, height: 8)
         }
-        .buttonStyle(HUDIconStyle(fill: theme.record)).help("Aufnahme stoppen")
+        .buttonStyle(HUDIconStyle(fill: theme.record, size: 24)).help("Aufnahme stoppen")
         if mirrored { stop; expand; note } else { note; expand; stop }
     }
 }
@@ -706,13 +703,15 @@ private struct IndeterminateBar: View {
 /// A check mark that draws itself.
 private struct DrawnCheckmark: View {
     let color: Color
+    var inset: CGFloat = 10
+    var lineWidth: CGFloat = 3
     @State private var progress: CGFloat = 0
 
     var body: some View {
         CheckShape()
             .trim(from: 0, to: progress)
-            .stroke(color, style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
-            .padding(10)
+            .stroke(color, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round))
+            .padding(inset)
             .onAppear {
                 withAnimation(.easeOut(duration: 0.45).delay(0.15)) { progress = 1 }
             }
@@ -827,23 +826,25 @@ private struct HUDButtonBody: View {
 
 private struct HUDIconStyle: ButtonStyle {
     var fill: Color?
+    var size: CGFloat = 30
 
     func makeBody(configuration: Configuration) -> some View {
-        HUDIconBody(fill: fill, configuration: configuration)
+        HUDIconBody(fill: fill, size: size, configuration: configuration)
     }
 }
 
 private struct HUDIconBody: View {
     let fill: Color?
+    let size: CGFloat
     let configuration: ButtonStyleConfiguration
     @Environment(\.theme) private var theme
     @State private var hovering = false
 
     var body: some View {
         configuration.label
-            .font(.system(size: 12, weight: .semibold))
+            .font(.system(size: size < 30 ? 10.5 : 12, weight: .semibold))
             .foregroundStyle(theme.color("hud-text"))
-            .frame(width: 30, height: 30)
+            .frame(width: size, height: size)
             .background(fill ?? (hovering ? theme.color("hud-border") : theme.color("hud-surface")), in: Circle())
             .scaleEffect(configuration.isPressed ? 0.9 : (hovering ? 1.08 : 1))
             .animation(.spring(response: 0.25, dampingFraction: 0.65), value: configuration.isPressed)
