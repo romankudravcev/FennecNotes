@@ -35,6 +35,61 @@ enum AudioAlign {
         _ = try FileManager.default.replaceItemAt(url, withItemAt: temp)
     }
 
+    /// Gain per 10 ms for the mic track: low only where the mic holds nothing but echo.
+    ///
+    /// How loud the echo is depends on the room and on headphones, so it is measured: where the
+    /// meeting audio plays, the mic level divided by the meeting level is the echo "coupling".
+    /// A low percentile of that ratio is the echo alone (when you talk as well, the mic is louder).
+    /// A frame is echo when the mic is no louder than that coupling predicts (plus 10 dB room);
+    /// anything louder is you and stays untouched. With headphones the coupling is just the room
+    /// noise, so your voice always stands out and is never turned down.
+    static func duckingGains(mic: [Float], system: [Float], boost: Float) -> [Float] {
+        let count = max(mic.count, system.count)
+        guard count > 0, !system.isEmpty else { return [] }
+        let ducked = max(0.004, 0.12 / max(1, boost))
+        let sorted = system.sorted()
+        let floor = sorted[sorted.count / 5]
+        let threshold = max(0.004, floor * 3)
+
+        // Loudest meeting level of the last 300 ms: echo arrives late and rings on in the room.
+        let delay = 30
+        var recent = [Float](repeating: 0, count: count)
+        var window: [(index: Int, level: Float)] = []   // decreasing levels: sliding maximum
+        for i in 0..<count {
+            let level = i < system.count ? system[i] : 0
+            while let last = window.last, last.level <= level { window.removeLast() }
+            window.append((i, level))
+            while let first = window.first, first.index < i - delay { window.removeFirst() }
+            recent[i] = window.first?.level ?? 0
+        }
+
+        // Echo coupling, measured where the meeting audio plays.
+        var ratios: [Float] = []
+        for i in 0..<min(mic.count, count) where recent[i] > threshold { ratios.append(mic[i] / recent[i]) }
+        guard ratios.count >= 50 else { return [Float](repeating: 1, count: count) }   // hardly any meeting audio
+        ratios.sort()
+        let coupling = ratios[ratios.count * 3 / 10]
+        let margin: Float = 3   // about 10 dB above the expected echo counts as your voice
+
+        // You, speaking: the mic clearly above the expected echo. Widened by 150 ms on both
+        // sides, so quiet syllables and word ends inside your speech aren't turned down.
+        var speaking = [Bool](repeating: false, count: count)
+        let spread = 15
+        for i in 0..<min(mic.count, count) where mic[i] > max(coupling * recent[i] * margin, 0.003) {
+            for j in max(0, i - spread)...min(count - 1, i + spread) { speaking[j] = true }
+        }
+
+        var gain = [Float](repeating: 1, count: count)
+        for i in 0..<count where recent[i] > threshold && !speaking[i] { gain[i] = ducked }
+        // Smooth the edges (about 30 ms) so there are no clicks.
+        var current: Float = 1
+        for i in 0..<count {
+            current += (gain[i] - current) * 0.35
+            gain[i] = current
+        }
+        return gain
+    }
+
     /// RMS per `hop` seconds of the first channel.
     static func envelope(of url: URL, hop: Double = 0.01) -> [Float] {
         guard let file = try? AVAudioFile(forReading: url) else { return [] }
@@ -49,32 +104,15 @@ enum AudioAlign {
         return result
     }
 
-    /// Writes the mic track as AAC, turned down while the meeting audio plays.
+    /// Writes the mic track as AAC, turned down where it only carries echo of the meeting audio.
     /// Without headphones the mic hears the speakers; played together that sounds like an echo.
-    /// Your own voice while the others are quiet stays at full volume.
+    /// Your own voice stays at full volume, also while the others talk (with headphones there is
+    /// no echo at all, so nothing is turned down).
     /// `boost` is the gain the mic was already raised by (MicLevel). The echo got louder with it,
     /// so the ducking goes deeper by the same amount and the echo stays as quiet as before.
     static func exportCleanMic(from mic: URL, systemEnvelope: [Float], boost: Float = 1, to destination: URL) throws {
-        let ducked = max(0.004, 0.12 / max(1, boost))
+        let smoothed = duckingGains(mic: envelope(of: mic), system: systemEnvelope, boost: boost)
         let hop = 0.01
-        let sorted = systemEnvelope.sorted()
-        let floor = sorted.isEmpty ? 0 : sorted[sorted.count / 5]
-        let threshold = max(0.004, floor * 3)
-
-        // Gain per 10 ms: low where the meeting audio is (or just was) audible.
-        // The window reaches 400 ms past the meeting audio to cover the speaker-to-mic delay and room echo.
-        let hold = Int(0.4 / hop), lead = Int(0.05 / hop)
-        var gain = [Float](repeating: 1, count: systemEnvelope.count + hold + 1)
-        for (i, level) in systemEnvelope.enumerated() where level > threshold {
-            for j in max(0, i - lead)...min(gain.count - 1, i + hold) { gain[j] = ducked }
-        }
-        // Smooth the edges (about 30 ms) so there are no clicks.
-        var smoothed = gain
-        var current: Float = 1
-        for i in 0..<gain.count {
-            current += (gain[i] - current) * 0.35
-            smoothed[i] = current
-        }
 
         let input = try AVAudioFile(forReading: mic)
         let format = input.processingFormat
