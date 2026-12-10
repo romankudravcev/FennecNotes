@@ -31,7 +31,7 @@ struct OverlayView: View {
             Color.clear
             if state != .hidden {
                 dockedCard(state, anchor: anchor)
-                    .scaleEffect(controller.isTucked && !reduceMotion ? 0.9 : 1)
+                    .rotationEffect(.degrees(controller.isTucked && !reduceMotion ? anchor.peekTilt : 0))
                     .offset(controller.tuckOffset)
                     .offset(controller.dragOffset)
                     .transition(cardTransition(anchor))
@@ -98,7 +98,7 @@ struct OverlayView: View {
         let mirrored = controller.activeAnchor.isTrailing
         switch state {
         case .idle:
-            IdleContent(open: open, mirrored: mirrored) { controller.startRecording() }
+            IdleContent(open: open, mirrored: mirrored, tucked: controller.isTucked) { controller.startRecording() }
         case let .countdown(app, seconds):
             CountdownContent(app: app, seconds: seconds, total: max(recording.countdownSeconds, 1))
         case let .rehearsal(seconds):
@@ -328,20 +328,27 @@ private struct CountdownRing: View {
 
 /// Nothing is recorded: a small round button with the logo. Under the mouse it opens to
 /// "Aufnahme starten"; a click starts recording with the source last picked in the window.
+/// Tucked behind the screen edge, the logo moves forward in the circle (so the ears still show)
+/// and now and then an ear twitches.
 private struct IdleContent: View {
     let open: Bool
     let mirrored: Bool
+    let tucked: Bool
     let start: () -> Void
     @Environment(\.theme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Counts the ear twitches; each new value plays one, alternating left and right ear.
+    @State private var twitches = 0
 
     var body: some View {
         Button(action: start) {
             HStack(spacing: 8) {
                 if open && mirrored { label }
-                AnimatedFennecMark(active: false)
+                mark
                     .frame(width: 16, height: 16)
                     .foregroundStyle(open ? theme.color("hud-text") : theme.color("hud-muted"))
+                    .scaleEffect(tucked ? 1.12 : 1)
+                    .offset(y: tucked ? -4 : 0)
                 if open && !mirrored { label }
             }
             .padding(.horizontal, open ? 11 : 0)
@@ -350,6 +357,30 @@ private struct IdleContent: View {
         }
         .buttonStyle(.plain)
         .help("Aufnahme starten")
+        // Only while tucked, and only as a short animation every few seconds: nothing runs in between.
+        .task(id: tucked) {
+            guard tucked, !reduceMotion else { return }
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(4.2))
+                if Task.isCancelled { break }
+                twitches += 1
+            }
+        }
+    }
+
+    private var mark: some View {
+        KeyframeAnimator(initialValue: 0.0, trigger: twitches) { angle in
+            AnimatedFennecMark(active: false,
+                               leftEar: twitches % 2 == 1 ? angle : 0,
+                               rightEar: twitches % 2 == 0 ? angle : 0)
+        } keyframes: { _ in
+            KeyframeTrack {
+                CubicKeyframe(14, duration: 0.11)
+                CubicKeyframe(-4, duration: 0.11)
+                CubicKeyframe(9, duration: 0.11)
+                CubicKeyframe(0, duration: 0.2)
+            }
+        }
     }
 
     private var label: some View {
@@ -582,6 +613,9 @@ private struct FinishedContent: View {
 /// The logo with its three bars bouncing like an equalizer. Ears stay still.
 struct AnimatedFennecMark: View {
     var active: Bool
+    /// Extra tilt of each ear outwards, in degrees (ear twitch).
+    var leftEar: Double = 0
+    var rightEar: Double = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -600,8 +634,8 @@ struct AnimatedFennecMark: View {
                     }
                     context.fill(path, with: .foreground)
                 }
-                pill(13, 5, 11, 30, angle: -16)
-                pill(40, 5, 11, 30, angle: 16)
+                pill(13, 5, 11, 30, angle: -16 - leftEar)
+                pill(40, 5, 11, 30, angle: 16 + rightEar)
                 // Bars bounce around their centre line (y = 50); at rest they match the static logo.
                 let bars: [(x: Double, base: Double, phase: Double)] = [(18, 12, 0), (28.5, 22, 1.7), (39, 12, 3.1)]
                 for bar in bars {

@@ -111,6 +111,21 @@ enum OverlayAnchor: String, CaseIterable {
     var isLeading: Bool { [.topLeading, .leading, .bottomLeading].contains(self) }
     var isTrailing: Bool { [.topTrailing, .trailing, .bottomTrailing].contains(self) }
 
+    /// While tucked away the head is tilted so its ears lean towards the screen, like peeking
+    /// round the edge (degrees, clockwise). At the top edge it hangs down, almost upside down.
+    var peekTilt: Double {
+        switch self {
+        case .trailing: return -55
+        case .leading: return 55
+        case .topTrailing: return -123
+        case .topLeading: return 123
+        case .top: return 170
+        case .bottomTrailing: return -32
+        case .bottomLeading: return 32
+        case .bottom: return -11
+        }
+    }
+
     /// Centre of a card of `card` size docked here, in a canvas of `canvas` size (top-left origin).
     func cardCenter(canvas: CGSize, card: CGSize, margin: CGFloat) -> CGPoint {
         let x: CGFloat = isLeading ? margin + card.width / 2
@@ -182,7 +197,7 @@ final class OverlayController: ObservableObject {
     static let circle: CGFloat = 32
     /// How much of the tucked-away circle stays on screen: at an edge, and in a corner (both ways).
     private static let peekEdge: CGFloat = 14
-    private static let peekCorner: CGFloat = 20
+    private static let peekCorner: CGFloat = 18
     /// The mouse comes this close to the dock: out it comes. It goes back in only once the mouse is
     /// a bit further away, so it doesn't flicker at the boundary.
     private static let nearRadius: CGFloat = 60
