@@ -293,8 +293,12 @@ final class RecordingController: ObservableObject {
                     }.value
                 }
                 let current = library.meetings.first { $0.info.id == meeting.info.id } ?? meeting
+                // The calendar lists the others who were invited (not you). One extra seat for someone
+                // who joined without an invite or shares a room device.
+                let invited = current.info.participants.count
                 var (segments, _) = try await transcriber.transcribe(micURL: micURL, systemURL: systemURL,
                                                                      vocabulary: library.vocabulary(for: current),
+                                                                     maxSpeakers: invited > 0 ? invited + 1 : nil,
                                                                      progress: progress)
                 // Without headphones the mic hears the meeting too; drop those duplicate "Ich" lines.
                 if FileManager.default.fileExists(atPath: systemURL.path) {
