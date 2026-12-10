@@ -22,7 +22,9 @@ struct SidebarView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             searchField
-                .padding(.horizontal, 12).padding(.top, 2).padding(.bottom, 10)
+                .padding(.horizontal, 12).padding(.top, 2).padding(.bottom, 6)
+            SidebarAskRow()
+                .padding(.horizontal, 12).padding(.bottom, 10)
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 1) {
@@ -468,5 +470,39 @@ private struct NextMeetingLine: View {
         if minutes < 1 { return String(localized: "Gleich") }
         if minutes < 60 { return String(localized: "In \(minutes) Min") }
         return date.formatted(date: .omitted, time: .shortened)
+    }
+}
+
+/// "Meetings fragen" above the tree: opens the questions about all meetings (⌘K).
+private struct SidebarAskRow: View {
+    @EnvironmentObject private var app: AppState
+    @Environment(\.theme) private var theme
+    @State private var hovering = false
+
+    var body: some View {
+        Button { app.openAsk() } label: {
+            HStack(spacing: 8) {
+                Image(systemName: "sparkles")
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(theme.accentText)
+                    .frame(width: 16)
+                Text("Meetings fragen")
+                    .font(.inter(13, app.showsAsk ? .semibold : .regular))
+                    .foregroundStyle(theme.text)
+                Spacer(minLength: 4)
+                Text(verbatim: "⌘K")
+                    .font(.inter(11))
+                    .foregroundStyle(theme.textMuted)
+                    .opacity(hovering ? 1 : 0)
+            }
+            .padding(.horizontal, 10)
+            .frame(height: 30)
+            .background(app.showsAsk ? theme.surfaceAccent : (hovering ? theme.bgSubtle : .clear),
+                        in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .help("In allen Meetings suchen und fragen, z. B. in welchem Meeting etwas gesagt wurde (⌘K)")
     }
 }

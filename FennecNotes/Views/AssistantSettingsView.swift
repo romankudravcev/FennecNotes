@@ -9,7 +9,7 @@ struct AssistantSettingsView: View {
     @EnvironmentObject private var assistant: AssistantStore
 
     var body: some View {
-        SettingsPageLayout(intro: Text("Wer deine Fragen zu Meetings beantwortet. Fragen stellst du in der Transkript-Schublade unter „Fragen“.")) {
+        SettingsPageLayout(intro: Text("Wer deine Fragen zu Meetings beantwortet. Fragen stellst du zu einem Meeting über den runden Knopf unten rechts in der Notiz (⌘J), zu allen Meetings mit „Meetings fragen“ (⌘K).")) {
             SplitColumns()
         }
         // Local servers are asked right away; Anthropic only when the user presses the button.

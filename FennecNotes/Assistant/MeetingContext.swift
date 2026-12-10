@@ -35,11 +35,17 @@ struct MeetingMaterial: Sendable {
     }
 }
 
+/// A meeting an answer can cite as `[M2 12:34]`.
+struct CitedMeeting: Codable, Hashable, Sendable {
+    var id: UUID
+    var title: String
+}
+
 /// What goes to the model: the passages that fit, and which meetings they came from.
 struct AssistantContext: Sendable {
     var text: String
     /// Meetings in the order they are numbered in the text (M1, M2, …).
-    var meetings: [(id: UUID, title: String)]
+    var meetings: [CitedMeeting]
     var passagesUsed: Int
     var passagesTotal: Int
     var isComplete: Bool { passagesUsed == passagesTotal }
@@ -107,7 +113,7 @@ enum ContextBuilder {
             text += "\n"
         }
         return AssistantContext(text: text.isEmpty ? "(no material)" : text,
-                                meetings: meetings.map { ($0.id, $0.title) },
+                                meetings: meetings.map { CitedMeeting(id: $0.id, title: $0.title) },
                                 passagesUsed: chosen.count, passagesTotal: passages.count)
     }
 

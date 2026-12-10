@@ -101,6 +101,16 @@
         }
       }
     },
+    "%@ · %lld Fragen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$lld questions"
+          }
+        }
+      }
+    },
     "%@ · %lld Meetings ganz gelesen" : {
       "localizations" : {
         "en" : {
@@ -117,6 +127,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ · %2$lld of %3$lld passages"
+          }
+        }
+      }
+    },
+    "%@ · 1 Frage" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · 1 question"
           }
         }
       }
@@ -197,6 +217,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld people"
+          }
+        }
+      }
+    },
+    "%lld Sprecher · %lld Min." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld speakers · %2$lld min"
           }
         }
       }
@@ -351,6 +381,16 @@
         }
       }
     },
+    "Alle löschen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete all"
+          }
+        }
+      }
+    },
     "Alle Meetings, für deren Ordner keine andere Vorlage gewählt ist." : {
       "localizations" : {
         "en" : {
@@ -487,6 +527,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Copy answer"
+          }
+        }
+      }
+    },
+    "Antwortet: %@. %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Answering: %1$@. %2$@"
           }
         }
       }
@@ -1112,6 +1162,16 @@
         }
       }
     },
+    "Ausblenden" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide"
+          }
+        }
+      }
+    },
     "Ausprobieren" : {
       "localizations" : {
         "en" : {
@@ -1372,6 +1432,26 @@
         }
       }
     },
+    "Benennen oder mit einem anderen Sprecher zusammenführen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name, or merge with another speaker"
+          }
+        }
+      }
+    },
+    "Benennen …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name…"
+          }
+        }
+      }
+    },
     "Bereit" : {
       "localizations" : {
         "en" : {
@@ -1589,6 +1669,236 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Countdown before starting"
+          }
+        }
+      }
+    },
+    "Diese Woche" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This week"
+          }
+        }
+      }
+    },
+    "Durchsucht die Meetings …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Searching the meetings…"
+          }
+        }
+      }
+    },
+    "Durchsucht Notizen, Zusammenfassungen und Transkripte von %lld Meetings. Jede Antwort zeigt, aus welchem Meeting sie stammt." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Searches the notes, summaries and transcripts of %lld meetings. Every answer shows which meeting it comes from."
+          }
+        }
+      }
+    },
+    "Fass das Meeting in drei Sätzen zusammen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sum up the meeting in three sentences."
+          }
+        }
+      }
+    },
+    "Frag deine Meetings" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask your meetings"
+          }
+        }
+      }
+    },
+    "Frag dieses Meeting" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask this meeting"
+          }
+        }
+      }
+    },
+    "Frag etwas zu deinen Meetings …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask about your meetings…"
+          }
+        }
+      }
+    },
+    "Frag etwas zu diesem Meeting …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask about this meeting…"
+          }
+        }
+      }
+    },
+    "Fragen schließen (⌘W)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close Ask (⌘W)"
+          }
+        }
+      }
+    },
+    "Fragen zu allen Meetings (⌘K)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask about all meetings (⌘K)"
+          }
+        }
+      }
+    },
+    "Fragen zu diesem Meeting" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask about this meeting"
+          }
+        }
+      }
+    },
+    "Fragen zu diesem Meeting (⌘J)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask about this meeting (⌘J)"
+          }
+        }
+      }
+    },
+    "Gilt für alle Abschnitte von „%@“ in diesem Meeting. Die Stimme wird gemerkt und in späteren Meetings automatisch erkannt. Hat ein anderer Sprecher schon diesen Namen, werden beide zu einer Person zusammengeführt." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Applies to every section by “%@” in this meeting. The voice is remembered and recognized automatically in later meetings. If another speaker already has this name, the two become one person."
+          }
+        }
+      }
+    },
+    "Gleiche Person wie" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same person as"
+          }
+        }
+      }
+    },
+    "Größer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Larger"
+          }
+        }
+      }
+    },
+    "Heute" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today"
+          }
+        }
+      }
+    },
+    "Ich lese Notizen, Zusammenfassung und Transkript von „%@“ und zeige dir, wo es gesagt wurde." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I read the notes, summary and transcript of “%@” and show you where it was said."
+          }
+        }
+      }
+    },
+    "Ich suche in allen deinen Meetings." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I search all your meetings."
+          }
+        }
+      }
+    },
+    "Ich suche in allen Meetings im Ordner „%@“." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I search all meetings in the folder “%@”."
+          }
+        }
+      }
+    },
+    "Im Tab „Fragen“ öffnen (⌘K)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in the “Ask” tab (⌘K)"
+          }
+        }
+      }
+    },
+    "In allen Meetings suchen und fragen (⌘K)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search and ask across all meetings (⌘K)"
+          }
+        }
+      }
+    },
+    "In allen Meetings suchen und fragen, z. B. in welchem Meeting etwas gesagt wurde (⌘K)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search and ask across all meetings, e.g. in which meeting something was said (⌘K)"
+          }
+        }
+      }
+    },
+    "In welchem Meeting ging es um das Budget?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Which meeting was about the budget?"
           }
         }
       }
@@ -2314,16 +2624,6 @@
         }
       }
     },
-    "Einstellungen schließen" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Close Settings"
-          }
-        }
-      }
-    },
     "Einstellungen schließen (esc)" : {
       "localizations" : {
         "en" : {
@@ -2765,16 +3065,6 @@
         }
       }
     },
-    "Fragen zu diesem Meeting oder allen Meetings stellen" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ask questions about this meeting or all meetings"
-          }
-        }
-      }
-    },
     "Fragt Anthropic, ob der Schlüssel gilt. Aus deinen Meetings wird nichts gesendet." : {
       "localizations" : {
         "en" : {
@@ -3011,16 +3301,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yesterday"
-          }
-        }
-      }
-    },
-    "Gilt für alle Abschnitte von „%@“ in diesem Meeting. Die Stimme wird gemerkt und in späteren Meetings automatisch erkannt." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Applies to every section by “%@” in this meeting. The voice is remembered and recognized automatically in later meetings."
           }
         }
       }
@@ -3628,6 +3908,16 @@
         }
       }
     },
+    "Kleiner" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smaller"
+          }
+        }
+      }
+    },
     "Knöpfe" : {
       "localizations" : {
         "en" : {
@@ -3908,12 +4198,12 @@
         }
       }
     },
-    "Liest die Meetings …" : {
+    "Liest das Meeting …" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Reading the meetings…"
+            "value" : "Reading the meeting…"
           }
         }
       }
@@ -4135,6 +4425,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "meeting audio"
+          }
+        }
+      }
+    },
+    "Meetings fragen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask meetings"
+          }
+        }
+      }
+    },
+    "Meetings fragen …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ask Meetings…"
           }
         }
       }
@@ -4417,6 +4727,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "New note in new tab (⌘T)"
+          }
+        }
+      }
+    },
+    "Neue Unterhaltung" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New conversation"
           }
         }
       }
@@ -5113,12 +5433,32 @@
         }
       }
     },
+    "Quellen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sources"
+          }
+        }
+      }
+    },
     "Rechtsklick auf eine Farbe setzt sie zurück auf automatisch." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Right-click a colour to set it back to automatic."
+          }
+        }
+      }
+    },
+    "Rückgängig" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo"
           }
         }
       }
@@ -5143,6 +5483,16 @@
         }
       },
       "extractionState" : "manual"
+    },
+    "Schließen (esc)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close (esc)"
+          }
+        }
+      }
     },
     "Schlüssel funktioniert" : {
       "localizations" : {
@@ -5846,6 +6196,16 @@
         }
       }
     },
+    "Text kopieren" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy text"
+          }
+        }
+      }
+    },
     "Theme" : {
       "localizations" : {
         "en" : {
@@ -6128,6 +6488,16 @@
         }
       }
     },
+    "Unterhaltung löschen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete conversation"
+          }
+        }
+      }
+    },
     "Verarbeitung fehlgeschlagen: %@" : {
       "localizations" : {
         "en" : {
@@ -6164,6 +6534,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Connected · 1 model"
+          }
+        }
+      }
+    },
+    "Verlauf" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "History"
           }
         }
       }
@@ -6358,6 +6738,16 @@
         }
       }
     },
+    "Was möchtest du wissen?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What would you like to know?"
+          }
+        }
+      }
+    },
     "Was synchronisiert wird" : {
       "localizations" : {
         "en" : {
@@ -6388,6 +6778,26 @@
         }
       }
     },
+    "Was wurde in den letzten zwei Wochen entschieden?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What was decided in the last two weeks?"
+          }
+        }
+      }
+    },
+    "Was wurde wann gesagt? Frag einfach …" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What was said when? Just ask…"
+          }
+        }
+      }
+    },
     "Weiter" : {
       "localizations" : {
         "en" : {
@@ -6414,6 +6824,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "What are the tasks, and who takes them on?"
+          }
+        }
+      }
+    },
+    "Welche Aufgaben sind noch offen, und wer übernimmt sie?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Which tasks are still open, and who's taking them?"
           }
         }
       }
@@ -6468,12 +6888,12 @@
         }
       }
     },
-    "Wer deine Fragen zu Meetings beantwortet. Fragen stellst du in der Transkript-Schublade unter „Fragen“." : {
+    "Wer deine Fragen zu Meetings beantwortet. Fragen stellst du zu einem Meeting über den runden Knopf unten rechts in der Notiz (⌘J), zu allen Meetings mit „Meetings fragen“ (⌘K)." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Who answers your questions about meetings. You ask them in the transcript drawer under “Questions”."
+            "value" : "Who answers your questions about meetings. Ask about one meeting with the round button at the bottom right of the note (⌘J), about all meetings with “Ask meetings” (⌘K)."
           }
         }
       }
@@ -6838,6 +7258,16 @@
         }
       }
     },
+    "Zur aktuellen Stelle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jump to current position"
+          }
+        }
+      }
+    },
     "Zurück" : {
       "localizations" : {
         "en" : {
@@ -7124,6 +7554,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Transcription isn't possible without the speech models. You can allow the download at your next recording or under Settings › Transcription."
+          }
+        }
+      }
+    },
+    "„%@“ gehört jetzt zu „%@“." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” now belongs to “%2$@”."
+          }
+        }
+      }
+    },
+    "„%@“ öffnen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open “%@”"
           }
         }
       }

@@ -93,8 +93,8 @@ struct MainView: View {
         .onChange(of: app.sidebarToggleRequests) { _, _ in toggleSidebar() }
         // Picking a note (or a settings page) in the overlay closes it.
         .onChange(of: app.selectedMeetingID) { _, _ in overlayOpen = false }
-        .onChange(of: app.showsSettings) { _, _ in overlayOpen = false }
-        .animation(.smooth(duration: 0.2), value: app.showsSettings)
+        .onChange(of: app.frontTool) { _, _ in overlayOpen = false }
+        .animation(.smooth(duration: 0.2), value: app.frontTool)
         .background { if framed { FrameBackground(theme: theme, grain: themes.frameGrain) } else { theme.bgApp } }
         .background(TrafficLights(barHeight: WindowChrome.barHeight, leading: WindowChrome.lightsLeading))
         .ignoresSafeArea(.container, edges: .top)
@@ -148,6 +148,9 @@ struct MainView: View {
             ZStack(alignment: .top) {
                 if app.showsSettings {
                     SettingsView()
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else if app.showsAsk {
+                    AskView(chat: app.assistant.libraryChat)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else if let document = app.document {
                     NoteWorkspace(document: document, compact: width < 640)
@@ -205,6 +208,13 @@ private struct TabBar: View {
                 ChromeButton(symbol: "sidebar.left", help: "Seitenleiste einblenden (⌃⌘S)", action: chrome.toggle)
             }
             HStack(spacing: 2) {
+                if app.askTabOpen {
+                    ToolTabItem(symbol: "sparkles", title: "Fragen", help: "Fragen zu allen Meetings (⌘K)",
+                                closeHelp: "Fragen schließen (⌘W)", active: app.showsAsk,
+                                select: { app.selectAskTab() }, close: { app.closeAsk() })
+                        .frame(minWidth: app.showsAsk ? 96 : 44, idealWidth: 130, maxWidth: 130)
+                        .transition(.opacity.combined(with: .scale(scale: 0.9, anchor: .leading)))
+                }
                 ForEach(app.tabs, id: \.self) { id in
                     if let ref = app.ref(for: id) {
                         TabItem(meeting: ref, active: app.activeTab == id)
@@ -212,13 +222,15 @@ private struct TabBar: View {
                     }
                 }
                 if app.settingsTabOpen {
-                    SettingsTabItem(active: app.showsSettings)
+                    ToolTabItem(symbol: "gearshape", title: "Einstellungen", help: "Einstellungen (⌘,)",
+                                closeHelp: "Einstellungen schließen (⌘W)", active: app.showsSettings,
+                                select: { app.selectSettingsTab() }, close: { app.closeSettings() })
                         .frame(minWidth: app.showsSettings ? 120 : 44, idealWidth: 170, maxWidth: 170)
                         .transition(.opacity.combined(with: .scale(scale: 0.9, anchor: .leading)))
                 }
             }
             .animation(.spring(response: 0.3, dampingFraction: 0.85), value: app.tabs)
-            .animation(.spring(response: 0.3, dampingFraction: 0.85), value: app.settingsTabOpen)
+            .animation(.spring(response: 0.3, dampingFraction: 0.85), value: app.toolTabs)
             // The tabs sit in the window's title bar area, where macOS moves the window on any
             // drag. While the pointer is over the tabs the window is held still, so dragging a
             // tab reorders it instead. The empty bar space still moves the window.
@@ -241,25 +253,30 @@ private struct TabBar: View {
     }
 }
 
-/// The settings as a tab next to the notes: gear, title, close button. There is at most one;
-/// ⌘, or the gear in the sidebar opens it or brings it to the front.
-private struct SettingsTabItem: View {
+/// A tab that isn't a note: the settings (⌘,) or the questions about all meetings (⌘K).
+/// There is at most one of each; the shortcut or its button opens it or brings it to the front.
+private struct ToolTabItem: View {
+    let symbol: String
+    let title: LocalizedStringKey
+    let help: LocalizedStringKey
+    let closeHelp: LocalizedStringKey
     let active: Bool
-    @EnvironmentObject private var app: AppState
+    let select: () -> Void
+    let close: () -> Void
     @Environment(\.theme) private var theme
     @State private var hovering = false
 
     var body: some View {
         HStack(spacing: 6) {
-            Image(systemName: "gearshape")
+            Image(systemName: symbol)
                 .font(.system(size: 11, weight: active ? .semibold : .regular))
                 .foregroundStyle(active ? theme.color("accent-text-strong") : theme.textMuted)
-            Text("Einstellungen")
+            Text(title)
                 .font(.inter(12.5, active ? .semibold : .regular))
                 .foregroundStyle(active ? theme.text : theme.textSecondary)
                 .lineLimit(1)
             Spacer(minLength: 0)
-            Button { app.closeSettings() } label: {
+            Button(action: close) {
                 Image(systemName: "xmark")
                     .font(.system(size: 8.5, weight: .bold))
                     .foregroundStyle(theme.textMuted)
@@ -269,7 +286,7 @@ private struct SettingsTabItem: View {
             }
             .buttonStyle(.plain)
             .opacity(active || hovering ? 1 : 0)
-            .help("Einstellungen schließen (⌘W)")
+            .help(closeHelp)
         }
         .padding(.leading, 10).padding(.trailing, 5)
         .frame(height: 30)
@@ -277,12 +294,12 @@ private struct SettingsTabItem: View {
                     in: RoundedRectangle(cornerRadius: 8, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(active ? theme.border : .clear))
         .contentShape(Rectangle())
-        .onTapGesture { app.selectSettingsTab() }
+        .onTapGesture(perform: select)
         .onHover { hovering = $0 }
-        .help(Text("Einstellungen (⌘,)"))
+        .help(Text(help))
         .accessibilityAddTraits(active ? .isSelected : [])
         .contextMenu {
-            Button("Einstellungen schließen") { app.closeSettings() }
+            Button("Tab schließen", action: close)
         }
     }
 }
@@ -935,6 +952,7 @@ private struct PressableStyle: ButtonStyle {
 
 private struct EmptyDetail: View {
     @EnvironmentObject private var app: AppState
+    @EnvironmentObject private var library: LibraryStore
     @Environment(\.theme) private var theme
 
     var body: some View {
@@ -943,8 +961,15 @@ private struct EmptyDetail: View {
             Text("Kein Meeting ausgewählt").font(.display(20)).foregroundStyle(theme.text)
             Text("Wähle links ein Meeting, starte eine Aufnahme oder lege eine Notiz an.")
                 .font(.inter(14)).foregroundStyle(theme.textMuted)
-            Button("Neue Notiz") { app.newNote() }
-                .buttonStyle(PrimaryButtonStyle())
+            HStack(spacing: 10) {
+                Button("Neue Notiz") { app.newNote() }
+                    .buttonStyle(PrimaryButtonStyle())
+                if !library.meetings.isEmpty {
+                    Button { app.openAsk() } label: { Label("Meetings fragen", systemImage: "sparkles") }
+                        .buttonStyle(SecondaryButtonStyle())
+                        .help("In allen Meetings suchen und fragen (⌘K)")
+                }
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
