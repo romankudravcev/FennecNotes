@@ -142,7 +142,7 @@ private struct OverlayPreviewCard: View {
                 .frame(height: 170)
                 .animation(.smooth(duration: 0.3), value: overlay.anchor)
                 (overlay.enabled
-                     ? Text("Zum Verschieben das Overlay ziehen; es merkt sich Bildschirm und Ecke.")
+                     ? Text("Zum Verschieben das Overlay ziehen: in eine Ecke oder an die Mitte eines Randes. Es merkt sich Bildschirm und Platz.")
                      : Text("Das Overlay ist aus. Aufnahmen laufen trotzdem."))
                     .font(.inter(12))
                     .foregroundStyle(theme.textMuted)

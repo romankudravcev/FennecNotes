@@ -77,6 +77,14 @@ struct OverlayView: View {
 
     private func cardTransition(_ anchor: OverlayAnchor) -> AnyTransition {
         if reduceMotion { return .opacity }
+        if anchor.isSide {
+            // Middle of the left or right edge: slides in from that edge.
+            let from: CGFloat = anchor.isLeading ? -28 : 28
+            let unit: UnitPoint = anchor.isLeading ? .leading : .trailing
+            return .asymmetric(
+                insertion: .offset(x: from).combined(with: .scale(scale: 0.88, anchor: unit)).combined(with: .opacity),
+                removal: .offset(x: from * 0.65).combined(with: .scale(scale: 0.94, anchor: unit)).combined(with: .opacity))
+        }
         let from: CGFloat = anchor.isTop ? -28 : 28
         let unit: UnitPoint = anchor.isTop ? .top : .bottom
         return .asymmetric(
@@ -101,10 +109,7 @@ struct OverlayView: View {
         .overlay(shape.strokeBorder(hud("hud-border")))
         .clipShape(shape)
         .contentShape(shape)
-        // Drag anywhere on the card (buttons and the text field still work as usual).
-        .gesture(DragGesture(minimumDistance: 3, coordinateSpace: .named("overlay"))
-            .onChanged { controller.dragChanged(translation: $0.translation) }
-            .onEnded { controller.dragEnded(translation: $0.translation) })
+        // Dragging anywhere on the card is handled by OverlayPanel (buttons and the text field still work).
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("overlay")) } action: { controller.cardFrame = $0 }
     }
 

@@ -29,17 +29,75 @@ final class OverlayPanel: NSPanel {
     // Lets the quick-note field receive typing without activating the whole app.
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
+
+    // MARK: Dragging
+    //
+    // The card is dragged here rather than with a SwiftUI gesture: most of the card is buttons, and a
+    // button holds on to the mouse until it is let go, so the card only jumped after the drag.
+    // A press is held back until the mouse either moves (then it drags the card and the press never
+    // reaches the buttons) or is let go without moving (then press and release go through as a click).
+
+    /// Translation since the press in SwiftUI's orientation (y grows downwards); `ended` on release.
+    var onDrag: ((CGSize, _ ended: Bool) -> Void)?
+    /// A press is being held back or the card is being dragged.
+    private(set) var isTracking = false
+    private var pressed: NSEvent?
+    private var pressLocation: NSPoint = .zero
+    private var dragging = false
+
+    override func sendEvent(_ event: NSEvent) {
+        switch event.type {
+        case .leftMouseDown where !isTextInput(at: event.locationInWindow):
+            pressed = event
+            pressLocation = NSEvent.mouseLocation
+            dragging = false
+            isTracking = true
+        case .leftMouseDragged where isTracking:
+            let translation = translationSincePress()
+            if !dragging, hypot(translation.width, translation.height) >= 3 { dragging = true }
+            if dragging { onDrag?(translation, false) }
+        case .leftMouseUp where isTracking:
+            if dragging {
+                onDrag?(translationSincePress(), true)
+            } else if let pressed {
+                super.sendEvent(pressed)
+                super.sendEvent(event)
+            }
+            pressed = nil
+            dragging = false
+            isTracking = false
+        default:
+            super.sendEvent(event)
+        }
+    }
+
+    private func translationSincePress() -> CGSize {
+        let now = NSEvent.mouseLocation
+        return CGSize(width: now.x - pressLocation.x, height: pressLocation.y - now.y)
+    }
+
+    /// Text fields keep their own mouse handling (placing the cursor, selecting by dragging).
+    private func isTextInput(at point: NSPoint) -> Bool {
+        var view = contentView?.hitTest(point)
+        while let current = view {
+            if current is NSText || current is NSTextField { return true }
+            view = current.superview
+        }
+        return false
+    }
 }
 
-/// Where the card docks: the four corners and the middle of the top and bottom edge.
+/// Where the card docks: the four corners and the middle of each edge.
 enum OverlayAnchor: String, CaseIterable {
-    case topLeading, top, topTrailing, bottomLeading, bottom, bottomTrailing
+    case topLeading, top, topTrailing, leading, trailing, bottomLeading, bottom, bottomTrailing
 
     var alignment: Alignment {
         switch self {
         case .topLeading: return .topLeading
         case .top: return .top
         case .topTrailing: return .topTrailing
+        case .leading: return .leading
+        case .trailing: return .trailing
         case .bottomLeading: return .bottomLeading
         case .bottom: return .bottom
         case .bottomTrailing: return .bottomTrailing
@@ -47,15 +105,20 @@ enum OverlayAnchor: String, CaseIterable {
     }
 
     var isTop: Bool { [.topLeading, .top, .topTrailing].contains(self) }
-    var isLeading: Bool { self == .topLeading || self == .bottomLeading }
-    var isTrailing: Bool { self == .topTrailing || self == .bottomTrailing }
+    var isBottom: Bool { [.bottomLeading, .bottom, .bottomTrailing].contains(self) }
+    /// Middle of the left or right edge.
+    var isSide: Bool { self == .leading || self == .trailing }
+    var isLeading: Bool { [.topLeading, .leading, .bottomLeading].contains(self) }
+    var isTrailing: Bool { [.topTrailing, .trailing, .bottomTrailing].contains(self) }
 
     /// Centre of a card of `card` size docked here, in a canvas of `canvas` size (top-left origin).
     func cardCenter(canvas: CGSize, card: CGSize, margin: CGFloat) -> CGPoint {
         let x: CGFloat = isLeading ? margin + card.width / 2
             : isTrailing ? canvas.width - margin - card.width / 2
             : canvas.width / 2
-        let y: CGFloat = isTop ? margin + card.height / 2 : canvas.height - margin - card.height / 2
+        let y: CGFloat = isTop ? margin + card.height / 2
+            : isBottom ? canvas.height - margin - card.height / 2
+            : canvas.height / 2
         return CGPoint(x: x, y: y)
     }
 }
@@ -178,6 +241,10 @@ final class OverlayController: ObservableObject {
             let host = NSHostingView(rootView: root)
             host.autoresizingMask = [.width, .height]
             panel.contentView = host
+            panel.onDrag = { [weak self] translation, ended in
+                guard let self else { return }
+                if ended { self.dragEnded(translation: translation) } else { self.dragChanged(translation: translation) }
+            }
             self.panel = panel
             startMouseTracking()
             // Screens added, removed or resized: cover the new usable area.
@@ -279,6 +346,9 @@ final class OverlayController: ObservableObject {
     private func startMouseTracking() {
         let handler: (NSEvent?) -> Void = { [weak self] _ in
             guard let self, let panel = self.panel, panel.isVisible else { return }
+            // While pressed or dragged the panel keeps the mouse, even if the magnet pulls the card
+            // a little away from it; otherwise the release would go to the app below.
+            if panel.isTracking { return }
             let mouse = NSEvent.mouseLocation
             let local = NSPoint(x: mouse.x - panel.frame.minX, y: panel.frame.maxY - mouse.y)
             let inside = self.cardFrame.insetBy(dx: -6, dy: -6).contains(local)
