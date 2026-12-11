@@ -116,12 +116,7 @@ enum AudioAlign {
 
         let input = try AVAudioFile(forReading: mic)
         let format = input.processingFormat
-        let settings: [String: Any] = [
-            AVFormatIDKey: kAudioFormatMPEG4AAC,
-            AVSampleRateKey: format.sampleRate,
-            AVNumberOfChannelsKey: format.channelCount,
-            AVEncoderAudioQualityKey: AVAudioQuality.medium.rawValue,
-        ]
+        let settings = AudioExport.aacSettings(for: format)
         try? FileManager.default.removeItem(at: destination)
         let output = try AVAudioFile(forWriting: destination, settings: settings,
                                      commonFormat: format.commonFormat, interleaved: format.isInterleaved)

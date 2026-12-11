@@ -65,6 +65,10 @@ final class RecordingController: ObservableObject {
     private var startedAt: Date?
     /// A start is under way (permission check, creating the meeting); further starts are ignored.
     private var starting = false
+    /// Raw tracks and details of the current take, kept for audio tests (see AudioTestCapture).
+    private var testCapture: AudioTestCapture?
+    /// Set by `startTest` for the next start only.
+    private var pendingTest: (scenario: AudioTestScenario, tapBundleID: String?)?
 
     init(library: LibraryStore, documentFor: @escaping (MeetingRef) -> MeetingDocument) {
         self.library = library
@@ -113,6 +117,25 @@ final class RecordingController: ObservableObject {
 
     // MARK: Recording
 
+    /// A take for the audio test protocol: always keeps the raw tracks. `tapBundleID` records the
+    /// sound of that process as "the others" (a podcast in Music, QuickTime or the browser),
+    /// "teams"/"slack" the real meeting app, "mic" the microphone only.
+    func startTest(scenario: AudioTestScenario, tapBundleID: String) {
+        guard !isRecording, !starting else { return }
+        let title = "Audio-Test \(scenario.title)"
+        switch tapBundleID {
+        case "mic":
+            pendingTest = (scenario, nil)
+            start(.micOnly, title: title)
+        case "teams", "slack":
+            pendingTest = (scenario, nil)
+            start(.app(tapBundleID == "slack" ? .slack : .teams), title: title)
+        default:
+            pendingTest = (scenario, tapBundleID)
+            start(.app(.teams), title: title)
+        }
+    }
+
     /// Starts with the source last picked at the record button (mic, Teams or Slack).
     func startWithSavedSource() {
         switch UserDefaults.standard.string(forKey: "recordSource") {
@@ -124,6 +147,8 @@ final class RecordingController: ObservableObject {
 
     func start(_ source: RecordingSource, title: String? = nil) {
         guard !isRecording, !starting else { return }
+        let test = pendingTest
+        pendingTest = nil
         // Set at once: the phase only turns to recording after the permission check, so a quick
         // second click (or click plus shortcut) would otherwise start a second meeting.
         starting = true
@@ -158,6 +183,18 @@ final class RecordingController: ObservableObject {
                 try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
                 workDir = dir
 
+                var tapProcesses: [AudioProcessInfo] = []
+                if case .app(let app) = source {
+                    tapProcesses = AudioProcesses.list().filter { process in
+                        if let id = test?.tapBundleID { return process.bundleID == id }
+                        return app.matches(process.bundleID)
+                    }
+                }
+                testCapture = (test != nil || AudioTestCapture.keepEveryRecording)
+                    ? AudioTestCapture(title: ref.info.title, scenario: test?.scenario.rawValue,
+                                       tapProcesses: tapProcesses.map(\.bundleID))
+                    : nil
+
                 let wantsSystem: Bool
                 if case .app = source { wantsSystem = true } else { wantsSystem = false }
                 startLive(system: wantsSystem)
@@ -166,9 +203,8 @@ final class RecordingController: ObservableObject {
                 // mic track nearly silent on macOS. Echo is handled by EchoFilter instead.
                 try mic.start(fileURL: dir.appending(path: "mic.wav"), voiceProcessing: false)
                 if case .app(let app) = source {
-                    let processes = AudioProcesses.list().filter { app.matches($0.bundleID) }
-                    if !processes.isEmpty {
-                        try tap.start(processObjectIDs: processes.map(\.id), fileURL: dir.appending(path: "system.wav"))
+                    if !tapProcesses.isEmpty {
+                        try tap.start(processObjectIDs: tapProcesses.map(\.id), fileURL: dir.appending(path: "system.wav"))
                     } else {
                         statusMessage = String(localized: "Kein Ton von \(app.displayName) gefunden, es wird nur das Mikrofon aufgenommen.")
                     }
@@ -190,7 +226,11 @@ final class RecordingController: ObservableObject {
         library.updateInfo(meeting) { $0.durationSeconds = duration }
         // The meeting-audio tap starts a moment after the mic; remember by how much.
         let offset = AudioAlign.offset(micHostTime: mic.firstHostTime, systemHostTime: tap.firstHostTime)
-        process(meeting: meeting, workDir: dir, systemOffset: offset)
+        let capture = testCapture
+        testCapture = nil
+        capture?.captureRaw(workDir: dir, micHostTime: mic.firstHostTime, systemHostTime: tap.firstHostTime,
+                            systemOffset: offset)
+        process(meeting: meeting, workDir: dir, systemOffset: offset, capture: capture)
     }
 
     private func stopAudio() {
@@ -281,7 +321,7 @@ final class RecordingController: ObservableObject {
         if phase != .processing(text) { phase = .processing(text) }
     }
 
-    private func process(meeting: MeetingRef, workDir: URL, systemOffset: Double) {
+    private func process(meeting: MeetingRef, workDir: URL, systemOffset: Double, capture: AudioTestCapture? = nil) {
         stage = .transcribing
         phase = .processing(String(localized: "Bereite Transkription vor …"))
         Task {
@@ -299,6 +339,7 @@ final class RecordingController: ObservableObject {
                     phase = .processing(String(localized: "Gleiche Mikrofon-Lautstärke an …"))
                     micBoost = (try? await Task.detached(priority: .utility) { try MicLevel.normalize(micURL) }.value) ?? 1
                 }
+                capture?.setMicBoost(micBoost)
 
                 // Put both tracks on one timeline, so playback and transcript timestamps line up.
                 if FileManager.default.fileExists(atPath: systemURL.path), abs(systemOffset) > 0.02 {
@@ -316,12 +357,14 @@ final class RecordingController: ObservableObject {
                                                                      vocabulary: library.vocabulary(for: current),
                                                                      maxSpeakers: invited > 0 ? invited + 1 : nil,
                                                                      progress: progress)
+                let unfiltered = segments
                 // Without headphones the mic hears the meeting too; drop those duplicate "Ich" lines.
                 if FileManager.default.fileExists(atPath: systemURL.path) {
                     phase = .processing(String(localized: "Entferne Echo …"))
                     let envelope = await Task.detached(priority: .utility) { EchoFilter.envelope(of: systemURL) }.value
                     segments = EchoFilter.removeEcho(from: segments, systemEnvelope: envelope)
                 }
+                capture?.setTranscript(beforeEchoFilter: unfiltered, afterEchoFilter: segments)
                 let language = LanguageRegistry.detect(segments.map(\.text).joined(separator: " "))
                 if language != LanguageRegistry.fallback {
                     segments = segments.map { segment in
@@ -363,8 +406,12 @@ final class RecordingController: ObservableObject {
                 stage = .saving
                 phase = .processing(String(localized: "Speichere Audio …"))
                 try await storeAudio(from: workDir, for: meeting, micBoost: micBoost)
+                capture?.finish(playbackFolder: library.retention == .immediately
+                                ? nil : library.audioFolder(for: meeting.info, bundle: meeting.url))
             } catch {
                 statusMessage = String(localized: "Verarbeitung fehlgeschlagen: \(error.localizedDescription)")
+                capture?.note("Verarbeitung fehlgeschlagen: \(error.localizedDescription)")
+                capture?.finish(playbackFolder: nil)
             }
             phase = .idle
             self.meeting = nil
@@ -424,15 +471,22 @@ final class RecordingController: ObservableObject {
 }
 
 enum AudioExport {
-    static func toM4A(from source: URL, to destination: URL) throws {
-        let input = try AVAudioFile(forReading: source)
-        let format = input.processingFormat
-        let settings: [String: Any] = [
+    /// AAC at the encoder's best variable-bitrate quality. Speech at "medium" sounded dull and
+    /// smeared; VBR adapts to the sample rate, so it also works for 16/24 kHz headset recordings.
+    static func aacSettings(for format: AVAudioFormat) -> [String: Any] {
+        [
             AVFormatIDKey: kAudioFormatMPEG4AAC,
             AVSampleRateKey: format.sampleRate,
             AVNumberOfChannelsKey: format.channelCount,
-            AVEncoderAudioQualityKey: AVAudioQuality.medium.rawValue,
+            AVEncoderBitRateStrategyKey: AVAudioBitRateStrategy_Variable,
+            AVEncoderAudioQualityForVBRKey: AVAudioQuality.max.rawValue,
         ]
+    }
+
+    static func toM4A(from source: URL, to destination: URL) throws {
+        let input = try AVAudioFile(forReading: source)
+        let format = input.processingFormat
+        let settings = aacSettings(for: format)
         try? FileManager.default.removeItem(at: destination)
         let output = try AVAudioFile(forWriting: destination, settings: settings,
                                      commonFormat: format.commonFormat, interleaved: format.isInterleaved)

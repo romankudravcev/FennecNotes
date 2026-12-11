@@ -21,6 +21,8 @@ struct SpikeView: View {
             VStack(alignment: .leading, spacing: 16) {
                 statusCard
 
+                AudioTestBox(detector: detector)
+
                 GroupBox("Aufnahme") {
                     VStack(alignment: .leading, spacing: 8) {
                         Toggle("Bei Meeting automatisch aufnehmen (3 s Countdown)", isOn: $model.autoRecord)

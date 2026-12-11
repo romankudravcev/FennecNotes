@@ -116,10 +116,12 @@ final class MicRecorder {
         engine.stop()
         converter = nil
         checkGap = true
+        AudioTestLog.note("Mikro: Gerät oder Format geändert, Neustart")
         // The new device may need a moment; try a few times before giving up.
         for attempt in 0..<5 {
             do {
-                try startEngine()
+                let format = try startEngine()
+                AudioTestLog.note("Mikro läuft wieder: \(format.sampleRate) Hz, \(format.channelCount) Kanäle")
                 return
             } catch {
                 Thread.sleep(forTimeInterval: 0.2 * Double(attempt + 1))
@@ -139,7 +141,10 @@ final class MicRecorder {
                 checkGap = false
                 let expected = AVAudioTime.seconds(forHostTime: first) + Double(framesWritten) / fileFormat.sampleRate
                 let gap = AVAudioTime.seconds(forHostTime: hostTime) - expected
-                if gap > Self.minGap { writeSilence(seconds: gap, to: file, format: fileFormat) }
+                if gap > Self.minGap {
+                    AudioTestLog.note("Mikro: Lücke von \(String(format: "%.2f", gap)) s mit Stille gefüllt")
+                    writeSilence(seconds: gap, to: file, format: fileFormat)
+                }
             } else if firstHostTime == nil {
                 firstHostTime = hostTime
             }

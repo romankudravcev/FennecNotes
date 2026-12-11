@@ -56,7 +56,7 @@ struct FennecNotesApp: App {
 
         // The phase 0 test window stays available for debugging audio and detection.
         Window("Diagnose", id: "diagnose") {
-            DiagnoseWindow()
+            DiagnoseWindow(recording: app.recording)
         }
 
         Window("Lizenzen", id: "licenses") {
@@ -147,8 +147,11 @@ struct ThemedRoot<Content: View>: View {
 }
 
 private struct DiagnoseWindow: View {
+    let recording: RecordingController
     @StateObject private var model = SpikeModel()
     var body: some View {
-        SpikeView(detector: model.detector).environmentObject(model)
+        SpikeView(detector: model.detector)
+            .environmentObject(model)
+            .environmentObject(recording)
     }
 }

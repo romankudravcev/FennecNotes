@@ -173,6 +173,7 @@ final class ProcessTapRecorder {
               let newID = try? AudioObjectID.defaultOutputDevice(),
               let newUID = newID.readString(kAudioDevicePropertyDeviceUID),
               newUID != aggregateOutputUID else { return }
+        AudioTestLog.note("Ausgabe gewechselt zu \(newID.readString(kAudioObjectPropertyName) ?? newUID)")
         teardownAggregate()
         ioQueue.sync { checkGap = true }
         do {
@@ -196,7 +197,10 @@ final class ProcessTapRecorder {
                 checkGap = false
                 let expected = AVAudioTime.seconds(forHostTime: first) + Double(framesWritten) / fileFormat.sampleRate
                 let gap = AVAudioTime.seconds(forHostTime: time.mHostTime) - expected
-                if gap > Self.minGap { writeSilence(seconds: gap, to: file, format: fileFormat) }
+                if gap > Self.minGap {
+                    AudioTestLog.note("Meeting-Ton: Lücke von \(String(format: "%.2f", gap)) s mit Stille gefüllt")
+                    writeSilence(seconds: gap, to: file, format: fileFormat)
+                }
             } else if firstHostTime == nil {
                 firstHostTime = time.mHostTime
             }
@@ -247,6 +251,7 @@ final class ProcessTapRecorder {
             guard let self, let rate = try? device.read(kAudioDevicePropertyNominalSampleRate, default: Float64(0)),
                   rate > 0 else { return }
             self.setDeviceRate(rate)
+            AudioTestLog.note("Meeting-Ton: Abtastrate jetzt \(rate) Hz")
             self.checkGap = true   // runs on ioQueue, like the IOProc
         }
         var addr = Self.address(kAudioDevicePropertyNominalSampleRate)
